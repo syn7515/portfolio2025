@@ -1337,7 +1337,8 @@ html[data-variant="v15"] :is(#switch-left, #switch-right) { transition: opacity 
   html[data-variant="v15"] #switch-slide { transition: translate 250ms cubic-bezier(0.23, 1, 0.32, 1); }
   html[data-variant="v15"] #clean-switch { transition: none; }
 }
-html[data-variant="v15"] #clean-switch[data-color="red"] { background-color: rgb(0 0 0 / 30%); box-shadow: inset 0 0 12px 0 rgb(0 0 0 / 25%); }
+/* portfolio, from recipe-proto v21 (v20): on red the switch track's black lighter — 20 % (30 %), its inset shadow 15 % (25 %) */
+html[data-variant="v15"] #clean-switch[data-color="red"] { background-color: rgb(0 0 0 / 20%); box-shadow: inset 0 0 12px 0 rgb(0 0 0 / 15%); }
 html[data-variant="v15"] #clean-switch::after { top: -30px; bottom: -18px; left: 0; right: 0; }
 html[data-variant="v15"] #menu-btn { padding-right: 52px; }
 html[data-variant="v15"] #temp-btn { padding-left: 52px; }
@@ -1454,3 +1455,9 @@ html[data-variant="v15"] button[data-recipe-action="reorder"]:active { scale: .9
 html[data-variant="v15"] button[data-recipe-action="reorder"]:active svg { scale: none; }
 html[data-variant="v15"] #app-recipe button[data-recipe-action="create"].absolute { transition: scale 200ms ease-out, background-color 150ms; }
 html[data-variant="v15"] #app-recipe button[data-recipe-action="create"].absolute:active { scale: .97; transition-duration: 100ms, 0s; }
+
+/* portfolio: on red the recipe keys' black lighter too, by the switch's step (v21's 30 → 20 %, two thirds): 25 → 17 %, pressed
+   60 → 40 %, the empty cells 8 → 5 % — the selected key keeps its red */
+html[data-variant="v15"] #cook-container.bg-cook-preparing .recipe-key:not(.is-selected) { background: rgb(0 0 0 / 17%); }
+html[data-variant="v15"] #cook-container.bg-cook-preparing .recipe-key:not(.is-selected):is(:active, .is-pressed) { background: rgb(0 0 0 / 40%); }
+html[data-variant="v15"] #cook-container.bg-cook-preparing .recipe-key-empty { background: rgb(0 0 0 / 5%); }
