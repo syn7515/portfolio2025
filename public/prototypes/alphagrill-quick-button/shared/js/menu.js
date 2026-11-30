@@ -34,6 +34,9 @@
     ko: {
       recipes: '레시피', settings: '설정', manageDevice: '장비 관리',
       unitAndLanguage: '단위 및 언어', temperature: '온도', length: '길이', language: '언어',
+      // portfolio, from recipe-proto v21 (c065548): 설정 → 네트워크 (setting.network, networkSetting.*)
+      network: '네트워크', netConnection: '상태', netLink_connected: '연결됨', netWired: '유선', netIpAddress: 'IP 주소',
+      netMethod: 'IP 구성', netAutoShort: '자동', netStaticShort: '고정', netMacAddress: 'MAC 주소',
       otherFeatures: '기타 기능', foodDetection: '조리물 감지',
       foodDetectionDesc: '그리들 위 조리물 위치에 맞춰 배출합니다',
       foodDetectionDescV15: '카메라로 조리물을 찾아 배출합니다',   // the camera: one line (≈ 329 of 360)   // v15: without 그리들 위
@@ -80,6 +83,8 @@
     en: {
       recipes: 'Recipes', settings: 'Settings', manageDevice: 'Manage device',
       unitAndLanguage: 'Unit & Languages', temperature: 'Temperature', length: 'Length', language: 'Language',
+      network: 'Network', netConnection: 'Status', netLink_connected: 'Connected', netWired: 'Wired', netIpAddress: 'IP Address',
+      netMethod: 'Configure IP', netAutoShort: 'Automatic', netStaticShort: 'Manual', netMacAddress: 'MAC Address',
       otherFeatures: 'Other features', foodDetection: 'Food detection',
       foodDetectionDesc: 'Unload based on food placement',
       foodDetectionDescV15: 'Camera finds food to unload',   // one line in the card (309 of 360)
@@ -219,6 +224,29 @@
     #app-menu .menu-popup { transition: opacity 200ms; }
     #app-menu.is-closed .menu-backdrop, #app-menu.is-closed .menu-popup { opacity: 0; }
     .proto-icon-10 svg { width: 40px; height: 40px; }
+    /* portfolio, from recipe-proto v21 (v19 proto.css): the menu's 장비 관리 a quiet text button with › rather than the opaque grey
+       pill (#434343) — no fill, its label white 70 % like the device info above it and starting on its line (the button 20 out,
+       its label 20 in), a › (32) after it, 64 tall; pressed, a rounded box of white 10 %. Its touch area runs from the drawer's
+       left edge, 8 above, 40 below and 126 past its end. */
+    #app-menu [data-menu="manage-device"] .md-chev { display: none; }
+    :is(html[data-variant="v15"], html[data-from-variant="v15"]) #app-menu [data-menu="manage-device"] {
+      position: relative; display: flex; align-items: center; gap: 4px; height: 64px; margin-left: -20px; padding: 0 12px 0 20px;
+      border-radius: 20px; background-color: transparent; color: rgb(255 255 255 / 70%); }
+    :is(html[data-variant="v15"], html[data-from-variant="v15"]) #app-menu [data-menu="manage-device"] .md-chev { display: flex; }
+    :is(html[data-variant="v15"], html[data-from-variant="v15"]) #app-menu [data-menu="manage-device"] .md-chev svg { width: 32px; height: 32px; }
+    :is(html[data-variant="v15"], html[data-from-variant="v15"]) #app-menu [data-menu="manage-device"]:is(:active, .is-pressed) { background-color: rgb(255 255 255 / 10%); }
+    :is(html[data-variant="v15"], html[data-from-variant="v15"]) #app-menu [data-menu="manage-device"]::after { content: ""; position: absolute; top: -8px; right: -126px; bottom: -40px; left: -20px; }
+    /* 설정 → 네트워크 (v21): the readouts are read, not pressed — only the IP 구성 band presses, its value with the › together
+       (.94 about their centre), as v21's */
+    /* its bands as v21 has them: 24 above and below, the first and last 30 toward the card's edge */
+    :is(html[data-variant="v15"], html[data-from-variant="v15"]) #app-setting main > section > .net-info { padding-top: 24px; padding-bottom: 24px; }
+    :is(html[data-variant="v15"], html[data-from-variant="v15"]) #app-setting main > section > h2 + .net-info { padding-top: 30px; }
+    :is(html[data-variant="v15"], html[data-from-variant="v15"]) #app-setting main > section > .net-info:last-child { padding-bottom: 30px; }
+    #app-setting main > section > div.net-info { cursor: default; }
+    #app-setting main > section > div.net-info:active { background-color: transparent; }
+    #app-setting main > section > div.net-info:active::before, #app-setting main > section > div.net-info:active + *::before { opacity: 1 !important; }
+    #app-setting main > section > button[data-network-open] > span { transform-origin: center; transition: scale 200ms ease-out; }
+    #app-setting main > section > button[data-network-open]:active > span { scale: .94; transition-duration: 100ms; }
     .proto-icon-8 svg { width: 32px; height: 32px; }
     #app-recipe .rd-tabs::-webkit-scrollbar { display: none; }
     /* Input (components/ui/input.tsx): 92 tall, 2px border white/30 → /70 focused, red on error;
@@ -342,7 +370,7 @@
               <p class="mb-0.5">HMI: ${FOOTER.hmi}</p>
               <p>MCU: ${FOOTER.fwName} @ ${FOOTER.fwVersion}</p>
             </div>
-            <button type="button" data-menu="manage-device" class="type-body3 h-16 w-fit rounded-lg bg-[#434343] px-8 py-2.5 text-white active:bg-[#7A7A7A]">${t('manageDevice')}</button>
+            <button type="button" data-menu="manage-device" class="type-body3 h-16 w-fit rounded-lg bg-[#434343] px-8 py-2.5 text-white active:bg-[#7A7A7A]">${t('manageDevice')}<span class="md-chev" aria-hidden="true">${ICON.chevronRight}</span></button>   <!-- portfolio, from recipe-proto v21 (v19): a quiet text button with › (style below) -->
           </footer>
         </div>
       </div>`;
@@ -392,6 +420,24 @@
     const keep = animatesFields() ? (settingScroller()?.scrollTop || 0) : 0;
     renderSettingBody();
     if (keep) { const sc = settingScroller(); if (sc) sc.scrollTop = keep; }
+  }
+  // portfolio, from recipe-proto v21 (shared/js/menu.js netInfoRows): 설정 → 네트워크, one card of the four readouts —
+  // 상태, IP 주소, IP 구성 (자동 / 고정 ›, the band that opens v21's IP 설정 page) and MAC 주소 — on v21's mock
+  // (api/network/network.mock.ts: connected, wired, a DHCP lease). The storyboard never opens the IP 설정 page, so the band
+  // presses but leads nowhere here.
+  const NET_STATUS = { linkState: 'connected', method: 'dhcp', macAddress: '00:E0:4C:68:1A:2B', address: '192.168.1.14' };
+  function netInfoRows() {
+    const s = NET_STATUS;
+    const info = (label, value) => `
+              <div class="net-info flex items-center justify-between py-5 pr-10 pl-10"><p class="type-body2 text-white/70">${label}</p><p class="type-body2 text-white">${value}</p></div>`;
+    return info(t('netConnection'), `${t('netLink_connected')} (${t('netWired')})`)
+      + info(t('netIpAddress'), s.address)
+      + `
+              <button type="button" data-network-open class="net-info flex w-full items-center justify-between py-5 pr-7 pl-10 text-left">
+                <p class="type-body2 text-white/70">${t('netMethod')}</p>
+                <span class="flex items-center gap-2"><span class="type-body2 text-white">${t(s.method === 'dhcp' ? 'netAutoShort' : 'netStaticShort')}</span><span class="proto-icon-10 flex size-10 shrink-0 items-center justify-center text-white/70">${ICON.chevronRight}</span></span>
+              </button>`
+      + info(t('netMacAddress'), s.macAddress);
   }
   function renderSettingBody() {
     const row = (label, control) => `
@@ -470,6 +516,11 @@
               <h2 class="type-body3 pl-10 text-white/70">${t('standbyScreen')}</h2>
               ${quickSelectRow()}
             </section>` : ''}
+            <!-- portfolio, from recipe-proto v21: 네트워크 above 기타 기능 (the designer's order) -->
+            <section>
+              <h2 class="type-body3 pl-10 text-white/70">${t('network')}</h2>
+              ${netInfoRows()}
+            </section>
             <section>
               <h2 class="type-body3 pl-10 text-white/70">${t('otherFeatures')}</h2>
               ${toggleRow('foodDetection', 'foodDetection', animatesFields() ? 'foodDetectionDescV15' : 'foodDetectionDesc')}
