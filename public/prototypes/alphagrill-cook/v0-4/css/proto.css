@@ -677,3 +677,9 @@ html .clean-anyway:is(:active, .is-pressed) { scale: .97; transition-duration: 1
 html .cc-cta[data-state="getReady"]:is(:active, .is-pressed) { scale: .98; }
 html .cc-cta:is([data-state="getReady"], [data-state="positioning"]) { transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms ease, scale 200ms ease-out; }
 html .cc-cta[data-state="getReady"]:is(:active, .is-pressed) { transition-duration: 300ms, 300ms, 0s, 100ms; }
+
+/* portfolio, from recipe-proto v21 (c065548): the cool-down's "Wait for the grill to cool down" card bounded by the lit inset
+   edge (--v20-lit-edge) rather than a 1px white 18 % border, its 1px given to the padding so it keeps its size — and the
+   controller's "Choose an area for easy cleaning" pill the same (its box is a fixed 76 tall, border-box, so it keeps its size). */
+html .clean-card { border: 0; box-shadow: var(--v20-lit-edge); padding: 25px 33px 21px; }
+html .cc-explain { border: 0; box-shadow: var(--v20-lit-edge); }
