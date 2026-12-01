@@ -413,7 +413,7 @@ export function CarouselCard({
               style={{
                 boxShadow: isHydrated
                   ? isDarkMode
-                    ? 'inset 0 1px 0 0 rgba(255,255,255,0.02), inset 0 0 0 1px rgba(255,255,255,0.02), 0 0 0 1px rgba(0,0,0,0.25), 0 1px 1px -0.5px rgba(0,0,0,0.18)'
+                    ? 'inset 0 1px 0 0 rgba(255,255,255,0.02), inset 0 0 0 1px rgba(255,255,255,0.02), 0 0 0 1px rgba(0,0,0,0.18), 0 1px 1px -0.5px rgba(0,0,0,0.18)'
                     : isHovered ? CARD_LIGHT_SHADOW.hover : CARD_LIGHT_SHADOW.default
                   : 'none',
                 transition: `box-shadow ${isHovered ? '150ms' : '0ms'} ease-out`,

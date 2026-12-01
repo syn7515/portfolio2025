@@ -234,9 +234,8 @@
        Its own weights rather than the sheet's (--paper-inset-shadow, --paper-box-shadow in
        globals.css). In light mode an 18% hairline over a 40% shade: with no grid line under it to
        add to it, the hairline carries the edge alone, so it is a little stronger than the sheet's 15%; the shade
-       comes down from the sheet's 50% so the pair stays an edge rather than a band. In dark mode the
-       sheet's zinc-600 hairline all but went into the grid, so it lightens to zinc-500 at 55%:
-       about half as bright again over the page, a step up rather than a new line. */
+       comes down from the sheet's 50% so the pair stays an edge rather than a band. Dark mode draws it
+       in the sheet's own layers instead (the block after this media query). */
     .edge,
     .band {
         --reveal-edge-line: rgb(120 113 108 / 0.18);
@@ -273,13 +272,27 @@
     }
 }
 
+/* In dark mode the edge takes the sheet's layers from 1024px up (--paper-edge, --paper-outer-ring
+   and the stepped drop in globals.css): an 8% white hairline on the paper's side of the edge, drawn
+   0.5px above the marker, a 60% black hairline on the desk's side, and the shade stepped the same
+   way — a dense first few pixels where the sheet meets the desk, then the eased falloff — but kept
+   to the 40px the strip has room for rather than the sheet's 80px. */
 @media (max-width: 1023.98px) and (prefers-color-scheme: dark) {
-    .edge,
-    .band {
-        --reveal-edge-line: rgb(113 113 122 / 0.55);
-        --reveal-edge-shade-0: 50%;
-        --reveal-edge-shade-1: 22%;
-        --reveal-edge-shade-2: 7%;
+    .edge::before,
+    .bandEdge {
+        box-shadow:
+            inset 0 0.5px 0 0 var(--paper-outer-ring),
+            0 -0.5px 0 0 var(--paper-edge);
+        background-image:
+            linear-gradient(
+                to bottom,
+                rgb(0 0 0 / 0.32) 0,
+                rgb(0 0 0 / 0.2) 3px,
+                rgb(0 0 0 / 0.1) 30%,
+                rgb(0 0 0 / 0.03) 65%,
+                transparent 100%
+            ),
+            linear-gradient(var(--background), var(--background));
     }
 }
 

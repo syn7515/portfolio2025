@@ -35,6 +35,15 @@
   --paper-drop-shadow: rgba(0, 0, 0, 0.12);
   --paper-bg: #ffffff;
   --paper-box-shadow: none;
+  /* The sheet's edge, in layers (the --paper-box-shadow blocks below). Light mode keeps its one
+     stone hairline and 60px drop; the dark values add a lit top edge, a black outer hairline that
+     parts the sheet from the desk, and a three-step drop in place of the single one. */
+  --paper-edge: var(--paper-inset-shadow);
+  --paper-edge-top: transparent;
+  --paper-outer-ring: transparent;
+  --paper-shadow-near: transparent;
+  --paper-shadow-mid: transparent;
+  --paper-drop: 0 30px 60px 0 var(--paper-drop-shadow);
   /* The departing sheet's shade once it has lifted away (src/lib/paper-exit-transition.ts). */
   --paper-exit-shade: rgb(0 0 0 / 0.04);
   /* The extra shadow a loose sheet throws while it is still off the desk, as it is laid down (the
@@ -116,7 +125,13 @@
     --top-fade-from: color-mix(in srgb, var(--background) 80%, transparent);
     --paper-inset-shadow: rgba(82, 82, 91, 0.7); /* zinc-600 */
     --paper-drop-shadow: rgba(0, 0, 0, 0.55);
-    --paper-bg: #18181b; /* zinc-900 */
+    --paper-bg: #1a1a1d; /* zinc-900 (the desk, --background) lifted 2 steps, so the sheet just parts from it */
+    --paper-edge: rgb(255 255 255 / 0.08);
+    --paper-edge-top: rgb(255 255 255 / 0.04); /* over --paper-edge: ~12% along the top */
+    --paper-outer-ring: rgb(0 0 0 / 0.6);
+    --paper-shadow-near: rgb(0 0 0 / 0.3);
+    --paper-shadow-mid: rgb(0 0 0 / 0.25);
+    --paper-drop: 0 40px 80px 0 rgb(0 0 0 / 0.35);
     --paper-exit-shade: rgb(0 0 0 / 0.25);
     --paper-lift-shadow: rgb(0 0 0 / 0.5);
     --paper-grid-minor: rgb(161 161 170 / 0.08);
@@ -169,10 +184,16 @@
        line would sit against the scrollbar and read as a border on it. So there it is the left, top
        and bottom only, and the sheet simply runs off the screen on the right. */
     --paper-box-shadow:
-      inset 0.5px 0 0 0 var(--paper-inset-shadow),
-      inset 0 0.5px 0 0 var(--paper-inset-shadow),
-      inset 0 -0.5px 0 0 var(--paper-inset-shadow),
-      0 30px 60px 0 var(--paper-drop-shadow);
+      inset 0.5px 0 0 0 var(--paper-edge),
+      inset 0 0.5px 0 0 var(--paper-edge),
+      inset 0 -0.5px 0 0 var(--paper-edge),
+      inset 0 0.5px 0 0 var(--paper-edge-top),
+      -0.5px 0 0 0 var(--paper-outer-ring),
+      0 -0.5px 0 0 var(--paper-outer-ring),
+      0 0.5px 0 0 var(--paper-outer-ring),
+      0 1px 2px 0 var(--paper-shadow-near),
+      0 8px 24px 0 var(--paper-shadow-mid),
+      var(--paper-drop);
     --paper-left: 88px;
     --carousel-card-w: 784px;
 
@@ -249,7 +270,13 @@
    With a margin on its right again, the sheet's edge closes into the full ring. */
 @media (min-width: 1362.5px) {
   :root {
-    --paper-box-shadow: inset 0 0 0 0.5px var(--paper-inset-shadow), 0 30px 60px 0 var(--paper-drop-shadow);
+    --paper-box-shadow:
+      inset 0 0 0 0.5px var(--paper-edge),
+      inset 0 0.5px 0 0 var(--paper-edge-top),
+      0 0 0 0.5px var(--paper-outer-ring),
+      0 1px 2px 0 var(--paper-shadow-near),
+      0 8px 24px 0 var(--paper-shadow-mid),
+      var(--paper-drop);
     --paper-max-w: clamp(1000px, calc(50vw + 320px), 1080px);
     --paper-left: calc((100vw - var(--paper-max-w)) / 2);
     --carousel-card-w: clamp(840px, calc(25vw + 500px), 880px);

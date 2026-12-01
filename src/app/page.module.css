@@ -210,7 +210,8 @@
    and under everything on it. The paper is the same colour, so it can't be seen over the sheet,
    only past its end; and the sheet's bottom edge line, which comes up with it, is under it too.
    Its own edge lines continue the sheet's (left, and from 1362.5px right as well, as in
-   globals.css), and stand in for them where it covers them. Half the screen, so that an
+   globals.css: the --paper-edge hairline inside, the --paper-outer-ring one outside), and stand
+   in for them where it covers them. Half the screen, so that an
    overscroll past the top, which pulls the sheet down, can't bring the sheet's top edge down to
    it. Its left is where it would sit in the sheet (left: auto, the sheet's left edge), and it is
    as wide as the screen leaves the sheet, up to the sheet's own width, so it ends where the sheet
@@ -231,15 +232,19 @@
         height: 50vh;
         pointer-events: none;
         background-color: var(--paper-bg);
-        box-shadow: inset 0.5px 0 0 0 var(--paper-inset-shadow);
+        box-shadow:
+            inset 0.5px 0 0 0 var(--paper-edge),
+            -0.5px 0 0 0 var(--paper-outer-ring);
     }
 }
 
 @media (min-width: 1362.5px) {
     .paperRunout {
         box-shadow:
-            inset 0.5px 0 0 0 var(--paper-inset-shadow),
-            inset -0.5px 0 0 0 var(--paper-inset-shadow);
+            inset 0.5px 0 0 0 var(--paper-edge),
+            inset -0.5px 0 0 0 var(--paper-edge),
+            -0.5px 0 0 0 var(--paper-outer-ring),
+            0.5px 0 0 0 var(--paper-outer-ring);
     }
 }
 
