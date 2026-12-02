@@ -125,7 +125,7 @@
     --top-fade-from: color-mix(in srgb, var(--background) 80%, transparent);
     --paper-inset-shadow: rgba(82, 82, 91, 0.7); /* zinc-600 */
     --paper-drop-shadow: rgba(0, 0, 0, 0.55);
-    --paper-bg: #1a1a1d; /* zinc-900 (the desk, --background) lifted 2 steps, so the sheet just parts from it */
+    --paper-bg: #1c1c1f; /* zinc-900 (the desk, --background) lifted 4 steps, so the sheet just parts from it */
     --paper-edge: rgb(255 255 255 / 0.08);
     --paper-edge-top: rgb(255 255 255 / 0.04); /* over --paper-edge: ~12% along the top */
     --paper-outer-ring: rgb(0 0 0 / 0.6);
