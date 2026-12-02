@@ -284,6 +284,44 @@
   }
 }
 
+/* Home, from the paper breakpoint until the sheet centres. Home has no text sidebar, so the
+   --sidebar-w margin a post keeps for one was just an empty strip of desk on Home's left. Here
+   Home's sheet keeps the sheet band's 88px margin (SHEET_LEFT in src/lib/breakpoints.ts), where the
+   compact rail would sit, and runs to the viewport's right edge as it does there; a post opened
+   from Home pulls its sheet across to the sidebar's edge as it settles (paper-pull-in in
+   src/components/blog-post.module.css).
+   The overrides sit on Home's root rather than :root. What :root derives from the margin
+   (--paper-right, --carousel-card-w, --paper-hinge-view) was computed there against the post's and
+   inherits unchanged, which is right for all of it but --paper-center-offset: that one held Home's
+   column 52-60px right of the viewport's centre to match a post's carousel axis, and with the
+   sheet now reaching to 88px the text read as pushed off to the right. Home has no carousel, so
+   here its column centres on the viewport, as it does across the sheet band. A post's text
+   arrives on its own axis anyway, re-revealed from a blur under the settling sheet.
+   The sheet a post leaves behind going back (ui/paper-exit-sheet) still stands at the post's
+   margin, so it reads --paper-exit-left / --paper-exit-max-w first. */
+@media (min-width: 1200px) and (max-width: 1362.49px) {
+  .home-paper {
+    --paper-left: 88px;
+    --paper-max-w: none;
+    --paper-center-offset: 0px;
+    /* The sheet here runs from 88px to the viewport's edge, 1112-1274px of it, wider than anywhere
+       else, so the column opens up with it: 560px at 1200px, where it meets the sheet band's, to
+       640px by 1362.5px, the widest it gets on the big screens. 80px over 162.5px = 0.49231vw;
+       intercept 560px - 590.77px = -30.77px. At 1362.5px the sheet centres and comes in to ~1001px,
+       and the column comes back in with it to the centred block's ~576px, as a post's is. */
+    --content-w: clamp(560px, calc(49.231vw - 30.77px), 640px);
+    /* The top margin over the name, opened up a little to match. The 88px edge leaves 232-272px of
+       paper left of the column, and against that the post's 100-120px over the name read as
+       cramped; two-thirds of the side margin (152-176px) overshot and left the name floating. A
+       ramp of its own, 128px at 1200px to 144px by 1362.5px (16px over 162.5px = 9.846vw;
+       intercept 128px - 118.15px = 9.85px). A post keeps its own; its title is revealed fresh
+       under the settling sheet, not carried over from here. */
+    --home-paper-top: clamp(128px, calc(9.846vw + 9.85px), 144px);
+    --paper-exit-left: var(--sidebar-w);
+    --paper-exit-max-w: 1120px;
+  }
+}
+
 html {
   /* iOS Safari exposes the root canvas during rubber-band overscroll. Keep it
      aligned with the page surface so dark mode never reveals a light band. */

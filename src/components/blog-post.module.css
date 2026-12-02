@@ -202,6 +202,94 @@
     }
 }
 
+/* Arriving from Home between the paper breakpoint and the centred one. Home's sheet sits at the
+   sheet band's 88px there, the post's at --sidebar-w (.home-paper in globals.css). The sheet that
+   was there, Home's, is pulled across into the post's place first, and the new sheet is laid on
+   top of it once it is most of the way there: the underlay, the stack the new sheet lands on,
+   starts from Home's edge and slides right in 360ms, its right edge staying on the viewport's, and
+   the overlay's settle waits 60ms, so the new sheet is coming down while the old one is still
+   well under way: about half there to the eye by ~120ms, with the slide about halfway across.
+   Started at 200ms, it only showed once the slide was over, one move after the other. Started
+   with it, on one curve, the two read as one sheet carried sideways.
+   The pull moves the way a sheet does when it is drawn across a desk: a brief take-up as the hand
+   gets it going, then a long glide to a stop on the desk's friction (cubic-bezier(0.32, 0.08,
+   0.24, 1)). A strong ease-out set it moving at full speed on the first frame, a snap rather than a
+   pull; an ease-in-out took as long to stop as to start, which read as a motor, not a hand. The
+   push back on Home uses the same curve (page.module.css).
+   Margin rather than a transform, since a translate would lift the right edge off the screen; the
+   underlay is an empty, out-of-flow box, so the layout it costs is its own alone. Going back plays
+   it the other way round: the post's sheet lifts off and Home's is pulled back left from under it
+   (page.module.css).
+   Everything keyed to the overlay's landing moves back with it by the same 60ms: its dismissal and
+   the underlay's retirement (400 → 460ms), the content's reveal, and the sidebar's.
+   The real paper is at the post's place from the first frame and can't be moved or faded (see the
+   comment on it in blog-post-layout.tsx), so until the overlay is dismissed it lays down its
+   background and edge: without that, its edge stood at 220px over the underlay from the start, and
+   the first frame showed two sheets where Home had just shown one. Its content is still hidden by
+   the reveal at that point, and the overlay covers it.
+   max-width is lifted for the slide alone, because a sheet starting at 88px with its 1120px cap
+   would stop short of the viewport's edge. Nothing in this band reaches the cap at the post's place.
+   `home` is cleared 950ms after hydration (blog-post-rail-nav.tsx), when every one of these has
+   played out, so the timings dropping back to the plain entrance's can't move a running one. */
+@keyframes paper-pull-in {
+    from {
+        margin-left: 88px;
+    }
+}
+
+@keyframes paper-surface-hold {
+    from,
+    to {
+        background-color: transparent;
+        box-shadow: none;
+    }
+}
+
+@keyframes sidebar-blur-in {
+    from {
+        opacity: 0;
+        filter: blur(4px);
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1362.49px) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-paper-nav='home']) :not(.paperNoEntrance) > .paperUnderlay {
+        max-width: none !important;
+        animation:
+            paper-underlay-retire 500ms ease-out 460ms forwards,
+            paper-pull-in 360ms cubic-bezier(0.32, 0.08, 0.24, 1) both;
+    }
+
+    :global(html[data-paper-nav='home']) :not(.paperNoEntrance) > .paperEntranceOverlay {
+        animation:
+            paper-settle 500ms cubic-bezier(0.33, 1, 0.68, 1) 60ms both,
+            paper-materialize 500ms cubic-bezier(0.23, 1, 0.32, 1) 60ms both,
+            paper-entrance-dismiss 1ms linear 460ms forwards;
+    }
+
+    :global(html[data-paper-nav='home']) :not(.paperNoEntrance) > .paperSurface {
+        animation: paper-surface-hold 460ms linear;
+    }
+
+    :global(html[data-paper-nav='home']) :not(.paperNoEntrance) > :is(.paperSurface, *) :is(
+        .contentBlurRevealItem,
+        .contentBlurReveal > :not(:has([data-carousel])),
+        .contentBlurReveal > * > :not(:has([data-carousel])),
+        .contentBlurReveal :is([data-carousel-reveal], [data-carousel-reveal] ~ *)
+    ),
+    :global(html[data-paper-nav='home']) :not(.paperNoEntrance) > .contentBlurRevealItem {
+        animation:
+            content-opacity-reveal 350ms cubic-bezier(0.23, 1, 0.32, 1) 270ms backwards,
+            content-blur-reveal 300ms cubic-bezier(0.23, 1, 0.32, 1) 410ms backwards;
+    }
+
+    /* The sidebar's labels would otherwise stand over the sliding sheet from the first frame, so
+       they come in as it lands, the way the compact rail does from Home in its bands. */
+    :global(html[data-paper-nav='home']) .sidebarEntrance {
+        animation: sidebar-blur-in 300ms cubic-bezier(0.23, 1, 0.32, 1) 310ms both;
+    }
+}
+
 /* Phone-sized route changes are intentionally instant: show the settled content and retire both
    decorative paper layers without running their entrance animations. */
 @media (max-width: 639.98px) {

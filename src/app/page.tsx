@@ -192,7 +192,7 @@ export default function Home() {
   return (
 
 
-    <div className={`font-sans w-full min-h-[100dvh] min-[640px]:min-h-screen overflow-x-clip flex flex-col${exitEntrance || reloadSuppressed || entranceSettled ? ` ${styles.noEntrance}` : ''}`}>
+    <div className={`home-paper font-sans w-full min-h-[100dvh] min-[640px]:min-h-screen overflow-x-clip flex flex-col${exitEntrance || reloadSuppressed || entranceSettled ? ` ${styles.noEntrance}` : ''}${exitEntrance && !exitDone ? ` ${styles.backPull}` : ''}`}>
       {/* Top-edge fade overlay */}
       <div
         aria-hidden
@@ -224,7 +224,7 @@ export default function Home() {
             revealPaperClassName makes room for; the class stays as the hook other components find
             the paper by. */}
         <div
-          className={`paper-grid-bottom ${revealPaperClassName} relative z-10 w-full flex-1 flex flex-col sheet:mt-[100px] overflow-x-clip${paperClass}`}
+          className={`paper-grid-bottom ${revealPaperClassName} ${styles.paperSurface} relative z-10 w-full flex-1 flex flex-col sheet:mt-[100px] overflow-x-clip${paperClass}`}
           style={{ backgroundColor: 'var(--paper-bg)', boxShadow: 'var(--paper-box-shadow)', marginLeft: 'var(--paper-left)', maxWidth: 'var(--paper-max-w)' }}
         >
         {/* From 1024px, the length of paper an overscroll past the end uncovers, so the sheet
@@ -257,7 +257,7 @@ export default function Home() {
             hanging from the paper's top edge with the footer pushed to the bottom. The centred
             reading works because below that width the paper is the viewport; on the floating sheet
             the top edge is the thing content should align to. */}
-        <div className="flex-1 flex flex-col justify-center sheet:justify-start pt-20 min-[640px]:pt-30 sheet:pt-[100px] paper:pt-[clamp(6.25rem,calc(13.333vw_-_3.75rem),8.75rem)] pb-28 min-[640px]:pb-36 sheet:pb-10">
+        <div className="flex-1 flex flex-col justify-center sheet:justify-start pt-20 min-[640px]:pt-30 sheet:pt-[100px] paper:pt-[var(--home-paper-top,clamp(6.25rem,calc(13.333vw_-_3.75rem),8.75rem))] pb-28 min-[640px]:pb-36 sheet:pb-10">
         {/* Centred on the viewport, measured from the paper's edge. It rides --paper-center-offset
             like the case-study column in blog-post-layout.tsx, so Home's text starts at the same x
             as a post's: there is no carousel here to centre on, but the two pages hand off to each

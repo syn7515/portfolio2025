@@ -62,7 +62,10 @@ export default function BlogPostRailNav({ contentSelector }: BlogPostRailNavProp
     if (!isPaperHomeForwardNav()) return
     // Intentionally let this short fallback survive an early unmount so the session signal cannot
     // leak into a later, unrelated navigation.
-    window.setTimeout(clearPaperHomeForwardNav, 550)
+    // 950ms rather than the rail's own 350: between 1200px and the centred breakpoint the post's
+    // whole entrance is retimed under this attribute (blog-post.module.css) and runs to ~850ms, and
+    // dropping it sooner would move those animations' delays while they were still playing.
+    window.setTimeout(clearPaperHomeForwardNav, 950)
   }, [])
 
   useEffect(() => () => {

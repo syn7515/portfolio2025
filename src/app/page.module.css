@@ -258,3 +258,49 @@
 .noEntrance .paperEntrance > .paperRunout {
     visibility: visible;
 }
+
+/* Back from a post between 1200px and the centred breakpoint. Home's sheet sits at 88px there and a
+   post's at --sidebar-w (.home-paper in globals.css), so as the post's sheet lifts away (ui/paper-
+   exit-sheet) Home's is pushed back left from under it: the post's arrival from here, where Home's
+   sheet is pulled right and the post's is laid on it, run the other way (blog-post.module.css).
+   The whole sheet moves, its print with it, the way a sheet of paper does when it is pushed. Held
+   still while only its edge ran out from under the text, it read as the paper growing longer rather
+   than moving. So the real paper itself is translated: it starts at the post's place and comes back
+   left to its own. A translate to the right never opens a gap there, since the sheet runs off the
+   viewport's right edge either way.
+   The arrival's order reversed too: there the pull comes first and the new sheet turns in over its
+   last part; here the post's sheet starts lifting first, and Home's waits 200ms, until the
+   departing sheet is well up and fading, then takes 360ms on the arrival's curve: a brief take-up
+   as the hand gets it going, then a long glide to a stop on the desk's friction.
+   The transform makes the paper the containing block of the fixed runout at its foot for as long
+   as it lasts, putting the runout at the foot of the page rather than the screen, so the runout
+   sits it out.
+   Two selectors, as the entrance has: the <html> attribute for the first frame, before React has
+   caught it, and .backPull once it has, since the attribute is cleared right after. The animation
+   names don't change between them, so the handoff restarts nothing. .backPull comes off once the
+   departing sheet has gone, so a later resize back into the band can't replay it. Doubled class
+   names outrank the entrance's `animation: none` under both. */
+@keyframes home-push-back {
+    from {
+        transform: translateX(calc(var(--paper-exit-left) - var(--paper-left)));
+    }
+}
+
+@keyframes home-runout-hold {
+    from,
+    to {
+        visibility: hidden;
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1362.49px) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-paper-nav='back']) .paperSurface.paperSurface,
+    .backPull .paperSurface.paperSurface {
+        animation: home-push-back 360ms cubic-bezier(0.32, 0.08, 0.24, 1) 200ms both;
+    }
+
+    :global(html[data-paper-nav='back']) .paperSurface > .paperRunout,
+    .backPull .paperSurface > .paperRunout {
+        animation: home-runout-hold 560ms linear;
+    }
+}

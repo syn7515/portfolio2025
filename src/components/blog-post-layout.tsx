@@ -369,7 +369,10 @@ export default function BlogPostLayout({ children, slug, title, subtitle }: Blog
           sheet, its labels' ragged ends anywhere from 26 to 161px off it depending on the post.
           Up to 1362.5px it stays flush left, 56px in. */}
       <aside
-        className="hidden paper:block min-[1362.5px]:hidden min-[1520px]:block fixed left-[calc(var(--paper-left)_-_var(--sidebar-w))] min-[1520px]:w-[var(--sidebar-w)] top-0 bottom-0 z-60 pointer-events-none"
+        className={cn(
+          'hidden paper:block min-[1362.5px]:hidden min-[1520px]:block fixed left-[calc(var(--paper-left)_-_var(--sidebar-w))] min-[1520px]:w-[var(--sidebar-w)] top-0 bottom-0 z-60 pointer-events-none',
+          styles.sidebarEntrance
+        )}
         aria-label="Post navigation"
       >
         {/* Background layer at 10% opacity */}
@@ -499,6 +502,7 @@ export default function BlogPostLayout({ children, slug, title, subtitle }: Blog
         <div
           className={cn(
             'paper-grid-bottom row-start-1 col-start-1 sheet:mt-[100px] overflow-x-clip relative',
+            styles.paperSurface,
             hasProjectNavigation && revealPaperClassName
           )}
           style={{ backgroundColor: 'var(--paper-bg)', boxShadow: 'var(--paper-box-shadow)', marginLeft: 'var(--paper-left)', maxWidth: 'var(--paper-max-w)' }}

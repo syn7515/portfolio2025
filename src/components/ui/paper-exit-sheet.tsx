@@ -67,8 +67,10 @@ export default function PaperExitSheet({ onDone }: PaperExitSheetProps) {
         style={{
           backgroundColor: 'var(--paper-bg)',
           boxShadow: 'var(--paper-box-shadow)',
-          marginLeft: 'var(--paper-left)',
-          maxWidth: 'var(--paper-max-w)',
+          // Home sets these where its own sheet stands apart from a post's (globals.css,
+          // .home-paper): the sheet leaving is the post's, so it keeps the post's place.
+          marginLeft: 'var(--paper-exit-left, var(--paper-left))',
+          maxWidth: 'var(--paper-exit-max-w, var(--paper-max-w))',
           transformOrigin: loose ? PAPER_LIFTOFF_TRANSFORM_ORIGIN : PAPER_EXIT_TRANSFORM_ORIGIN,
         }}
         initial={loose ? PAPER_LIFTOFF_REST : PAPER_EXIT_REST}
