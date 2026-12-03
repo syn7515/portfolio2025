@@ -271,15 +271,18 @@ export default function Home() {
               on the sheet, so where the sheet comes in at 1024px it steps down to 32 on the sheet's
               type scale, ~34px (--text-px in globals.css). Crimson
               Pro carries a far larger x-height than the Biro Script it replaced, so it runs ~0.8x
-              the old 32-40px ramp to hold the same optical size. */}
+              the old 32-40px ramp to hold the same optical size.
+
+              Weight 380 in light mode and 360 in dark, as the case-study title (blog-post-header.tsx):
+              dark stone on white reads thinner than the same stroke light on dark. On the utility
+              rather than the inline style so the dark variant can reach it. */}
           <div>
             <h1
-              className={`!mt-0 !text-[clamp(28px,calc(2.0833vw_+_14.67px),36px)] sheet:!text-[calc(32*var(--text-px))] !text-stone-700 dark:!text-zinc-200 !mb-0 md:!mb-0${riseClass}`}
+              className={`!mt-0 !text-[clamp(28px,calc(2.0833vw_+_14.67px),36px)] sheet:!text-[calc(32*var(--text-px))] !font-[380] dark:!font-[360] !text-stone-700 dark:!text-zinc-200 !mb-0 md:!mb-0${riseClass}`}
               style={{
                 fontFamily: 'var(--font-crimson-pro), serif',
                 lineHeight: '120%',
                 letterSpacing: '-0.75px',
-                fontWeight: 360,
                 textWrap: 'balance',
                 ...riseDelay(DELAY.name),
               }}
