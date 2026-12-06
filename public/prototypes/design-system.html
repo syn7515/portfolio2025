@@ -12,12 +12,13 @@
      The sizes set here are the design; leave them be. */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* The "ds-1" Figma frame: the design system's components laid out on a dashed grid, at Figma's
-     1.333× scale (1600×900 stands for a 1200×675 screen, so 18.67px is the 14px body size). Every
-     piece sits under one radial fade, as in Figma. Narrower frames get a layout of their own (the
+     1.333× scale (1600×900 stands for a 1200×675 screen, so 18.67px is the 14px body size). Only the
+     dashed guides fade out from the middle: the components stay crisp, cut clean at the card's
+     edge, and read their depth from three heights of shadow (flat on the sheet, cards, floating). Narrower frames get a layout of their own (the
      end of the styles). */
   :root {
     --bg: #1c1917;
-    --sheet: #292524;
+    --sheet: #12100f;  /* the ground, under the components' #1c1917: what's raised is lighter */
     --popover: #161210;
     --fg: #d6d3d1;
     --fg-light: #a8a29e;
@@ -38,14 +39,30 @@
   .ic { width: 21.33px; height: 21.33px; flex-shrink: 0; }
 
   #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; background: var(--sheet); overflow: hidden; transform-origin: center; }
-  #sheet { position: absolute; inset: 0;
-           -webkit-mask-image: radial-gradient(916.1px 563.5px at 800px 450px, #000 53.9%, transparent 100%);
-           mask-image: radial-gradient(916.1px 563.5px at 800px 450px, #000 53.9%, transparent 100%); }
-  #sheet > * { position: absolute; }
+  /* The canvas sits a step into the page, its top lip casting a shade down over it; drawn over the
+     sheet so the shade falls across what's under the lip too. */
+  #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+                  box-shadow: inset 0 1.33px 0 rgba(0, 0, 0, 0.45), inset 0 24px 32px -20px rgba(0, 0, 0, 0.6); }
+  #sheet { position: absolute; inset: 0; }
+  #sheet > *, .guides > * { position: absolute; }
+  .guides { inset: 0; pointer-events: none;
+            -webkit-mask-image: radial-gradient(916.1px 563.5px at 800px 450px, #000 40%, transparent 100%);
+            mask-image: radial-gradient(916.1px 563.5px at 800px 450px, #000 40%, transparent 100%); }
+
+  /* heights: cards (the sidebars, the breadcrumb bar) sit a hairline up; the toast, the menu and the
+     combobox's list float, on the paper's layered edge (a light hairline inside, lighter along the
+     top, a dark one outside, a three-step drop). */
+  :root {
+    --raise-card: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.2), 0 6px 16px rgba(0, 0, 0, 0.12);
+    --raise-float: inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.5),
+                   0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25), 0 32px 64px rgba(0, 0, 0, 0.3);
+  }
+  .sidebar, .crumbs { box-shadow: var(--raise-card); }
+  .toast, .dropdown, .cb-pop { box-shadow: var(--raise-float); }
 
   /* dashed layout guides, on the columns' edges and the rows' tops */
-  .guide-v { top: 1px; width: 1px; height: 898.5px; background: repeating-linear-gradient(to bottom, #383838 0 4px, transparent 4px 8px); }
-  .guide-h { left: 0; height: 1px; width: 1600px; background: repeating-linear-gradient(to right, #383838 0 4px, transparent 4px 8px); }
+  .guide-v { top: 1px; width: 1px; height: 898.5px; background: repeating-linear-gradient(to bottom, #2a2624 0 4px, transparent 4px 8px); }
+  .guide-h { left: 0; height: 1px; width: 1600px; background: repeating-linear-gradient(to right, #2a2624 0 4px, transparent 4px 8px); }
   .v1 { left: 525px; } .v2 { left: 671px; } .v3 { left: 1044px; } .v4 { left: 1196px; }
   .h1 { top: 64px; } .h2 { top: 255px; } .h3 { top: 520px; }
 
@@ -74,7 +91,7 @@
   .crumbs { left: 670.67px; top: 64px; width: 1589.33px; height: 80px; padding: 0 42.67px; display: flex; align-items: center; gap: 10.67px; background: var(--bg); border-bottom: 1.33px solid var(--border); }
   .crumbs .p { color: var(--fg-light); }
   .crumbs .cur { display: flex; align-items: center; gap: 8px; }
-  .dropdown { left: 813.33px; top: 125.33px; width: 213.33px; padding: 5.33px; border-radius: 8px; background: var(--popover); filter: drop-shadow(0 1.33px 1.33px rgba(0, 0, 0, 0.1)); }
+  .dropdown { left: 813.33px; top: 125.33px; width: 213.33px; padding: 5.33px; border-radius: 8px; background: var(--popover); }
   .dd-item { padding: 8px 10.67px; border-radius: 5.33px; transition: background-color 90ms ease; }
 
   /* inputs */
@@ -149,10 +166,10 @@
      The frame fills the card, so the sheet is laid out again for its shape (fit, in the script)
      rather than cut down from the 16:9 one.
      4:3 (.r43), 1200×900: the middle column and the sidebar move in, the sidebar cut at the right
-     edge past its labels, the collapsed one off the sheet; the fade re-centred. */
+     edge past its labels, the collapsed one off the sheet; the guides' fade re-centred. */
   .r43 #stage { width: 1200px; margin-left: -600px; }
-  .r43 #sheet { -webkit-mask-image: radial-gradient(687px 563.5px at 600px 450px, #000 53.9%, transparent 100%);
-                mask-image: radial-gradient(687px 563.5px at 600px 450px, #000 53.9%, transparent 100%); }
+  .r43 .guides { -webkit-mask-image: radial-gradient(687px 563.5px at 600px 450px, #000 40%, transparent 100%);
+                 mask-image: radial-gradient(687px 563.5px at 600px 450px, #000 40%, transparent 100%); }
   .r43 .crumbs, .r43 .buttons { left: 600px; }
   .r43 .dropdown { left: 742.67px; }
   .r43 .fields { left: 603.33px; }
@@ -164,8 +181,8 @@
      the tags; down the right the breadcrumb with its menu open and the sidebar, both cut at the
      edge. The combobox and the collapsed sidebar sit this one out. */
   .sq #stage { width: 900px; margin-left: -450px; }
-  .sq #sheet { -webkit-mask-image: radial-gradient(620px 620px at 450px 450px, #000 55%, transparent 100%);
-               mask-image: radial-gradient(620px 620px at 450px 450px, #000 55%, transparent 100%); }
+  .sq .guides { -webkit-mask-image: radial-gradient(620px 620px at 450px 450px, #000 40%, transparent 100%);
+                mask-image: radial-gradient(620px 620px at 450px 450px, #000 40%, transparent 100%); }
   .sq .toast { left: 48px; }
   .sq .radios { left: 48px; }
   .sq .fields { left: 48px; top: 470px; }
@@ -181,6 +198,7 @@
 <body>
 <div id="stage">
   <div id="sheet">
+    <div class="guides">
     <div class="guide-v v1"></div>
     <div class="guide-v v2"></div>
     <div class="guide-v v3"></div>
@@ -188,6 +206,7 @@
     <div class="guide-h h1"></div>
     <div class="guide-h h2"></div>
     <div class="guide-h h3"></div>
+    </div>
 
     <div class="toast">
       <div class="msg"><span>Firmware update has been scheduled</span><span>Sunday, December 03, 2025 at 9:00 AM</span></div>
