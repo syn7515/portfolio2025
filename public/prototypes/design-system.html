@@ -12,13 +12,14 @@
      The sizes set here are the design; leave them be. */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* The "ds-1" Figma frame: the design system's components laid out on a dashed grid, at Figma's
-     1.333× scale (1600×900 stands for a 1200×675 screen, so 18.67px is the 14px body size). Only the
-     dashed guides fade out from the middle: the components stay crisp, cut clean at the card's
-     edge, and read their depth from three heights of shadow (flat on the sheet, cards, floating). Narrower frames get a layout of their own (the
+     1.333× scale (1600×900 stands for a 1200×675 screen, so 18.67px is the 14px body size). The dashed
+     guides fade out from the middle and the components go out of focus toward the corners, as
+     under a lens (focus, in the script), never fading; they read their height from three steps of
+     shadow (flat on the sheet, cards, floating). Narrower frames get a layout of their own (the
      end of the styles). */
   :root {
     --bg: #1c1917;
-    --sheet: #12100f;  /* the ground, under the components' #1c1917: what's raised is lighter */
+    --sheet: #171412;  /* the ground, under the components' #1c1917: what's raised is lighter */
     --popover: #161210;
     --fg: #d6d3d1;
     --fg-light: #a8a29e;
@@ -83,7 +84,7 @@
   .radios { left: 63px; top: 255px; width: 497.33px; display: flex; flex-direction: column; gap: 21.33px; }
   .radio-item { cursor: default; display: flex; gap: 10.67px; align-items: flex-start; }
   .radio { width: 18.67px; height: 18.67px; flex-shrink: 0; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2.33px var(--fg-light); transition: box-shadow 120ms ease; }
-  .radio.on { box-shadow: inset 0 0 0 4.5px var(--fg); }
+  .radio.on { box-shadow: inset 0 0 0 5.83px var(--fg); }  /* 4.375px at 1×, a pixel up from 3.375 */
   .radio-item .t { font-weight: 500; line-height: 1; }
   .radio-item .d { margin-top: 5.33px; color: var(--fg-light); }
 
@@ -158,9 +159,15 @@
     .dd-item:hover, .sb-item:hover { background: var(--accent); }
     .radio-item:hover .radio:not(.on) { box-shadow: inset 0 0 0 2.33px var(--fg); }
   }
-  .btn:active, .undo:active, .icon-btn:active, .field .clear:active, .dd-item:active, .sb-item:active, .cb-row:active { filter: brightness(0.85); }
+  .btn:active, .undo:active, .icon-btn:active, .field .clear:active, .dd-item:active, .sb-item:active, .cb-row:active { filter: blur(var(--b, 0px)) brightness(0.85); }
   /* No transitions until the first frame has painted, so the page appears already in place. */
   .no-anim, .no-anim * { transition: none !important; }
+
+  /* ---------- focus ----------
+     Each piece takes the blur for how far it sits from the middle (--b, set by focus() in the
+     script), as under a lens. Not a masked backdrop-filter over the sheet: framed in the carousel
+     card, Chromium dropped the mask and blurred the whole sheet. */
+  .bu { filter: blur(var(--b)); }
 
   /* ---------- narrower cards ----------
      The frame fills the card, so the sheet is laid out again for its shape (fit, in the script)
@@ -347,6 +354,37 @@ function fit() {
   st.style.transform = `scale(${Math.min(innerWidth / st.offsetWidth, innerHeight / st.offsetHeight)})`;
 }
 addEventListener('resize', fit); fit();
+
+/* ---------- focus ----------
+   A lens's depth of field: sharp out to about half way to the corners, then softer the further
+   out, to 7px (in the sheet's units) at the corner. Distance runs on the ellipse through the
+   corners, so every card shape gets its own. A piece with a fill (a toast, the bar, a menu, a
+   list, a sidebar) is blurred whole at its nearest point, its edge with it; what's inside it adds
+   the rest for its own spot. */
+const FOCUS_UNITS = '.toast, .crumbs, .dropdown, .cb-trigger, .cb-pop, .sidebar, .radio-item, .field, .field-msg, .btn, .tag';
+const FOCUS_INNER = '.toast .msg, .toast .undo, .crumbs > *, .dd-item, .cb-search, .cb-row, .sb-head > *, .sb-item, .sb-title';
+function focus() {
+  const st = $('stage'), box = st.getBoundingClientRect(), k = box.width / st.offsetWidth;
+  const hw = st.offsetWidth / 2, hh = st.offsetHeight / 2;
+  const at = (x, y) => Math.hypot(x / hw - 1, y / hh - 1) / Math.SQRT2;
+  const blur = d => d <= 0.5 ? 0 : 7 * Math.min(1, (d - 0.5) / 0.48) ** 1.2;
+  const rect = el => { const b = el.getBoundingClientRect();
+    return { l: (b.left - box.left) / k, t: (b.top - box.top) / k, r: (b.right - box.left) / k, b: (b.bottom - box.top) / k }; };
+  const set = (el, px) => { el.classList.toggle('bu', px > 0.05); el.style.setProperty('--b', px.toFixed(2) + 'px'); };
+  const outer = new Map();
+  document.querySelectorAll(FOCUS_UNITS).forEach(el => {
+    if (!el.offsetParent) return;
+    const b = rect(el), x = Math.min(Math.max(hw, b.l), b.r), y = Math.min(Math.max(hh, b.t), b.b);
+    const px = blur(at(x, y)); outer.set(el, px); set(el, px);
+  });
+  document.querySelectorAll(FOCUS_INNER).forEach(el => {
+    const host = el.parentElement.closest(FOCUS_UNITS), base = outer.get(host) || 0;
+    const b = rect(el), px = blur(at((b.l + b.r) / 2, (b.t + b.b) / 2));
+    set(el, Math.sqrt(Math.max(0, px * px - base * base)));
+  });
+}
+addEventListener('resize', focus); focus();
+document.fonts.ready.then(focus);
 addEventListener('keydown', e => {
   if (root.classList.contains('embed')) {
     // A click into the lightbox's live copy moves keyboard focus into this page, so hand the
