@@ -45,9 +45,10 @@ const NAV_ICON_CLASS =
 
 const navFill = (isDarkMode: boolean) => (isDarkMode ? '#18181b' : '#ffffff');
 
-/* The light scrim's tone (the bg-stone-300/90 on the backdrop below must match it). The caption's
-   wash is a wash of it, so the two read as one. */
+/* The scrims' tones (the bg-stone-300/90 and dark:bg-zinc-950/90 on the backdrop below must match
+   them). The caption's wash is a wash of the scrim, so the two read as one. */
 const LIGHT_SCRIM_TONE = 'var(--color-stone-300)';
+const DARK_SCRIM_TONE = 'var(--color-zinc-950)';
 const navRing = (color: string) => `0 0 0 var(--smooth-ring-width, 1px) ${color}`;
 
 /* Disabled is a solid fill and icon colour rather than a fade: a faded half let the page behind
@@ -60,7 +61,7 @@ const navRing = (color: string) => `0 0 0 var(--smooth-ring-width, 1px) ${color}
 function navButtonColors(isDarkMode: boolean, isDisabled: boolean, isHovered: boolean): CSSProperties {
   if (isDisabled) {
     return isDarkMode
-      ? { backgroundColor: '#0e0e10', color: '#6e6e6f', boxShadow: navRing('transparent') }
+      ? { backgroundColor: '#101013', color: '#717172', boxShadow: navRing('transparent') }
       : { backgroundColor: '#fafaf9', color: '#b1b0ad', boxShadow: navRing('transparent') };
   }
   const backgroundColor = navFill(isDarkMode);
@@ -622,7 +623,7 @@ export function Lightbox({
               duration: exitTransform ? exitDuration : 0.4,
               ease: [0.77, 0, 0.175, 1],
             }}
-            className={`fixed inset-0 z-[70] cursor-zoom-out ${isDarkMode ? 'bg-black/80' : 'bg-stone-300/90'}`}
+            className={`fixed inset-0 z-[70] cursor-zoom-out ${isDarkMode ? 'bg-zinc-950/90' : 'bg-stone-300/90'}`}
             onClick={closeLightbox}
             // Without it the backdrop blinks out as it lands and back in as it leaves — see
             // keepOnMainThread.
@@ -686,7 +687,7 @@ export function Lightbox({
                       {/* The backdrop hugs the text, so it wraps an inline box rather than spanning
                           the full-width row; it fades and drifts with the caption it backs. */}
                       <span className="relative isolate inline-block">
-                        <DescriptionBackdrop tint={isDarkMode ? undefined : LIGHT_SCRIM_TONE} />
+                        <DescriptionBackdrop tint={isDarkMode ? DARK_SCRIM_TONE : LIGHT_SCRIM_TONE} />
                         <span className="relative z-10">{renderCaptionWithBadges(caption)}</span>
                       </span>
                     </motion.div>
