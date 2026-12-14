@@ -459,7 +459,8 @@
     /* .paper-grid-background's layers, sizes, side fades and x position (globals.css), so that
        until it pins the copy is indistinguishable from the grid it covers. Its y position needs
        where the copy sits on the page, which CSS can't know: RevealDesk measures it into
-       --reveal-desk-top. No top fade — that one belongs to the top of the page. */
+       --reveal-desk-top. No top fade — that one belongs to the top of the page — but the bottom
+       one, which belongs to the foot of the screen at the end of the page: this copy's own foot. */
     .deskGrid {
         position: absolute;
         inset: 0;
@@ -476,11 +477,13 @@
             20px 20px;
         -webkit-mask-image:
             linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-left) * 0.4)), black calc(var(--paper-left) - 1px)),
-            linear-gradient(to left, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-right) * 0.4)), black calc(var(--paper-right) - 1px));
+            linear-gradient(to left, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-right) * 0.4)), black calc(var(--paper-right) - 1px)),
+            linear-gradient(to top, transparent 0, rgb(0 0 0 / 0.25) 35px, black 100px);
         -webkit-mask-composite: source-in;
         mask-image:
             linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-left) * 0.4)), black calc(var(--paper-left) - 1px)),
-            linear-gradient(to left, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-right) * 0.4)), black calc(var(--paper-right) - 1px));
+            linear-gradient(to left, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-right) * 0.4)), black calc(var(--paper-right) - 1px)),
+            linear-gradient(to top, transparent 0, rgb(0 0 0 / 0.25) 35px, black 100px);
         mask-composite: intersect;
     }
 }

@@ -448,15 +448,22 @@ body {
        margin for the same reason, and holds its 80px from ~200px of margin up. */
     /* The right fade mirrors it for the margin wide screens open up on that side. While there is
        no right margin its stops all collapse onto the edge and it masks nothing. */
+    /* The bottom fade is the top one turned over, into the foot of the screen as the page comes to
+       rest at its end. That is the layer's own foot, unless a footer comes out from under the
+       sheet there (ui/reveal-footer): the grid then stops following the page a footer's height
+       early, so the screen's foot lies that far up the layer, which PaperGridBackground measures
+       into --paper-grid-desk-foot. */
     -webkit-mask-image:
       linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-left) * 0.4)), black calc(var(--paper-left) - 1px)),
       linear-gradient(to left, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-right) * 0.4)), black calc(var(--paper-right) - 1px)),
-      linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.25) 35px, black 100px);
+      linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.25) 35px, black 100px),
+      linear-gradient(to top, transparent var(--paper-grid-desk-foot, 0px), rgb(0 0 0 / 0.25) calc(var(--paper-grid-desk-foot, 0px) + 35px), black calc(var(--paper-grid-desk-foot, 0px) + 100px));
     -webkit-mask-composite: source-in;
     mask-image:
       linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-left) * 0.4)), black calc(var(--paper-left) - 1px)),
       linear-gradient(to left, transparent 0, rgb(0 0 0 / 0.25) min(80px, calc(var(--paper-right) * 0.4)), black calc(var(--paper-right) - 1px)),
-      linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.25) 35px, black 100px);
+      linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.25) 35px, black 100px),
+      linear-gradient(to top, transparent var(--paper-grid-desk-foot, 0px), rgb(0 0 0 / 0.25) calc(var(--paper-grid-desk-foot, 0px) + 35px), black calc(var(--paper-grid-desk-foot, 0px) + 100px));
     mask-composite: intersect;
   }
 

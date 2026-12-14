@@ -121,6 +121,10 @@ export default function PaperGridBackground() {
       grid.style.setProperty('--paper-grid-desk-top', `${bounds.top + scrollY}px`);
       grid.style.setProperty('--paper-grid-desk-h', `${bounds.height}px`);
       grid.style.setProperty('--paper-grid-desk-hold', `${hold}px`);
+      // Where the screen's foot lies on the layer once it has stopped following, up from the
+      // layer's own foot: the footer's height where one comes out from under the sheet, else 0.
+      // The grid's bottom fade starts there (globals.css).
+      grid.style.setProperty('--paper-grid-desk-foot', `${Math.max(0, bounds.bottom + scrollY - hold - window.innerHeight)}px`);
       grid.dataset.deskFollow = '';
     };
 
