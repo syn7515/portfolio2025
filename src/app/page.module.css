@@ -154,11 +154,17 @@
         animation: none;
     }
 
+    /* Centred with the name above and the list below it, so the whole page stands on one axis.
+       Balanced, so each paragraph's lines come out near one length and the paragraph keeps an
+       even shape rather than ending on a stray word. Left-aligned it was the one block off the
+       page's middle; justified, a 14px line is too short to set without wide gaps. */
     .introParagraph {
         font-size: 14px !important;
         font-weight: 400 !important;
         letter-spacing: 0rem !important;
         line-height: 160% !important;
+        text-align: center;
+        text-wrap: balance;
     }
 
     .socialLinks > * {

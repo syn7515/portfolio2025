@@ -266,9 +266,11 @@ export default function Home() {
         <div className="flex flex-col sheet:flex-1 px-6 sheet:px-0 sheet:ml-[calc(50vw_-_var(--content-w)_/_2_-_var(--paper-left)_+_var(--paper-center-offset))] sheet:w-[var(--content-w)]">
         <div className="max-w-[var(--content-w)] mx-auto" data-inline-link-preview-boundary>
           {/* Left column: name */}
-          {/* Below the sheet breakpoint the name tracks the viewport: the 28px phone size up to
-              640px, rising to 36px by 1024px. Slope is 8px over 384px = 2.0833vw; the intercept is
-              28px - 640px * 0.020833 = 14.67px. With no sheet around it the name runs larger than
+          {/* Below the sheet breakpoint the name tracks the viewport: the 32px phone size up to
+              640px, rising to 36px by 1024px. Slope is 4px over 384px = 1.0417vw; the intercept is
+              32px - 640px * 0.010417 = 25.33px. 32px on a phone (it was 28) so that, centred over
+              the list, it stands clearly above the 19px titles as a title page's name does over
+              its contents (project-list-item.tsx). With no sheet around it the name runs larger than
               on the sheet, so where the sheet comes in at 1024px it steps down to 32 on the sheet's
               type scale, ~34px (--text-px in globals.css). Crimson
               Pro carries a far larger x-height than the Biro Script it replaced, so it runs ~0.8x
@@ -277,10 +279,14 @@ export default function Home() {
               Weight 400 in light mode and 360 in dark: dark stone on white reads thinner than the
               same stroke light on dark. The case-study title (blog-post-header.tsx) splits the same
               way at 380/360; the name sits a step heavier in light. On the utility rather than the
-              inline style so the dark variant can reach it. */}
+              inline style so the dark variant can reach it.
+
+              Centred below 640px, where the paper is the whole screen: the name heads the page as
+              a title page's does, over the bio and the project list centred with it on the page's
+              middle (the bio's centring is in page.module.css). */}
           <div>
             <h1
-              className={`!mt-0 !text-[clamp(28px,calc(2.0833vw_+_14.67px),36px)] sheet:!text-[calc(32*var(--text-px))] !font-[400] dark:!font-[360] !text-stone-700 dark:!text-zinc-200 !mb-0 md:!mb-0${riseClass}`}
+              className={`text-center sm:text-left !mt-0 !text-[clamp(32px,calc(1.0417vw_+_25.33px),36px)] sheet:!text-[calc(32*var(--text-px))] !font-[400] dark:!font-[360] !text-stone-700 dark:!text-zinc-200 !mb-0 md:!mb-0${riseClass}`}
               style={{
                 fontFamily: 'var(--font-crimson-pro), serif',
                 lineHeight: '120%',
@@ -307,13 +313,16 @@ export default function Home() {
               className={`${styles.introParagraph} !text-stone-500 dark:!text-zinc-400 !mb-0${riseClass}`}
               style={riseDelay(DELAY.bioSecond)}
             >
-              <span>Currently leading design at </span><InlineLinkPreview href="https://www.aniai.ai/" explanation="A robotics startup specialized in kitchen automation">Aniai</InlineLinkPreview><span>, designing robots and tools behind them.</span>
+              {/* Each link is an inline-block, which a line may break after, so one followed by
+                  punctuation goes in a nowrap run with it: a balanced line once broke between
+                  "Aniai" and its comma. The preview inside resets to whitespace-normal. */}
+              <span>Currently leading design at </span><span className="whitespace-nowrap"><InlineLinkPreview href="https://www.aniai.ai/" explanation="A robotics startup specialized in kitchen automation">Aniai</InlineLinkPreview>,</span><span> designing robots and tools behind them.</span>
             </p>
             <p
               className={`${styles.introParagraph} !text-stone-500 dark:!text-zinc-400 !mb-0${riseClass}`}
               style={riseDelay(DELAY.bioThird)}
             >
-              <span>Previously, reimagined public benefits at </span><InlineLinkPreview href="https://goinvo.com/" explanation="A Boston design studio crafting healthcare software over twenty years">Goinvo</InlineLinkPreview><span> and advanced healthcare accessibility at </span><InlineLinkPreview href="https://www.athenahealth.com/" explanation='A healthtech company serving 170K+ clinicians across the US'>AthenaHealth</InlineLinkPreview><span>.</span>
+              <span>Previously, reimagined public benefits at </span><InlineLinkPreview href="https://goinvo.com/" explanation="A Boston design studio crafting healthcare software over twenty years">Goinvo</InlineLinkPreview><span> and advanced healthcare accessibility at </span><span className="whitespace-nowrap"><InlineLinkPreview href="https://www.athenahealth.com/" explanation='A healthtech company serving 170K+ clinicians across the US'>AthenaHealth</InlineLinkPreview>.</span>
             </p>
           </div>
         </div>
@@ -350,10 +359,12 @@ export default function Home() {
             />
           </div>
 
-          {/* Chapter break: a short rule on the left margin, marking "new section" without adding a
-              heading level to a page that has none. It holds at every width — this is the cue that
-              carries the work/personal distinction, and dropping it on phones would leave the two
-              lists running together.
+          {/* Chapter break: a short rule, marking "new section" without adding a heading level to a
+              page that has none. It sits on the left margin from 640px, where the rows start there,
+              and on the middle of the page below it, with the centred rows and in line with the
+              dinkus under them. It holds at every width — this is the cue that carries the
+              work/personal distinction, and dropping it on phones would leave the two lists running
+              together.
 
               A 1px rule has almost no height of its own, so the whole break is the margins — and
               because there is no glyph to fill it, the space reads looser here than the same
@@ -361,16 +372,17 @@ export default function Home() {
 
               The two widths need different numbers because the rows around the rule change size.
               On desktop each row is one 40px line and rows sit 2px apart, so 16px a side (a 33px
-              block) is the smallest gap that still separates. On a phone the rows are tighter, 36px
-              with the year leading the title, and 12px a side (25px) keeps the break in
-              proportion to them.
+              block) is the smallest gap that still separates. On a phone each row is a single
+              centred title, 37px with its padding, and 12px a side (25px) keeps the break in
+              proportion: it opens 37px between the titles on either side of it, against the 14px
+              between any two rows.
 
               The space before the interpolation is load-bearing: Tailwind's scanner reads the
               source text, and a utility glued directly to `${'${'}` is not extracted. Written as
               `sm:my-4${'${'}riseClass}` the class silently never reaches the stylesheet. */}
           <div
             aria-hidden
-            className={`h-px w-4 bg-stone-400/50 dark:bg-zinc-600/50 my-3 sm:my-4 ${riseClass.trim()}`}
+            className={`h-px w-4 mx-auto sm:mx-0 bg-stone-400/50 dark:bg-zinc-600/50 my-3 sm:my-4 ${riseClass.trim()}`}
             style={riseDelay(DELAY.chapterBreak)}
           />
 
@@ -381,10 +393,9 @@ export default function Home() {
               named product rather than a descriptive project title. Worth revisiting as labelled
               "Work"/"Personal" groups once there are two or three personal projects to name.
 
-              The two wordings are deliberate. On desktop that column is right-aligned at the end of
-              a dotted rule, where "Personal, 2026" puts the word that marks the break nearest the
-              title; on phones it comes before the title, in the same place every case study shows
-              its year, and there it is the year alone, so the title starts where the others do.
+              On desktop that column is right-aligned at the end of a dotted rule, where "Personal,
+              2026" puts the word that marks the break nearest the title. Phones show no dates (see
+              project-list-item.tsx), so there the break and the off-site arrow carry it.
 
               Carries the same `gap-0.5` as the case-study list above even though it holds a single
               row today, so a second personal project would get the same spacing as every other pair:
@@ -394,7 +405,6 @@ export default function Home() {
             <ProjectListItem
               title="Been There — every place, stitched"
               dates="Personal, 2026"
-              datesMobile="2026"
               href="https://been-there.suepark.xyz"
               className={riseClass.trim() || undefined}
               style={riseDelay(DELAY.projectPersonal)}

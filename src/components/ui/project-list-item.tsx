@@ -10,12 +10,10 @@ interface ProjectListItemProps {
   title: string;
   // The right-hand column carries whatever context the row needs, not strictly a date: case studies
   // use their year, personal work names its category ("Personal, 2026"). On phones, where the
-  // dotted rule that leads out to it is gone, it comes before the title instead.
+  // list is centred as a contents page, it is read out but not shown: set as a caption over each
+  // title, under it, or once per year, the numbers turned the page into a menu of ten alternating
+  // lines, and the titles alone read as the book's contents.
   dates: string;
-  // Phone-only wording for that same column. There it leads the title, where a category would
-  // push the title over and set its column off from the other rows', so a personal row drops it
-  // and keeps just the year. Falls back to `dates`.
-  datesMobile?: string;
   href: string;
   // The home page's entrance is CSS-driven so it can run before hydration; these carry that
   // animation's class and its per-item delay rather than a Framer transition.
@@ -35,31 +33,38 @@ const titleStyle: CSSProperties = {
 
 // Weight 470 in light mode and 450 in dark: dark stone on white reads thinner than the same stroke
 // light on dark, as with the name above the list (page.tsx).
-const titleClassName = "!font-[470] dark:!font-[450] text-[17.5px] sm:text-[calc(18.5*var(--text-px))] [text-wrap:wrap] sm:[text-wrap:balance] !text-stone-700 dark:!text-zinc-200 transition-colors duration-150 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
+//
+// 19px on phones. At 17.5px the titles' x-height (7.4px) all but matched the 14px Inter bio's
+// (7.6px) above them, so the two blocks read as one size and only colour told them apart; at 19px
+// (8.0px) the list stands a step over the bio and a step under the 32px name. The longest title,
+// 309px, still takes one line in a 375px phone's 327px column. From 640px it is 18.5 on the column's
+// scale, 19.7px.
+const titleClassName = "!font-[470] dark:!font-[450] text-[19px] sm:text-[calc(18.5*var(--text-px))] !text-stone-700 dark:!text-zinc-200 transition-colors duration-150 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
 const dividerClassName = "dotted-divider w-full !text-stone-300 dark:!text-zinc-700 transition-[color,opacity] duration-150 group-hover:opacity-40 group-active:opacity-40 group-focus-visible:opacity-40 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
-const datesClassName = "text-[14px] sm:text-[calc(15*var(--text-px))] !font-[400] sm:!font-[460] leading-[150%] sm:leading-[160%] font-sans !text-stone-400 dark:!text-zinc-500 whitespace-nowrap transition-[color,opacity] duration-150 group-hover:opacity-100 group-active:opacity-100 group-focus-visible:opacity-100 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
+// Shown from 640px only, at the end of the dotted rule.
+const datesClassName = "text-[calc(15*var(--text-px))] !font-[460] leading-[160%] font-sans !text-stone-400 dark:!text-zinc-500 whitespace-nowrap transition-[color,opacity] duration-150 group-hover:opacity-100 group-active:opacity-100 group-focus-visible:opacity-100 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
 // Only the row-specific part: the hover nudge. Size, colour and the rose hover come from the mark
 // itself now. Tailwind v4 animates `translate` as its own property, not through `transform` —
 // matching the inline `transition: scale ...` the social links use.
 const externalIconClassName = "transition-[color,translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px";
 
-// 6px above and below a row on phones, where its title runs on one line with the year beside it and
-// the 8px it has from 640px left the list loose: titles 14px apart there with the list's 2px gap,
-// 18px from 640px.
+// 6px above and below a row on phones, where it is a single line of title, and 8px from 640px:
+// with the list's 2px gap, titles 14px apart on phones and 18px from 640px.
 const linkClassName = "group block w-full cursor-pointer rounded py-1.5 sm:py-2";
 
-// Pressing a row presses its words, anchored at their left edge, as the rail's labels do: on
-// phones the whole line (year and title, no divider), from 640px the title alone, so the dotted
-// divider and the dates hold still rather than the full-width row pulling in about its middle.
+// Pressing a row presses its words. On phones that is the centred title, pulling in about its
+// middle. From 640px it is the title alone, anchored at its left edge as the rail's labels are, so
+// the dotted divider and the dates hold still rather than the full-width row pulling in about its
+// middle.
 const PRESS_SCALE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const pressClassName = "origin-left motion-safe:group-active:scale-[0.98]";
+const pressMobileClassName = "origin-center motion-safe:group-active:scale-[0.98]";
 const pressTransition = `scale 150ms ${PRESS_SCALE}`;
 const linkStyle: CSSProperties = { textDecoration: 'none' };
 
 export default function ProjectListItem({
   title,
   dates,
-  datesMobile,
   href,
   className,
   style,
@@ -98,19 +103,17 @@ export default function ProjectListItem({
 
   const content = (
     <>
-      {/* Mobile: no divider to lead the eye from the title out to the dates, so the dates come first
-          instead, on the title's first line. They hold a column of their own, so a title that wraps
-          runs on under its own start rather than back under the year, and with every row's year
-          four tabular digits the titles line up down the list (proportional figures left 2023's
-          title a pixel off the others'). Aligned on the baseline, the
-          smaller sans year sits on the serif title's line. The title's last word and the arrow
-          stay one nowrap run, so a wrap never strands the arrow on a line of its own. */}
-      <div className={`sm:hidden not-italic flex items-baseline gap-2 ${pressClassName}`} style={{ transition: pressTransition }}>
-        <span className={`${datesClassName} shrink-0 tabular-nums`}>{datesMobile ?? dates}</span>
-        <span className="min-w-0">
+      {/* Mobile: below 640px the paper is the whole screen, a page, and the list is set as a book's
+          contents page is, the titles alone on the page's middle. Each takes one line on a 375px
+          phone; on a narrower one that wraps, balance evens the two lines out. The title's last
+          word and the arrow stay one nowrap run, so a wrap never strands the arrow on a line of its
+          own. The dates go to screen readers only (see `dates`). */}
+      <div className={`sm:hidden not-italic text-center ${pressMobileClassName}`} style={{ transition: pressTransition }}>
+        <span className="block [text-wrap:balance]">
           <span className={titleClassName} style={titleStyle}>{titleHead}</span>
           <span className={`${titleClassName} !text-nowrap`} style={titleStyle}>{titleTail}{icon}</span>
         </span>
+        <span className="sr-only">, {dates}</span>
       </div>
 
       {/* Desktop: title, dotted divider, and dates on a single row */}

@@ -16,7 +16,7 @@ export default function BlogPostHeader({ title, subtitle }: BlogPostHeaderProps)
   // The 640px step is written min-[640px] rather than sm: Tailwind emits the rem-based sm rules
   // after the px-based sheet and paper ones, so sm would override them.
   return (
-    <header className="max-w-[var(--content-w)] mx-auto mb-14 min-[640px]:mb-20 sheet:mb-[72px] paper:mb-[clamp(4.5rem,calc(9.333vw_-_2.5rem),6.25rem)] text-left">
+    <header className="max-w-[var(--content-w)] mx-auto mb-14 min-[640px]:mb-20 sheet:mb-[72px] paper:mb-[clamp(4.5rem,calc(9.333vw_-_2.5rem),6.25rem)] text-center sm:text-left">
       {/* Title. 40px on the sheet (1024px up) — the display size, since that is where the case
           study becomes a sheet with a margin around it and the title is the only thing on it above
           the fold. Below the sheet it slides from 40px at 1024px down to 32px at 640px, then
@@ -28,9 +28,11 @@ export default function BlogPostHeader({ title, subtitle }: BlogPostHeaderProps)
           on its type scale, ~42.7px (--text-px in globals.css), so the ramp carries on past 40px
           from 1024px and reaches it at ~1152px.
 
-          On a phone it matches the home name (26px, see the h1 in app/page.tsx), so a reader
-          arriving from home meets the same voice at the same scale; above that the title runs
-          larger than the name, which never has the page to itself.
+          On a phone it is 26px, a step under the home name's 32px (the h1 in app/page.tsx): the
+          name heads the site as a book's title page does, and each case study opens under it as a
+          chapter. Centred there, as the name is, with the text under it left-aligned, as a book
+          sets its text under a centred chapter heading. From 640px it aligns left with the column
+          and runs as large as the name or larger, since the name never has the page to itself.
 
           Tracking is -0.03em at every size: -1.2px at 40px, -0.78px at 26px, which is where the
           home name's flat -0.75px sits. A flat px value would read noticeably loose at the top of
@@ -56,15 +58,12 @@ export default function BlogPostHeader({ title, subtitle }: BlogPostHeaderProps)
       {/* Client and dates, under the title rather than over it: the title is what the reader came
           for, so it opens the page and this follows as the caption to it.
 
-          Phones do not get it at all. The line is context a desktop reader takes in alongside the
-          title without paying for it; on a narrow column it becomes one more thing stacked above
-          the fold, and the same dates are already on the home page's project list. Hidden below
-          640px, which is where this header's own type and spacing steps change.
-
-          All the type values are unprefixed because the element only ever exists at 640px and up —
-          a `sm:` prefix on them would describe a state that never renders. */}
+          Shown at every width. Phones used to go without it, as the home page's project list
+          carried the same dates; that list shows titles alone on a phone now, so this is where a
+          phone reader learns whose work it was and when. There it is centred under the title with
+          it, at the body's phone weight, 400; 460 from 640px as before. */}
       {subtitle && (
-        <p className="hidden sm:block !text-[calc(0.875*var(--text-rem))] !font-[460] !leading-[165%] !tracking-normal !mt-3 !mb-0 !text-stone-500 dark:!text-zinc-400">
+        <p className="block !text-[calc(0.875*var(--text-rem))] !font-[400] sm:!font-[460] !leading-[165%] !tracking-normal !mt-3 !mb-0 !text-stone-500 dark:!text-zinc-400">
           {subtitle}
         </p>
       )}

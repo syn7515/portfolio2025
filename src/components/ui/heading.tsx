@@ -19,7 +19,11 @@ export function Heading({ title, year, tocLabel, className }: HeadingProps) {
   const id = slugify(title);
   // Weight 470 in light mode and 450 in dark, as the TOC and Home's project titles: on the class,
   // not the inline style, so the dark variant can reach it.
-  const titleClassName = 'font-[470] dark:font-[450] text-[18px] sm:text-[calc(19*var(--text-px))] [text-wrap:wrap] text-stone-800 dark:text-zinc-200';
+  //
+  // 19px on phones, the size of Home's project titles there. At 18px its x-height (7.6px) was the
+  // 14px Inter body's exactly, so a heading told itself from the text under it by colour and face
+  // alone; at 19px (8.0px) it stands a step over the body.
+  const titleClassName = 'font-[470] dark:font-[450] text-[19px] sm:text-[calc(19*var(--text-px))] [text-wrap:wrap] text-stone-800 dark:text-zinc-200';
   const titleStyle = {
     fontFamily: 'var(--font-crimson-pro), serif',
     lineHeight: '160%',
