@@ -15,7 +15,7 @@
    IDEA    a clippings desk: paste the link, file the clipping, see the card it turns into
    PICTURE the live preview is the real .pr card from the company page, not a mock of it
    COLOUR  site tokens only (white / zinc, dark through the same switches); coral only for errors
-   TYPE / LAYOUT  Timeless + SUIT from site.css; form and preview left (sticky), dated list right; one column under 960px */
+   TYPE / LAYOUT  Timeless + SUIT from site.css; form left (sticky), dated list right with the preview slot at its head; one column under 960px */
 :root{--in-ring:color-mix(in srgb,var(--ink) 13%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px color-mix(in srgb,var(--sh) 7%,transparent),0 1px 1.5px color-mix(in srgb,var(--sh) 5%,transparent);--in-focus:0 0 0 1px color-mix(in srgb,var(--ink) 45%,transparent),0 0 0 4px color-mix(in srgb,var(--ink) 9%,transparent);--in-err:0 0 0 1px #FF5349,0 0 0 4px color-mix(in srgb,#FF5349 14%,transparent)}
 html[data-scheme=dark],html[data-theme=dark]:not([data-scheme=light]){--in-ring:color-mix(in srgb,var(--ink) 18%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px rgba(0,0,0,.35)}
 @media(prefers-color-scheme:dark){html:not([data-scheme=light]):not([data-theme=light]){--in-ring:color-mix(in srgb,var(--ink) 18%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px rgba(0,0,0,.35)}}
@@ -39,16 +39,21 @@ body.adm{--gap:clamp(48px,7vw,104px)}
    boxed", "a line up to the header", "a light tint too"): the form's side of the page, from the window's left edge to the middle
    of the gap and from the header down, softly tinted, its edge a line that meets the header's; no box round the form.
    The width is .aw's left margin and padding, the form's 400 and half the gap. One column: a line across instead */
-.side{position:sticky;top:92px}
+/* the form holds where it already sits, under the header (60px and its line) and main's own top room: a sticky top
+   lower than that pulled the whole form down 6px the moment the list beside it grew taller (2026-12-19 "a frame that jumps
+   as a link is pasted", the preview opening) */
+.side{position:sticky;top:calc(61px + clamp(20px,2.2vw,28px))}
 /* a drag selects inside the half it began in (2026-12-19 "a drag selecting only where it’s needed, not both halves at once"): the
    other half and the bars above are left out until the next press there (the script below sets these) */
-.sel-one :is(.top,.st,.unlock),.sel-off{-webkit-user-select:none;user-select:none}
+.sel-one :is(.top,.st),.sel-off{-webkit-user-select:none;user-select:none}
 /* drawn on the page, not over the window (2026-12-19 "no grey or line showing above the page
    when it’s pulled down past its top"): fixed, it stayed put while a pull past the top moved the page down, and showed above the header; on the
    page it moves with it, under the header (which covers its top) and down to the page's end, the page at least a
    window tall */
 @media(min-width:961px){body.adm{min-height:100vh}body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--ink) 2.5%,var(--bg));border-right:1px solid var(--line)}}
-h1,h2{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:34px;margin:0}
+/* the two headings a step quieter (2026-12-19 "Add an article and Articles still louder than they need to be"): 16px at 500, a
+   point over the rows' 15px headlines, their place at the head of each half doing the rest */
+h1,h2{font-size:16px;font-weight:500;letter-spacing:-.005em;line-height:34px;margin:0}
 /* form */
 form{margin-top:20px}
 .fs{border:0;margin:0;padding:0;min-width:0}
@@ -70,21 +75,14 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
 @media(hover:hover) and (pointer:fine){.seg label:hover input:not(:checked)+span{color:var(--ink)}}
 .seg .c{color:var(--faint);font-variant-numeric:tabular-nums}
-/* the form's one choice as plain radios in a row (2026-12-19 "a segmented control doesn’t suit the form"): every other part of the
-   form is a field, and a segmented control there read as a view switch. The list's filter (.lh .seg) is one and keeps it */
-.opts{display:flex;flex-wrap:wrap;gap:8px 24px;padding:6px 0 2px}
-.opts label{display:inline-flex;align-items:center;gap:8px;font-size:15px;line-height:1.4;color:var(--ink);cursor:pointer}
-/* the marker (2026-12-19 "the radio markers look off"): a thin ring drawn inside it, and when chosen the
-   circle filled in the ink with a small dot left in the page's colour, the same 18px either way. It had the fields'
-   raised shadow when off and a heavy ring drawn outside when on, a bullseye a size larger */
-.f .opts input{flex:none;display:grid;place-content:center;width:18px;height:18px;margin:0;padding:0;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 24%,transparent);cursor:pointer;transition:background-color .15s,box-shadow .15s,scale .16s var(--ease-out)}
-.f .opts input::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--bg);scale:0;transition:scale .18s var(--ease-out)}
-.f .opts input:checked{background:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.f .opts input:checked::before{scale:1}
-.f .opts input:focus-visible{box-shadow:inset 0 0 0 1px var(--ink),var(--in-focus)}
-.f .opts label:active input{scale:.92}
-@media(hover:hover) and (pointer:fine){.opts label:hover input:not(:checked){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 45%,transparent)}}
-.hint{margin:2px 0 0;font-size:12.5px;color:var(--faint)}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.f2 .f input[type=date]{max-width:none}
+.sel{position:relative;display:block}
+.sel select{box-sizing:border-box;width:100%;height:40px;padding:0 32px 0 12px;border:0;border-radius:6px;background:var(--bg);box-shadow:var(--in-sh);color:var(--ink);font:15px/1.5 var(--body);outline:none;cursor:pointer;transition:box-shadow .15s;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
+.sel select:focus{box-shadow:var(--in-focus)}
+.sel svg{position:absolute;right:12px;top:50%;translate:0 -50%;color:var(--mute);pointer-events:none}
+@media(pointer:coarse){.sel select{font-size:16px}}
+.hint{margin:-6px 0 14px;font-size:12.5px;color:var(--faint)}
 .hint[hidden]{display:none}
 /* what the server read from the link */
 .auto{display:flex;align-items:flex-start;gap:7px;margin:-8px 0 14px;font-size:12.5px;line-height:1.45;color:var(--faint)}
@@ -101,12 +99,42 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .acts #save{flex:1}
 .acts .btn[hidden]{display:none}
 .btn:disabled{opacity:.4;cursor:default;transform:none}
-/* preview: the company page card, one column */
-.pv{margin-top:40px}
-.pv-l{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
-.pv .pr-list{grid-template-columns:minmax(0,1fr)}
-.pv .ph{color:var(--faint)}
-.pv[data-l=en] .pr{font-weight:440}.pv[data-l=en] .pr-t{font-weight:560}
+/* preview: the company page card at the head of the list (2026-12-19 "a transition only while the article form is being filled" + "the list
+   left as it is"). Closed while the form is idle; when the form is being filled the slot opens, as wide as the list and one
+   fixed height, and the list glides down under it, untouched. On save the card closes down into its row */
+.draft{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s var(--ease-out)}
+.draft.open{grid-template-rows:1fr}
+.draft-in{position:relative;min-height:0;overflow:hidden;opacity:0;transition:opacity .16s ease-in}
+.draft.open .draft-in{opacity:1;transition:opacity .3s var(--ease-out) .08s}
+.draft.snap,.draft.snap .draft-in{transition:none}
+@media(prefers-reduced-motion:reduce){.draft{transition:none}}
+/* (2026-12-19 "reading as a preview without a caption") no caption: the card itself reads as not yet saved, an outline in dashes with
+   no fill, where the saved cards are solid. The caption stays for screen readers only */
+.draft-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.draft .pr-list{grid-template-columns:minmax(0,1fr)}
+/* (2026-12-19 "dashes alone don’t draw the eye") the one raised thing on the page: a white card lifted on a soft shadow, where
+   everything saved lies flat. It comes up 10px as the slot opens; the slot's own padding gives the shadow room */
+.draft-in{margin-inline:-24px;padding-inline:24px}
+.draft .pr-list{padding:10px 0 0;margin:0 0 34px}
+.draft .pr,.pr-fly.pr{box-sizing:border-box;min-height:0;background:var(--bg);border:0;border-radius:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent),0 2px 5px rgb(9 9 11/.06),0 10px 22px -10px rgb(9 9 11/.24)}
+.draft .pr{height:200px;translate:0 10px;transition:translate .2s ease-in}
+.draft.open .pr{translate:none;transition:translate .46s var(--ease-out) .04s}
+.draft.snap .pr{transition:none}
+@media(prefers-reduced-motion:reduce){.draft .pr{translate:none;transition:none}}
+.draft .ph{color:var(--faint)}
+.draft[data-l=en] .pr{font-weight:440}
+/* (2026-12-19 "the headline’s weight and size too large") the headline a step down in the preview: 17px, 600 (English 520).
+   The company page's own card keeps its size */
+.draft .pr-t,.pr-fly .pr-t{font-size:17px;line-height:1.45;font-weight:600;letter-spacing:-.008em}
+.draft .pr-t,.draft .pr-t *,.pr-fly .pr-t,.pr-fly .pr-t *{font-weight:600!important}
+.draft[data-l=en] .pr-t,.draft[data-l=en] .pr-t *{font-weight:520!important}
+/* the saved card on its way into the list, and the row that receives it */
+.pr-fly.pr{position:fixed;z-index:9;margin:0;overflow:hidden;pointer-events:none;list-style:none}
+.row.landed{animation:row-land 1.6s var(--ease-out) both}
+.row.landed>*{animation:row-in .5s var(--ease-out) .22s both}
+@keyframes row-land{0%,30%{background:var(--ph);box-shadow:-12px 0 var(--ph),12px 0 var(--ph)}}
+@keyframes row-in{from{opacity:0;translate:0 4px}}
+@media(prefers-reduced-motion:reduce){.row.landed>*{animation:none}}
 /* list */
 .lh{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 /* each tab as wide as its own words, the same 12px either side: shared out evenly, the longest ('English 3') ran tight
@@ -157,23 +185,36 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @keyframes t-in{from{opacity:0;translate:-50% 8px}}
 @keyframes t-out{to{opacity:0;translate:-50% 4px}}
 @media(prefers-reduced-motion:reduce){.toast,.toast.out{animation-name:t-fade}@keyframes t-fade{from{opacity:0}}.toast.out{animation:none;opacity:0}}
-@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.grid>section:last-child{padding-top:40px;border-top:1px solid var(--line)}.side{position:static}.pv{margin-top:32px}}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.grid>section:last-child{padding-top:40px;border-top:1px solid var(--line)}.side{position:static}}
 @media(max-width:600px){
   .top .go span{display:none}
   .row{column-gap:12px}
   .lh .seg{flex-basis:100%}
 }
-  .unlock{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 20px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));font-size:14px;color:var(--mute)}
-  .unlock[hidden]{display:none}.unlock .ul-i{flex:none;color:var(--ink)}
+  /* (2026-12-19 "the lock as a modal, a one-time-code field") the lock is a modal over the page: four one-digit boxes, checked as soon as the fourth
+     is in. The modal makes the page behind inert; it cannot be dismissed while locked */
   .pw-locked #save{background:color-mix(in srgb,var(--ink) 12%,var(--bg));color:var(--mute);border-color:transparent}
-  .pw-locked #rows button[data-act]{opacity:.4}
-  /* (2026-12-17 "the locked state clearer below it, with a fade") locked: everything under the bar fades back and cannot be touched; the bar
-     itself steps forward (a stronger panel, the field first in line). Unlocking brings the page up */
-  .aw .grid{transition:opacity .4s var(--ease-out,ease-out),filter .4s}
-  .pw-locked .aw .grid{opacity:.28;filter:grayscale(1);pointer-events:none;user-select:none}
-  .pw-locked .unlock{background:color-mix(in srgb,var(--ink) 7%,var(--bg));color:var(--ink);padding:16px 18px;font-size:15px}
-  .relock{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;padding:6px 8px;cursor:pointer;margin-right:8px}.relock:hover{color:var(--ink)}.relock[hidden]{display:none}.relock{margin-left:auto}.relock:not([hidden])+.go{margin-left:0}.unlock .ul-t{flex:1 1 260px}.unlock input{box-sizing:border-box;width:140px;height:36px;padding:0 12px;border:0;border-radius:6px;background:var(--bg);box-shadow:var(--in-sh);color:var(--ink);font:15px/1.5 var(--body);outline:none;transition:box-shadow .15s;-webkit-appearance:none;appearance:none}.unlock input::placeholder{color:var(--faint);opacity:1}.unlock input:focus{box-shadow:var(--in-focus)}.unlock .btn{height:36px}@media(pointer:coarse){.unlock input{font-size:16px}} /* (2026-12-17 "the password field matching the other fields") same field style as the form's */.unlock .ul-e{flex-basis:100%;color:#d9332b;font-size:13px}.unlock .ul-e:empty{display:none}
-  .unlock.shake{animation:ul-shake .32s}@keyframes ul-shake{25%{translate:-4px}50%{translate:4px}75%{translate:-2px}}
+  .relock{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;padding:6px 8px;cursor:pointer;margin-left:auto;margin-right:8px}.relock:hover{color:var(--ink)}.relock[hidden]{display:none}.relock:not([hidden])+.go{margin-left:0}
+  html:has(.lockd[open]){overflow:hidden}
+  .lockd{box-sizing:border-box;width:min(368px,calc(100vw - 32px));max-width:none;margin:auto;padding:32px 28px 22px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 24px 64px -20px rgb(9 9 11/.4);text-align:center;outline:none}
+  .lockd::backdrop{background:rgb(9 9 11/.64)}
+  .lockd[open]{animation:lk-in .26s var(--ease-out,ease-out)}.lockd[open]::backdrop{animation:lk-bd .26s ease-out}
+  .lockd.closing{animation:lk-out .16s ease-in forwards}.lockd.closing::backdrop{animation:lk-bd .16s ease-in reverse forwards}
+  @keyframes lk-in{from{opacity:0;scale:.96}}@keyframes lk-out{to{opacity:0;scale:.97}}@keyframes lk-bd{from{opacity:0}}
+  .lockd form{margin:0}
+  .lk-i{display:grid;place-content:center;width:40px;height:40px;margin:0 auto;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,var(--bg));color:var(--ink)}
+  .lockd h2{margin:16px 0 0;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.015em}
+  .lk-s{margin:6px auto 0;max-width:19em;font-size:14px;line-height:1.5;color:var(--mute);text-wrap:balance}
+  .otp{display:flex;justify-content:center;gap:10px;margin:24px 0 0}
+  .otp input{box-sizing:border-box;width:54px;height:62px;padding:0;border:0;border-radius:8px;background:var(--bg);box-shadow:var(--in-sh);color:var(--ink);font:600 26px/1 var(--body);text-align:center;caret-color:var(--ink);outline:none;transition:box-shadow .15s,background-color .15s;-webkit-appearance:none;appearance:none}
+  .otp input:focus{box-shadow:var(--in-focus)}
+  .otp.err input{box-shadow:var(--in-err)}
+  .otp.busy input{background:color-mix(in srgb,var(--ink) 4%,var(--bg))}
+  .otp.shake{animation:ul-shake .32s}@keyframes ul-shake{25%{translate:-5px}50%{translate:5px}75%{translate:-2px}}
+  .lk-e{min-height:20px;margin:12px 0 0;font-size:13px;line-height:20px;color:#d9332b}
+  .lk-b{display:inline-block;margin-top:10px;padding:6px 4px;font-size:13px;color:var(--mute);text-decoration:underline dotted 1.5px color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
+  .lk-b:hover,.lk-b:focus-visible{color:var(--ink);text-decoration-color:currentColor}
+  @media(prefers-reduced-motion:reduce){.lockd[open],.lockd.closing{animation-name:lk-bd}.otp.shake{animation:none}}
 </style>
 </head>
 <body class="adm">
@@ -189,8 +230,6 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 
 <main class="aw">
   <p class="st" id="st" role="status" hidden></p>
-  <form class="unlock" id="unlock" autocomplete="off"><svg class="ul-i" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg><span class="ul-t">Enter the password to add, edit, delete or reorder articles.</span>
-    <input type="password" id="pw" inputmode="numeric" aria-label="Password" placeholder="Password"><button class="btn" type="submit">Unlock</button><span class="ul-e" id="ul-e" role="alert"></span></form>
   <div class="grid">
     <section class="side" aria-labelledby="f-h">
       <h1 id="f-h">Add an article</h1>
@@ -200,16 +239,13 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
           <p class="auto" id="auto" role="status" hidden></p>
           <label class="f"><span class="fl">Outlet</span><input name="outlet" required placeholder="e.g. TechCrunch"></label>
           <label class="f"><span class="fl">Headline</span><textarea name="headline" rows="2" required placeholder="As it appears in the article"></textarea></label>
-          <label class="f"><span class="fl">Date</span><input name="date" type="date" required></label>
-          <fieldset class="f">
-            <legend class="fl">Show on</legend>
-            <div class="opts">
-              <label><input type="radio" name="show" value="ko" checked>Korean</label>
-              <label><input type="radio" name="show" value="en">English</label>
-              <label><input type="radio" name="show" value="both">Both</label>
-            </div>
-            <p class="hint">Articles in Korean can’t go on the English page.</p>
-          </fieldset>
+          <!-- (2026-12-19 "cramped, no clear hierarchy: something other than radios") every field is a label over a box: the screen choice is a
+               select beside the date, so the form keeps one rhythm and loses two rows -->
+          <div class="f2">
+            <label class="f"><span class="fl">Date</span><input name="date" type="date" required></label>
+            <label class="f"><span class="fl">Show on</span><span class="sel"><select name="show"><option value="ko" selected>Korean</option><option value="en">English</option><option value="both">Both</option></select><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></span></label>
+          </div>
+          <p class="hint">Articles in Korean can’t go on the English page.</p>
           <p class="err" id="err" role="alert" hidden></p>
           <div class="acts">
             <button class="btn" type="submit" id="save">Add</button>
@@ -217,10 +253,6 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
           </div>
         </fieldset>
       </form>
-      <div class="pv" id="pv-box">
-        <p class="pv-l">On the company page</p>
-        <ul class="pr-list" id="pv"></ul>
-      </div>
     </section>
 
     <section aria-labelledby="l-h">
@@ -232,11 +264,28 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
           <label><input type="radio" name="flt" value="en"><span>English <b class="c" data-c="en"></b></span></label>
         </div>
       </div>
+      <!-- (2026-12-19 "the preview outside the form, a fresh interaction") the card being written shows where it will live: a slot at the head of the
+           list opens as soon as the form has something in it, says which place on the company page it takes, and on save
+           the card folds down into its row -->
+      <div class="draft" id="pv-box" aria-live="off"><div class="draft-in">
+        <div class="draft-h"><span class="draft-l"><b id="pv-l">The new card</b></span><span class="draft-w" id="pv-w"></span></div>
+        <ul class="pr-list" id="pv"></ul>
+      </div></div>
       <ol class="rows" id="rows"></ol>
       <p class="empty" id="empty">Loading…</p>
     </section>
   </div>
 </main>
+<dialog class="lockd" id="unlock" aria-labelledby="lk-h" aria-describedby="lk-s">
+  <form id="lk-f" autocomplete="off" novalidate>
+    <span class="lk-i"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span>
+    <h2 id="lk-h">Enter the password</h2>
+    <p class="lk-s" id="lk-s">Adding, editing or deleting articles takes the 4-digit password.</p>
+    <div class="otp" id="otp" role="group" aria-label="The 4-digit password"><input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Digit 1"><input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Digit 2"><input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Digit 3"><input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Digit 4"></div>
+    <p class="lk-e" id="ul-e" role="alert"></p>
+    <a class="lk-b" href="company.html#press">Back to the company page</a>
+  </form>
+</dialog>
 
 <div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="undo" hidden>Undo</button></div>
 
@@ -289,6 +338,13 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   // the Korean-on-English error repeats the hint under the switch, so the hint steps aside while it shows
   const showErr = m => { err.textContent = m; err.hidden = !m; hint.hidden = m.startsWith('The English page can') };
 
+  // which place the card takes on a language's page (newest first; a tie goes to the card being written)
+  const place = (v, l) => 1 + P.forLang(items, l).filter(it => it.id !== editing && it.date > v.date).length;
+  const where = v => {
+    if (!v.date) return '';
+    const one = (l, nm) => { const n = place(v, l); return `${nm} page, no. ${n}${n > 3 ? ', after ‘More’' : ''}` };
+    return v.lang === 'both' ? one('ko', 'Korean') + ' / ' + one('en', 'English') : one(v.lang === 'en' ? 'en' : 'ko', v.lang === 'en' ? 'English' : 'Korean');
+  };
   function preview() {
     const v = val();
     const li = P.card({ url: v.url, outlet: v.outlet || 'Outlet', title: v.title || 'The headline goes here', date: v.date || '' });
@@ -296,6 +352,54 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     if (!v.title) li.querySelector('.pr-a').classList.add('ph');
     pvBox.dataset.l = v.lang === 'en' || (v.lang === 'both' && !P.HANGUL.test(v.title)) ? 'en' : 'ko';
     pv.replaceChildren(li);
+    slot();
+    $('#pv-l').textContent = editing ? 'The card being edited' : 'The new card'; $('#pv-w').textContent = where(v);
+  }
+  // the card shows only while the form is being filled: the focus is in it, something is typed, or a row is being edited
+  let landing = false;
+  function slot() {
+    if (landing) return;
+    const open = !!(editing || F.url.value.trim() || F.outlet.value.trim() || F.headline.value.trim() || f.contains(document.activeElement));
+    pvBox.classList.remove('snap'); pvBox.classList.toggle('open', open); pvBox.inert = true;
+  }
+  f.addEventListener('focusin', slot); f.addEventListener('focusout', () => setTimeout(slot, 0));
+  // on save the card folds down into its row: a copy of it, fixed where it stood, shrinks onto the row once the list has it
+  let landId = null;
+  function land(id) {
+    const card = pv.firstElementChild, r0 = card && pvBox.classList.contains('open') ? card.getBoundingClientRect() : null;
+    const ghost = r0 && !matchMedia('(prefers-reduced-motion:reduce)').matches ? card.cloneNode(true) : null;
+    if (ghost) { ghost.classList.add('pr-fly'); Object.assign(ghost.style, { left: r0.left + 'px', top: r0.top + 'px', width: r0.width + 'px', height: r0.height + 'px' }); document.body.append(ghost) }
+    landId = id || null;
+    // where every row stands now, to glide each from there once the slot has closed and the new row is in
+    const was = new Map([...rowsEl.querySelectorAll('.row')].map(r => [r.dataset.id, r.getBoundingClientRect().top]));
+    landing = true;
+    return () => {
+      // saved: the form lets go of the focus; the slot stays as it is until the list has the row, then closes in one step
+      if (f.contains(document.activeElement)) document.activeElement.blur();
+      let n = 0;
+      (function seek() {
+        const row = landId && rowsEl.querySelector(`.row[data-id="${CSS.escape(landId)}"]`);
+        if (!row && n++ < 40) { requestAnimationFrame(seek); return }
+        landId = null; landing = false; slot(); pvBox.classList.add('snap');
+        const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+        if (!still) rowsEl.querySelectorAll('.row').forEach(r => {
+          const t0 = was.get(r.dataset.id); if (t0 == null || r === row) return;
+          const dy = t0 - r.getBoundingClientRect().top;
+          if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });
+        });
+        if (row) { row.classList.remove('landed'); void row.offsetWidth; row.classList.add('landed') }
+        if (!ghost) return;
+        if (!r0.width) { ghost.remove(); return }
+        // the card is as wide as a row, so it only has to travel and close down to the row's height: its words go first
+        // (a scaled card squashes them), the frame follows, and the row's own words come up as it arrives
+        const r1 = row ? row.getBoundingClientRect() : null, seen = r1 && r1.bottom > 0 && r1.top < innerHeight;
+        const ez = 'cubic-bezier(.32,.72,0,1)', D = 520;
+        [...ghost.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }));
+        const to = seen ? { transform: `translate(${r1.left - r0.left}px,${r1.top - r0.top}px)`, width: r1.width + 'px', height: r1.height + 'px' } : { transform: 'translateY(10px)', height: r0.height + 'px' };
+        ghost.animate([{ transform: 'none', width: r0.width + 'px', height: r0.height + 'px', opacity: 1 }, { opacity: 1, offset: .55 }, { ...to, opacity: 0, borderRadius: '0px', boxShadow: '0 0 0 1px rgb(9 9 11/0), 0 0 0 rgb(9 9 11/0), 0 0 0 0 rgb(9 9 11/0)' }], { duration: D, easing: ez, fill: 'forwards' }).finished.then(() => ghost.remove(), () => ghost.remove());
+        setTimeout(() => ghost.remove(), 1000);
+      })();
+    };
   }
 
   // the outlet fills itself from the link's address, but never over something typed by hand
@@ -369,7 +473,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     if (!P.guessOutlet(cleanUrl(F.url.value))) put(F.outlet, outlet, 'Outlet');
     put(F.headline, title, 'Headline');
     put(F.date, date, 'Date');
-    if (f.dataset.langAuto === '1' && (j.lang === 'ko' || j.lang === 'en')) f.querySelector(`input[name=show][value="${j.lang}"]`).checked = true;
+    if (f.dataset.langAuto === '1' && (j.lang === 'ko' || j.lang === 'en')) F.show.value = j.lang;
     preview();
     if (f.classList.contains('tried')) showErr(check(val()));
     const miss = [title ? '' : 'Headline', date ? '' : 'Date'].filter(Boolean);
@@ -382,7 +486,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   F.url.addEventListener('blur', readSoon);
   F.headline.addEventListener('input', () => { F.headline.dataset.auto = '' });
   F.date.addEventListener('input', () => { F.date.dataset.auto = '' });
-  f.querySelectorAll('input[name=show]').forEach(r => r.addEventListener('change', () => { f.dataset.langAuto = '' }));
+  F.show.addEventListener('change', () => { f.dataset.langAuto = '' });
   if (META) fetch(META, { headers: { accept: 'application/json' } })
     .then(r => r.ok ? r.json() : null)
     .then(j => { if (j && j.service === 'press-meta') { metaOn = true; if (!editing && canWrite) { idle(); readSoon() } } })
@@ -401,24 +505,64 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   }
 
   const PW_H = '0000000000000000000000000000000000000000000000000000000000000000'; /* blanked in the portfolio copy */
+  // (2026-12-19) the lock is a modal with one box per digit.
   // (2026-12-17 "a password on adding" -> "on every button: order, edit, delete") one unlock for every change, once per browser session.
   // A light gate, not real security (the page can be read); who may write is still decided by the artifact (owners/editors only)
-  const unlocked = () => sessionStorage.getItem('aniai-press-ok') === '1';
-  const ub = document.getElementById('unlock'), pwI = document.getElementById('pw'), ue = document.getElementById('ul-e');
-  const rl = document.getElementById('relock');
-  // locked: the bar shows, the page is marked (save and list actions look locked), the save label says what is needed
-  const showUnlock = () => { const u = unlocked(); ub.hidden = u; const g = document.querySelector('.aw .grid'); if (g) g.inert = !u; rl.hidden = !u; document.body.classList.toggle('pw-locked', !u); if (!busy) setBusy(false) };
-  rl.addEventListener('click', () => { sessionStorage.removeItem('aniai-press-ok'); showUnlock(); pwI.focus() });
-  function needPw() { ue.textContent = 'Unlock with the password first.'; ub.classList.remove('shake'); void ub.offsetWidth; ub.classList.add('shake'); pwI.focus() }
-  ub.addEventListener('submit', async e => {
-    e.preventDefault();
-    const d = new TextEncoder().encode('aniai-press:' + pwI.value.trim());
+  const unlocked = () => !PW_H || sessionStorage.getItem('aniai-press-ok') === '1';
+  const ub = document.getElementById('unlock'), otp = document.getElementById('otp'), ue = document.getElementById('ul-e');
+  const bx = [...otp.querySelectorAll('input')], rl = document.getElementById('relock');
+  const wipe = () => { bx.forEach(b => b.value = ''); otp.classList.remove('err', 'busy') };
+  // locked: the modal is up (the page behind is inert by the modal itself) and the save label says what is needed
+  const showUnlock = () => {
+    const u = unlocked(); rl.hidden = !u || !PW_H; document.body.classList.toggle('pw-locked', !u);
+    if (!u && !ub.open) { ub.classList.remove('closing'); wipe(); ue.textContent = ''; ub.showModal(); bx[0].focus({ preventScroll: true }) }
+    if (!busy) setBusy(false);
+  };
+  rl.addEventListener('click', () => { sessionStorage.removeItem('aniai-press-ok'); showUnlock() });
+  function needPw() { showUnlock(); ue.textContent = 'Unlock with the password first.'; bx[0].focus() }
+  // no way out but the right code (or the link back): Esc is refused, and a forced close reopens
+  ub.addEventListener('cancel', e => e.preventDefault());
+  ub.addEventListener('close', () => { if (!unlocked()) showUnlock() });
+  let checking = false;
+  async function tryPw() {
+    const v = bx.map(b => b.value).join(''); if (v.length < bx.length || checking) return;
+    checking = true; otp.classList.add('busy');
+    const d = new TextEncoder().encode('aniai-press:' + v);
     const hx = [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(b => b.toString(16).padStart(2, '0')).join('');
-    if (hx !== PW_H) { ue.textContent = pwI.value ? 'That isn’t the password.' : 'Enter the password.'; pwI.select(); return }
-    sessionStorage.setItem('aniai-press-ok', '1'); pwI.value = ''; ue.textContent = ''; showUnlock(); toast('Unlocked until you close this tab.');
+    checking = false; otp.classList.remove('busy');
+    if (hx !== PW_H) {
+      ue.textContent = 'That isn’t the password.'; bx.forEach(b => b.value = '');
+      otp.classList.add('err'); otp.classList.remove('shake'); void otp.offsetWidth; otp.classList.add('shake'); bx[0].focus(); return;
+    }
+    sessionStorage.setItem('aniai-press-ok', '1'); ue.textContent = '';
+    document.activeElement && document.activeElement.blur(); ub.classList.add('closing');
+    setTimeout(() => { ub.classList.remove('closing'); ub.close(); wipe(); showUnlock() }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 160);
+    toast('Unlocked until you close this tab.');
+  }
+  bx.forEach((b, i) => {
+    b.addEventListener('input', () => {
+      // one digit a box; several at once (autofill, a fast paste into one box) spill over into the next boxes
+      const dg = b.value.replace(/\D/g, ''); if (!dg) { b.value = ''; return }
+      let k = i; [...(dg.length > 1 ? dg : dg.slice(-1))].slice(0, bx.length - i).forEach(c => { bx[k++].value = c });
+      otp.classList.remove('err'); ue.textContent = '';
+      bx[Math.min(k, bx.length - 1)].focus();
+      tryPw();
+    });
+    b.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !b.value && i) { e.preventDefault(); bx[i - 1].value = ''; bx[i - 1].focus() }
+      else if (e.key === 'ArrowLeft' && i) { e.preventDefault(); bx[i - 1].focus() }
+      else if (e.key === 'ArrowRight' && i < bx.length - 1) { e.preventDefault(); bx[i + 1].focus() }
+    });
+    b.addEventListener('focus', () => b.select());
   });
-  showUnlock(); if (!unlocked()) setTimeout(() => pwI.focus({ preventScroll: true }), 300);
-  const grid = document.querySelector('.aw .grid'); if (grid) grid.inert = !unlocked();
+  // a pasted code fills the boxes from the first
+  otp.addEventListener('paste', e => {
+    e.preventDefault(); const dg = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '').slice(0, bx.length);
+    if (!dg) return; wipe(); ue.textContent = ''; [...dg].forEach((c, k) => bx[k].value = c);
+    bx[Math.min(dg.length, bx.length - 1)].focus(); tryPw();
+  });
+  document.getElementById('lk-f').addEventListener('submit', e => { e.preventDefault(); tryPw() });
+  showUnlock();
   // list buttons (edit, delete, move...) wait for the unlock too: caught before the list's own handler
   document.getElementById('rows').addEventListener('click', e => { if (!unlocked() && e.target.closest('button[data-act]')) { e.preventDefault(); e.stopImmediatePropagation(); needPw() } }, true);
   f.addEventListener('submit', async e => {
@@ -436,8 +580,10 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     const body = { ...v, created: (was && raw[was] && raw[was].created) || now, updated: now };
     setBusy(true);
     try {
-      await (was ? col.doc(was) : col.doc()).set(body);
-      reset();
+      const ref = was ? col.doc(was) : col.doc();
+      await ref.set(body);
+      const go = land(was || ref.id);
+      reset(); go();
       toast(was ? 'Saved' : 'Added. It’s on the company page now.');
     } catch (e2) { writeFailed(e2) }
     setBusy(false);
@@ -460,7 +606,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     F.url.value = it.url; F.outlet.value = it.outlet; F.outlet.dataset.auto = ''; F.headline.value = it.title; F.date.value = it.date;
     F.headline.dataset.auto = ''; F.date.dataset.auto = ''; f.dataset.langAuto = '';
     clearTimeout(metaTimer); if (metaCtl) { metaCtl.abort(); metaCtl = null } metaFor = it.url; idle();
-    f.querySelector(`input[name=show][value="${it.lang || 'ko'}"]`).checked = true;
+    F.show.value = it.lang || 'ko';
     head.textContent = 'Edit article'; cancel.hidden = false; f.classList.remove('tried'); showErr('');
     setBusy(false); preview(); renderList();
     if (matchMedia('(max-width:960px)').matches) head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });

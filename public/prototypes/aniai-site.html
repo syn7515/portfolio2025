@@ -22,10 +22,12 @@
              scrolling to each field), and the kitchen ticket the site prints for it. The site's form sends nothing.
     press    two windows, the company page's in front of the admin's corner: the press admin (admin.html, 1120×690, so its Add button is on screen; its UI in English in the copy) and the
              company page's press section (company.html, 600 wide). An article link pasted, the outlet read from it, the
-             headline and date filled in, the English page picked, Add: the article lands in the admin's list and, at
-             the same moment, at the top of the company page's press (both read the copy's localStorage stand-in, which
-             tells the other page through the storage event). The articles are set back to three real ones before
-             each take; the admin opens unlocked.
+             headline and date filled in (the card being written rises at the head of the admin's list as soon as the
+             form is in use: the admin's own), English picked from the menu, Add: the admin folds the card into its new
+             row (its own motion), and the article comes in at the top of the company page's press (both read the
+             copy's localStorage stand-in, which tells the other page through the storage event). The articles are set
+             back to three real ones before each take; the admin opens unlocked (its lock is not part of the take,
+             2026-12-19 "OTP는 스토리라인에서 빼자").
 
   Handshake (live-prototype.tsx): ?embed&cue; "proto:ready" with the scene once the page shows; "proto:cue" with the
   moment the take started (or null: hold), "proto:ping" asks again. In the lightbox the frame takes real input: a real
@@ -225,7 +227,8 @@ function load(cover = false) {
       win = frame.contentWindow; doc = frame.contentDocument;
       const st = doc.createElement('style');
       // (the press admin's line about being a local preview is about the draft, not the tool: not on the card)
-      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_FADE + NO_RINGS + (SCENE === 'press' ? '#st{display:none!important}' : '');
+      // (nor its header's Lock and View on company page: 2026-12-19 "이거는 프로토타입에서만 일단 생략하자", the card only)
+      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_FADE + NO_RINGS + (SCENE === 'press' ? '#st,.top .relock,.top .go{display:none!important}' : '');
       doc.head.appendChild(st);
       emulatePseudo();
       watchRealPointer();
@@ -333,7 +336,7 @@ async function until(test, ms = 8000) { const end = performance.now() + ms; whil
 // The list redraws with the new row in it; until play() the rows already there are drawn where they were (by their
 // text) and the new one not at all. play() slides them down to their places and brings the new one in, tinted a moment.
 let arrivals = [];
-function arrival(d, sel, isNew, tint, bleed = 0) {
+function arrival(d, sel, isNew, tint) {
   const list = d.querySelector(sel), key = li => li.textContent.replace(/\s+/g, ' ').trim();
   const shown = () => [...list.children].filter(li => !li.hidden);
   const was = new Map(shown().map(li => [key(li), li.getBoundingClientRect().top]));
@@ -359,26 +362,8 @@ function arrival(d, sel, isNew, tint, bleed = 0) {
           li.style.opacity = '';
           li.animate([{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 140, easing: ease, fill: 'backwards' });
           const lit = { duration: 3200, delay: 140, easing: 'ease-in-out', fill: 'backwards' };
-          if (bleed) {
-            // the admin's rows start on its heading's line: the tint is a patch of its own under the row (its ::after),
-            // reaching `bleed` past the text on each side, one fill with no seam where a box and its side strips met;
-            // the lines above and below the row are let go while it's lit, so it reads as one patch rather than a band
-            // the lines cut through (2026-12-19 "노란 하이라이트 영역 텍스트 시작선이랑 안 겹치게", "위아래 구분선도 생략")
-            if (!d.getElementById('arrival-patch')) {
-              const st = d.createElement('style'); st.id = 'arrival-patch';
-              st.textContent = `${sel}>li{position:relative}${sel}>li::after{content:"";position:absolute;inset:0 -${bleed}px -1px;background:${tint};opacity:0;pointer-events:none;z-index:-1}`;
-              d.head.appendChild(st);
-            }
-            li.animate([{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { ...lit, pseudoElement: '::after' });
-            const above = li.previousElementSibling;
-            for (const [el, prop] of [[li, 'borderBottomColor'], [above || list, above ? 'borderBottomColor' : 'borderTopColor']]) {
-              const c = d.defaultView.getComputedStyle(el)[prop];
-              el.animate([{ [prop]: 'transparent' }, { [prop]: 'transparent', offset: .55 }, { [prop]: c }], lit);
-            }
-          } else {
-            const glow = c => `inset 0 0 0 999px ${c}`;
-            li.animate([{ boxShadow: glow(tint) }, { boxShadow: glow(tint), offset: .55 }, { boxShadow: glow('transparent') }], lit);
-          }
+          const glow = c => `inset 0 0 0 999px ${c}`;
+          li.animate([{ boxShadow: glow(tint) }, { boxShadow: glow(tint), offset: .55 }, { boxShadow: glow('transparent') }], lit);
         } else if (li.style.transform) {
           const from = li.style.transform; li.style.transform = '';
           li.animate([{ transform: from }, { transform: 'none' }], { duration: 560, easing: ease });
@@ -430,28 +415,31 @@ const TAKES = {
     await wait(300);
     F.date.value = PRESS_ADD.date; F.date.dispatchEvent(new win.Event('input', { bubbles: true }));
     await wait(500);
-    const en = f.querySelector('input[name=show][value=en]').closest('label');
-    await moveTo(en, 600); await wait(200); await press(en);
+    // the page it goes on: a menu (2026-12-19), picked the way a hand would, its list being the browser's own
+    await moveTo(F.show, 600, -boxOf(F.show).r.width * 0.2); await wait(200); await press(F.show); focus(F.show);
+    await wait(500);
+    F.show.value = 'en';
+    for (const t of ['input', 'change']) F.show.dispatchEvent(new win.Event(t, { bubbles: true }));
     focus(null);
     await wait(1600);
     const save = doc.getElementById('save');
     await moveTo(save, 700); await wait(250);
-    // where it went: the admin's list, and the company page beside it. Both lists redraw with it on top the moment it's
-    // added; here they're held as they were while the toast says so, the camera eases in on both (as the toast goes,
-    // 2.8s, so it isn't left cut off at the frame's edge), and only then does it arrive: the rows slide down and the
-    // article comes in at the top of the admin's list and, a beat later, of the company page's Press, tinted a moment.
+    // where it went: the admin folds the card into its new row the moment it's added (its own motion, 2026-12-19, played
+    // as it is); the company page beside it redraws with the article on top at the same moment, held here as it was
+    // while the toast says so and the camera eases in on both (as the toast goes, 2.8s, so it isn't left cut off at
+    // the frame's edge), and only then does it arrive there: the cards slide down and it comes in at the top, lit.
     const isNew = li => li.textContent.includes('$12M');
+    const row = () => [...doc.querySelectorAll('#rows > .row')].find(isNew);
     arrivals.forEach(a => a.reset()); arrivals = [];
-    const A = arrival(doc, '#rows', isNew, 'rgba(250, 204, 21, .2)', 12);
     const C = arrival(side.contentDocument, '#pr-list', isNew, 'rgba(255, 226, 180, .13)');
     await press(save);
     const added = performance.now();
-    await until(() => A.entry() && C.entry(), 3000);
+    await until(() => row() && C.entry(), 3000);
     await wait(Math.max(0, 1750 - (performance.now() - added)));
-    const r = A.entry(), c = C.entry();
+    const r = row(), c = C.entry();
     if (r && c) cam(around([onCanvas(r, 'w-admin'), onCanvas(c, 'w-side')], 36));
     await wait(1250);
-    A.play(); await wait(320); C.play();
+    C.play();
     await wait(900);
     if (r) await moveTo(r, 900, -boxOf(r).r.width * 0.2);
     await wait(2200);
