@@ -32,6 +32,28 @@ const nextConfig = {
       },
     ]
   },
+  headers: async () => {
+    return [
+      {
+        // Two that cost nothing and break nothing here: no guessing a file's type from its bytes,
+        // and other sites see only suepark.xyz as the referrer, never the full path. No
+        // X-Frame-Options: the prototypes frame each other on this origin, and the site itself may
+        // be embedded elsewhere (a Notion page, a deck).
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+      {
+        // The prototypes are pieces of the case studies, framed into their cards. Crawled on their
+        // own they would turn up in search as bare pages with no context, so they stay out of the
+        // index while still being fetched to render the page around them.
+        source: '/prototypes/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+    ]
+  },
   // /experiments/1 is Roll Call (github.com/syn7515/plakatszene-luzern), a
   // Vercel project of its own built for this path; shown here, under this domain.
   rewrites: async () => {

@@ -18,7 +18,10 @@ export function trackCaseStudyOpen(slug: string) {
   track('case_study_open', { slug });
 }
 
-/** A link leaving the site: socials in the footer, personal projects in the list. */
+/**
+ * A link leaving the site: socials in the footer, personal projects in the list, and the links in
+ * the text (the bio's companies, the case studies' references), labelled with their words.
+ */
 export function trackOutboundClick(href: string, label: string) {
   let host = href;
   try {

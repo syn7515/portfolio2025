@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { SHEET_BREAKPOINT } from '@/lib/breakpoints'
 import { cn } from '@/lib/utils'
 import { keepOnMainThread } from '@/lib/motion'
+import { trackOutboundClick } from '@/lib/analytics'
 import { DescriptionBackdrop } from '@/components/ui/description-backdrop'
 
 const HOVER_DELAY_MS = 150
@@ -179,6 +180,7 @@ export function InlineLinkPreview({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackOutboundClick(href, typeof children === 'string' ? children : href)}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={hideExplanation}
           onFocus={() => {
