@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aniai website, desktop and phone</title>
+<meta name="robots" content="noindex">
+<!--
+  The Aniai product page at two sizes at once, on one carousel card (/aniai-home): a desktop window (1440×900) and a
+  phone (390×844), each framing the site's own page (the copy in ./aniai-home/, scripts/sync-aniai-site.sh), always in
+  English. The take scrolls them together: the desktop page moves down through its sections and the phone follows
+  section for section (its sections are other heights, so it's matched at each section's top, linearly between), then
+  both go back to the top and it starts again.
+
+  The composition is a 1600×900 canvas, scaled whole into the box it gets (never cropped, letterboxed if the box isn't
+  16:9). Handshake (live-prototype.tsx), as aniai-site.html: ?embed&cue; "proto:ready" with the scene ("responsive")
+  once both pages show; "proto:cue" with the moment the take started (or null: hold), "proto:ping" asks again. In the
+  lightbox the pages take real input: scrolling either one stops the take and the other follows it, and the take comes
+  back a few seconds after the last scroll.
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  #canvas { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+  .win, .phone { position: absolute; box-sizing: border-box; }
+  .win { left: 77px; top: 97px; width: 1080px; height: 707px; border-radius: 12px; overflow: hidden; background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .10), 0 2px 4px rgba(0, 0, 0, .05), 0 18px 40px -12px rgba(0, 0, 0, .18); }
+  .bar { height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #f4f4f5; border-bottom: 1px solid rgba(0, 0, 0, .07); }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d4d4d8; }
+  .bar b { margin: 0 auto; width: 300px; height: 18px; border-radius: 5px; background: #e7e7ea; transform: translateX(-24px); }
+  .win .screen { position: relative; width: 1080px; height: 675px; overflow: hidden; }
+  .win iframe { width: 1440px; height: 900px; transform: scale(.75); }
+  .phone { left: 1213px; top: 124px; width: 311px; height: 651px; padding: 9px; border-radius: 47px; background: #18181b;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .06), 0 18px 40px -12px rgba(0, 0, 0, .22); }
+  .phone .screen { position: relative; width: 293px; height: 633px; border-radius: 38px; overflow: hidden; background: #fff; }
+  .phone iframe { width: 390px; height: 844px; transform: scale(.75); }
+  iframe { position: absolute; left: 0; top: 0; border: 0; display: block; transform-origin: 0 0; background: #fff; }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div class="win" aria-label="Desktop">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <div class="screen"><iframe id="desk" title="Aniai product page on a desktop" tabindex="-1"></iframe></div>
+  </div>
+  <div class="phone" aria-label="Phone">
+    <div class="screen"><iframe id="mob" title="Aniai product page on a phone" tabindex="-1"></iframe></div>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const SCENE = 'responsive';
+const CUE = params.has('cue');
+const PAGE = 'aniai-home/products.html';
+const CW = 1600, CH = 900;
+const canvas = document.getElementById('canvas');
+const frames = [document.getElementById('desk'), document.getElementById('mob')];
+
+/* ---------- framing: the whole canvas, as large as the box allows ---------- */
+function fit() {
+  const s = Math.min(innerWidth / CW, innerHeight / CH);
+  canvas.style.transform = `translate(${Math.round((innerWidth - CW * s) / 2)}px, ${Math.round((innerHeight - CH * s) / 2)}px) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- the pages ---------- */
+// The site keeps its language in localStorage, which this origin shares with the reader's own visits: always English here.
+try { localStorage.setItem('aniai-lang', 'en') } catch {}
+const load = f => new Promise(r => {
+  f.addEventListener('load', () => {
+    const st = f.contentDocument.createElement('style');
+    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+    f.contentDocument.head.appendChild(st);
+    r();
+  }, { once: true });
+  f.src = PAGE;
+});
+const win = i => frames[i].contentWindow;
+const maxY = i => { const d = win(i).document.documentElement; return Math.max(0, d.scrollHeight - win(i).innerHeight); };
+
+// Where each section starts on each page: the desktop page's position is matched to the phone's at each section's top.
+const ANCHORS = ['#alpha-grill', 'section[aria-label=Features]', '.points', '.logos', 'section[aria-label=Specs]'];
+function tops(i) {
+  const d = win(i).document, y = win(i).scrollY;
+  return ANCHORS.map(sel => { const el = d.querySelector(sel); return el ? el.getBoundingClientRect().top + y : null; });
+}
+function mapY(y, from, to) {
+  const a = [0, ...tops(from), maxY(from)], b = [0, ...tops(to), maxY(to)];
+  const pts = a.map((v, k) => [v, b[k]]).filter(([u, w]) => u != null && w != null).sort((p, q) => p[0] - q[0]);
+  for (let k = 1; k < pts.length; k++) {
+    const [u0, w0] = pts[k - 1], [u1, w1] = pts[k];
+    if (y <= u1 || k === pts.length - 1) { const t = u1 > u0 ? Math.min(1, Math.max(0, (y - u0) / (u1 - u0))) : 0; return w0 + (w1 - w0) * t; }
+  }
+  return 0;
+}
+function scrollBoth(y) {
+  y = Math.max(0, Math.min(maxY(0), y));
+  win(0).scrollTo(0, y);
+  win(1).scrollTo(0, Math.round(mapY(y, 0, 1)));
+}
+
+/* ---------- time: every wait checks the take hasn't been stopped (a new cue, real input) ---------- */
+let stopping = false, current = null;
+function check() { if (stopping) throw 'abort'; }
+async function wait(ms) { const end = performance.now() + ms; while (performance.now() < end) { check(); await new Promise(r => setTimeout(r, Math.min(50, end - performance.now()))); } check(); }
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+async function glide(to, ms) {
+  const from = win(0).scrollY, t0 = performance.now();
+  while (true) {
+    check();
+    const t = Math.min(1, (performance.now() - t0) / ms);
+    scrollBoth(from + (to - from) * ease(t));
+    if (t >= 1) return;
+    await new Promise(r => requestAnimationFrame(r));
+  }
+}
+
+/* ---------- the take: down through the page, then back to the top ---------- */
+async function take() {
+  const at = sel => { const el = win(0).document.querySelector(sel); return el ? el.getBoundingClientRect().top + win(0).scrollY : 0; };
+  const H = win(0).innerHeight, points = win(0).document.querySelector('.points');
+  const pTop = at('.points'), pEnd = pTop + (points ? points.offsetHeight : 0) - H;
+  if (win(0).scrollY > 2) { await glide(0, 1600); }
+  await wait(2000);
+  await glide(at('#alpha-grill'), 1500); await wait(1100);
+  await glide(at('section[aria-label=Features]') - 80, 1500); await wait(1500);
+  await glide(pTop, 1500); await wait(900);
+  await glide(pTop + (pEnd - pTop) * 0.5, 2400); await wait(1500);
+  await glide(pEnd, 2400); await wait(1500);
+  await glide(at('section[aria-label=Specs]') - 40, 1800); await wait(1800);
+  await glide(0, 2200); await wait(400);
+}
+
+/* ---------- the loop, held until cued ---------- */
+let cue = CUE ? null : Date.now();
+async function loop() {
+  try {
+    check();
+    if (cue === null || live) return;
+    while (true) await take();
+  } catch (e) { if (e !== 'abort') console.error(e); }
+}
+async function restart(start = true) {
+  stopping = true;
+  if (current) await current;
+  stopping = false;
+  current = start ? loop() : null;
+}
+addEventListener('message', e => {
+  if (e.origin !== location.origin) return;
+  if (e.data === 'proto:ping' && shown) announce();
+  if (e.data?.type !== 'proto:cue') return;
+  const start = typeof e.data.start === 'number' ? e.data.start : null;
+  if (start === cue) return;
+  cue = start;
+  if (!ready) return;
+  if (cue === null) { restart(false).then(() => scrollBoth(0)); } else restart(true);
+});
+
+/* ---------- real input (the lightbox): scrolling either page takes over, the other follows ---------- */
+let live = false, backTimer = 0, leader = -1;
+function watchRealInput() {
+  frames.forEach((f, i) => {
+    const take = e => {
+      if (!e.isTrusted) return;
+      leader = i;
+      clearTimeout(backTimer);
+      backTimer = setTimeout(() => { live = false; leader = -1; if (ready && cue !== null) restart(true); }, 3500);
+      if (live) return;
+      live = true;
+      restart(false);
+    };
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) win(i).addEventListener(type, take, { passive: true });
+    win(i).addEventListener('scroll', () => {
+      if (!live || leader !== i) return;
+      const j = 1 - i;
+      win(j).scrollTo(0, Math.round(mapY(win(i).scrollY, i, j)));
+    }, { passive: true });
+  });
+}
+
+/* ---------- embedding ---------- */
+let ready = false, shown = false;
+const announce = () => { if (parent !== window) parent.postMessage({ type: 'proto:ready', scene: SCENE }, location.origin); };
+Promise.all(frames.map(load)).then(async () => {
+  // the pages' own entrance (loading cover, fonts, the grill's intro) before the take's first frame
+  await new Promise(r => setTimeout(r, 1400));
+  scrollBoth(0);
+  watchRealInput();
+  ready = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => { shown = true; announce(); }));
+  if (cue !== null) current = loop();
+});
+</script>
+</body>
+</html>

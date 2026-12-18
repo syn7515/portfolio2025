@@ -8,6 +8,11 @@ export const PROJECTS = [
     description: 'Robot Interface for Collaboration in Kitchen',
   },
   {
+    slug: 'aniai-home',
+    title: 'Aniai Website',
+    description: 'Introducing Kitchen Robots to the World',
+  },
+  {
     slug: 'aniai',
     title: 'Aniai',
     description: 'Building the Tools Behind Smarter Robots',

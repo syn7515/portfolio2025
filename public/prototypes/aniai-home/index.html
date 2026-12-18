@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko" data-scheme="light" data-page="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-ko="Aniai — 기계에게 요리를 가르칩니다" data-en="Aniai — Teaching machines to cook">Aniai — 기계에게 요리를 가르칩니다</title>
+<meta name="claude:search" content="Draft homepage for Aniai, a kitchen robotics company. A quiet white layout with a full-screen 3D kitchen, a short manifesto and a photo placeholder. Switches between Korean and English and between light and dark themes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script>/* hidden door to the press admin: the artifact only opens index.html by URL, so <artifact url>#press-admin hops (the viewer may hand the hash over after load, hence hashchange) to admin.html */{const go=()=>{if(location.hash==='#press-admin')location.replace('admin.html')};go();addEventListener('hashchange',go)}</script>
+<link rel="stylesheet" href="css/site.css?v=b1efc4f5">
+<script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
+<script>/* Dark red trial (2026-12-15): index.html?red / company.html?red (deep) or ?red=wine. Sets the dark scheme plus data-tone; palette at the end of site.css, home-only rules in index.html <style id="tone-red">, kitchen tints in home-kitchen.js (TONE); site.js carries the query across home and company links. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('red')){const r=document.documentElement;r.dataset.scheme='dark';r.dataset.tone=q.get('red')==='wine'?'wine':'red'}if(q.has('wide'))document.documentElement.dataset.wide=''/* &wide: no grid lines, slim side padding (end of site.css) */}</script>
+<script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
+<link rel="preload" href="fonts/TimelessGroteskVF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="expect" href="#ready" blocking="render">
+<style>
+/* Kitchen: fills the first screen from the very top and plays once on load (home-kitchen.js). The header floats clear over it until the kitchen has scrolled away (.solid, inline script after the hero). */
+body{
+  --hero-height:max(360px,100vh);
+  --hero-height:max(360px,100dvh);
+  --card-gap:clamp(10px,1.4vw,20px);
+  --card-round:clamp(16px,2.2vw,32px);
+}
+/* Cover the sticky footer across the entire hero, including the gutters.
+   This sits above the footer (0) and below the gradient rails (3) and card (4). */
+body::before{content:"";position:absolute;inset:0 0 auto;height:var(--hero-height);background:var(--bg);z-index:1;pointer-events:none}
+.hero.kitchen{display:block;overflow:hidden;background:transparent;min-height:0;height:var(--hero-height);padding:0}
+.kitchen-stage{position:relative;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;box-sizing:border-box;padding-top:60px;padding-bottom:clamp(48px,8svh,96px);opacity:var(--hero-out,1);clip-path:var(--card-clip)}/* --hero-out: fades to 18% once well scrolled (script at the end of the page) */
+.kitchen-stage canvas,.kitchen-stage img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+/* entrance (2026-12-14): the reveal itself is in the shader (a scan front sweeping into the room over a measuring grid,
+   home-kitchen.js); here the canvas only fades up quickly so the grid does not pop.
+   keyframes, not a transition: .live is set before the first paint, so a transition would have no start state */
+.kitchen-stage canvas{opacity:0}
+@keyframes kitchen-in{from{opacity:0}to{opacity:1}}
+.kitchen-stage .night{visibility:hidden}
+html[data-scheme=dark] .kitchen-stage .night,html[data-theme=dark]:not([data-scheme=light]) .kitchen-stage .night{visibility:visible}
+@media(prefers-color-scheme:dark){html:not([data-scheme]):not([data-theme=light]) .kitchen-stage .night{visibility:visible}}
+/* .still = no playback (reduced motion, no WebGL, script never arrived): last view as an image, copy shown straight away */
+@media(prefers-reduced-motion:no-preference){
+  .kitchen.live canvas{opacity:1;animation:kitchen-in .5s ease backwards}
+  .kitchen:not(.still) .kitchen-stage img{visibility:hidden}
+  .kitchen:not(.still) .copy>:not(h1){opacity:0;transform:translateY(14px);filter:blur(4px);transition:opacity .7s var(--ease-out),transform .9s var(--ease-out),filter .7s var(--ease-out)}
+  /* headline: word by word, each rising from behind its own baseline mask and coming into focus (2026-12-14) */
+  .kitchen:not(.still):not(.copy-in) h1 .w{clip-path:inset(-.12em -.25em 0)}
+  .kitchen:not(.still).copy-in h1 .w{animation:open-mask 1.35s linear}
+  @keyframes open-mask{0%,90%{clip-path:inset(-.12em -.25em 0)}100%{clip-path:inset(-.15em -.25em -.24em)}}
+  .kitchen:not(.still) h1 .w>span{opacity:0;transform:translateY(105%);filter:blur(6px);transition:opacity .5s var(--ease-out),transform .95s var(--ease-out),filter .75s var(--ease-out)}
+  .kitchen.copy-in h1 .w>span{opacity:1;transform:none;filter:none}
+  .kitchen.copy-in h1 .w:nth-of-type(2)>span{transition-delay:.08s}
+  .kitchen.copy-in h1 .w:nth-of-type(3)>span{transition-delay:.16s}
+  .kitchen.copy-in h1 .w:nth-of-type(4)>span{transition-delay:.24s}
+  .kitchen:not(.still) .kitchen-stage::before{opacity:0;transition:opacity 1.2s ease}
+  .kitchen.copy-in .copy>:not(h1){opacity:1;transform:none;filter:none}
+  .kitchen.copy-in .copy>:nth-child(2){transition-delay:.42s}
+  .kitchen.copy-in .copy>:nth-child(3){transition-delay:.42s}
+  html[data-lang=en] .kitchen.copy-in .copy>:nth-child(3){transition-delay:.42s}
+  .kitchen.copy-in .kitchen-stage::before{opacity:1}
+}
+/* the header stays fully clear until the headline reaches it (.frost, script at the end of the page): only then is there something behind it to separate from; frosted like the product hero */
+.nav:not(.solid):not(.open){background:transparent;border-bottom-color:transparent;box-shadow:none}
+.nav.frost:not(.solid):not(.open){background:color-mix(in srgb,var(--bg) 64%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-bottom-color:color-mix(in srgb,var(--stuck-line) 50%,transparent)}
+/* While the kitchen is on screen the grid lines beside it take the story's red (dark: its warm grey), as on the product page */
+/* rubber-band past the top shows the page background: match the kitchen's upper edge (still's top rows #ffeeec, a touch darker under the grain) */
+html.kitchen-on:not(.end){background-color:#fbeae7}
+html.kitchen-on body::after{--rail-c:var(--rail-red)}
+/* One continuous gradient per rail, from the curved corners into the manifesto.
+   Keep the shared transition and footer colours from site.css. */
+body::after{
+  top:calc(var(--hero-height) - var(--card-gap) - var(--card-round));
+  --fade-length:calc(var(--card-gap) + var(--card-round) + clamp(64px,7vw,108px));
+  border-image:linear-gradient(180deg,
+    transparent,
+    color-mix(in srgb,var(--rail-c) 36%,transparent) calc(.45*var(--fade-length)),
+    var(--rail-c) var(--fade-length),
+    var(--rail-c) calc(100% - var(--foot-h,0px)),
+    var(--foot-rail,var(--rail-c)) calc(100% - var(--foot-h,0px))) 1;
+}
+.hero.kitchen + section{border-top-color:transparent}
+.hero.kitchen{
+  --card-pad:calc(var(--hero-in,0)*var(--card-gap));
+  --card-radius:calc(var(--hero-in,0)*var(--card-round));
+  --card-clip:inset(var(--card-pad) min(var(--rail),var(--card-pad)) round var(--card-radius));
+}
+/* Keep the rails behind the image even as the kitchen fades. */
+.hero.kitchen::after{content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;background:var(--bg);clip-path:var(--card-clip)}
+/* and so do the header's bottom line and shadow once it frosts over the kitchen (same values as the product story) */
+html.kitchen-on .nav.frost:not(.open){border-bottom-color:var(--rail-red);box-shadow:0 4px 14px -8px var(--nav-red-sh)}
+/* A: two centred lines, with a separate lede at the foot of the picture. */
+.kitchen .copy{position:absolute;inset:0;max-width:none;padding:0;text-align:center;--title-size:clamp(36px,min(6.1vw,10.3svh),100px)}
+.kitchen .copy h1{position:absolute;left:50%;top:46.5%;translate:-50% -50%;width:max-content;max-width:none;margin:0;font-size:var(--title-size);line-height:1.008;letter-spacing:-.055em;font-weight:550;scale:calc(1 - .06*var(--hero-in,0))}/* shrinks a little as the hero draws in to a card */
+.kitchen h1 .narrow{display:none}
+.kitchen .copy :is(.ko-line,.lede){position:absolute;left:50%;translate:-50% 0;margin:0;width:max-content;max-width:94vw}
+.kitchen .copy .ko-line{top:calc(46.5% + var(--title-size) + clamp(16px,2.5svh,30px));font-size:clamp(21px,min(1.95vw,3.6svh),31px);font-weight:570;scale:calc(1 - .06*var(--hero-in,0));transform-origin:50% calc(-1*(var(--title-size) + clamp(16px,2.5svh,30px)))}/* shrinks with the headline, about the headline's centre, so the two stay one block */
+.kitchen .copy .lede{bottom:9.8%;font-size:clamp(18px,min(1.55vw,2.9svh),24px);line-height:1.48;letter-spacing:-.022em}
+@media(min-width:821px) and (max-aspect-ratio:6/5){
+  .kitchen .copy{--title-size:min(8.2vw,8svh,100px)}
+  .kitchen .copy .ko-line{font-size:clamp(23px,2.65vw,31px)}
+  .kitchen .copy .lede{bottom:15%;font-size:clamp(19px,2.15vw,24px)}
+}
+@media(min-width:821px) and (max-height:580px){
+  .kitchen .copy .ko-line{font-size:clamp(18px,4svh,21px)}
+  .kitchen .copy .lede{bottom:9%;font-size:clamp(15px,3.25svh,18px)}
+}
+/* C: stack all copy on the left at the same breakpoint as the compact menu. */
+@media(max-width:820px){
+  .kitchen .copy{--title-size:min(13.4vw,8.7svh,84px);--subtitle-size:clamp(19px,min(5.4vw,3.1svh),27px);--subtitle-top:calc(41% + var(--title-size)*1.5 + 4svh);text-align:left}
+  .kitchen .copy h1{left:10%;top:41%;translate:0 -50%;line-height:.985;transform-origin:0 50%}
+  .kitchen h1 .narrow{display:inline}
+  .kitchen .copy :is(.ko-line,.lede){left:10%;translate:none;max-width:86vw}
+  .kitchen .copy .ko-line{top:var(--subtitle-top);font-size:var(--subtitle-size);font-weight:600;transform-origin:0 calc(-1*(var(--title-size)*1.5 + 4svh))}
+  .kitchen .copy .lede{top:var(--subtitle-top);bottom:auto;font-size:clamp(15px,min(4.6vw,2.55svh),21px)}
+  html[data-lang=en] .kitchen .copy .lede{top:var(--subtitle-top)}
+}
+@media(max-width:820px) and (max-height:540px){
+  .kitchen .copy{--subtitle-size:18px}
+}
+
+.kitchen .lede [lang=ko]{font-weight:450}
+.kitchen .lede [lang=en]{font-weight:480;letter-spacing:-.014em}
+/* Keep the copy wrapper out of the stacking context so only the title blends
+   with the kitchen, above the wash and grain. */
+.kitchen .copy{z-index:auto}
+.kitchen .copy > *{z-index:2;color:var(--coral-900)}
+.kitchen .copy h1{mix-blend-mode:multiply}
+@supports (mix-blend-mode:color-burn){
+  .kitchen-stage :is(canvas,img){filter:saturate(.7) brightness(.985)}
+  .kitchen .copy h1{color:#130201;mix-blend-mode:color-burn;opacity:.92}
+  /* Leave a little red-channel headroom on white surfaces. Put the grain above
+     the blend so Color Burn responds to the kitchen geometry, not the noise. */
+  .hero.kitchen .kitchen-stage::before{background-color:rgb(255 55 39 / 4%)}
+  .hero.kitchen .kitchen-stage::after{z-index:3}
+}
+/* Past a scroll threshold the copy climbs a little faster than the page (--lift, script at the end of the page). On the elements themselves, not the wrapper: a transform on .copy would isolate it and stop the blend. */
+.hero.kitchen.lift .copy>:is(h1,p){transform:translateY(calc(-1*var(--lift,0px)));transition-property:opacity,filter}
+/* Leave room for the g descender and trailing ink during the word reveal. */
+.kitchen h1 .w{display:inline-block;vertical-align:top;padding:.038em .1em .17em;margin:-.038em -.1em -.17em}
+.kitchen h1 .w>span{display:inline-block;vertical-align:top;padding:.18em .22em .26em;margin:-.18em -.22em -.26em}
+/* film grain over the whole picture (canvas or still, empty page colour and the wash alike), under the copy */
+.kitchen-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .6 .6 .6 0 -.62'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/240px 240px}
+.kitchen-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 59% 46% at 50% 47%,rgba(244,238,238,.50),rgba(244,238,238,.34) 45%,transparent 89%)}
+@media(max-width:820px){.kitchen-stage::before{background:radial-gradient(ellipse 87% 43% at 50% 50%,#f4eeee80,#f4eeee56 55%,transparent 100%)}}
+/* (2026-12-16 "홈 아스키에 텍스쳐 한번 빼볼래") grain off over the ASCII kitchen - delete this line to bring it back */
+html[data-tone] .hero.kitchen .kitchen-stage::after{display:none}
+</style>
+<style id="tone-red">
+/* Dark red trial: dark red page, light type (reference: moment.com, a near-black tinted page with grey copy and white emphasis).
+   Only with html[data-tone] (index.html?red / ?red=wine). Everything is driven from the semantic variables. */
+/* the palette itself (html[data-tone] variables) is at the end of css/site.css, shared with the company page */
+html[data-tone].kitchen-on:not(.end){background-color:var(--bg)}
+/* the kitchen is nearly the page colour (tints in home-kitchen.js TONE) and its foot fades into the page (first layer of ::before, eased) */
+html[data-tone] .kitchen-stage :is(canvas,img){filter:none}
+html[data-tone] .kitchen-stage img{visibility:hidden}/* the stills are light only */
+html[data-tone] .kitchen .copy>*{color:var(--ink)}
+html[data-tone] .kitchen .copy :is(h1,.ko-line){color:#e6d2cb}/* headline a touch toward red-grey, same hue as --ink (#fff2ed), only greyer and a step darker (2026-12-15) */
+html[data-tone] .kitchen .copy h1{mix-blend-mode:normal;opacity:1;font-weight:500}/* light type on the dark page reads heavier than the same weight in ink: 550 -> 500 (2026-12-15) */
+html[data-tone] .kitchen .copy .lede{color:#d4b6ad}/* a little red in the lede: same hue as the headline, more chroma at about the old lightness (was ink 78% + bg, about #cebfbb) (2026-12-15) */
+html[data-tone] .hero.kitchen .kitchen-stage::before{background-color:transparent;background-image:linear-gradient(to top,color-mix(in srgb,var(--bg) 100.0%,transparent) 0.0%,color-mix(in srgb,var(--bg) 96.2%,transparent) 3.25%,color-mix(in srgb,var(--bg) 85.4%,transparent) 6.5%,color-mix(in srgb,var(--bg) 69.1%,transparent) 9.75%,color-mix(in srgb,var(--bg) 50.0%,transparent) 13.0%,color-mix(in srgb,var(--bg) 30.9%,transparent) 16.25%,color-mix(in srgb,var(--bg) 14.6%,transparent) 19.5%,color-mix(in srgb,var(--bg) 3.8%,transparent) 22.75%,color-mix(in srgb,var(--bg) 0.0%,transparent) 26.0%)}/* no wash behind the copy (2026-12-15): the kitchen is dark enough for the light type; only the foot fade is left */
+html[data-tone] .hero.kitchen .kitchen-stage::after{mix-blend-mode:screen;opacity:.16;z-index:1;-webkit-mask-image:linear-gradient(to top,rgb(0 0 0/0.0) 0.0%,rgb(0 0 0/0.038) 3.25%,rgb(0 0 0/0.146) 6.5%,rgb(0 0 0/0.309) 9.75%,rgb(0 0 0/0.5) 13.0%,rgb(0 0 0/0.691) 16.25%,rgb(0 0 0/0.854) 19.5%,rgb(0 0 0/0.962) 22.75%,rgb(0 0 0/1.0) 26.0%);mask-image:linear-gradient(to top,rgb(0 0 0/0.0) 0.0%,rgb(0 0 0/0.038) 3.25%,rgb(0 0 0/0.146) 6.5%,rgb(0 0 0/0.309) 9.75%,rgb(0 0 0/0.5) 13.0%,rgb(0 0 0/0.691) 16.25%,rgb(0 0 0/0.854) 19.5%,rgb(0 0 0/0.962) 22.75%,rgb(0 0 0/1.0) 26.0%)}
+/* (the Color Dodge blend on the headline and lede was removed 2026-12-16: both are solid again, headline #e6d2cb, lede #d4b6ad; the grain is back under the copy) */
+/* no card on scroll (2026-12-15): the hero stays full-bleed, no inset or rounded corners, and the headline keeps its size */
+html[data-tone] body{--card-gap:0px;--card-round:0px}
+html[data-tone] .kitchen .copy :is(h1,.ko-line){scale:none}
+/* two levels of type, as in the reference: the set-up sentence steps back, the answer is bright */
+html[data-tone] .manifesto .big .s:first-child{color:var(--mute)}
+</style>
+<style id="wide-home">
+/* Wide trial, home (2026-12-15, index.html?wide): the copy leaves the centre and sits at the foot of the picture on the page's side padding, on every width.
+   1000px and up: headline bottom left, lede beside it in the last third, last lines on one baseline. Below that: one column, lede under the headline
+   (phones included; they keep their own headline size and three-line break).
+   From 821px the headline is smaller than in the centred layout ("too big on large screens"): 72px at most. */
+html[data-wide] .kitchen .copy{display:grid;grid-template-columns:minmax(0,1fr);align-content:end;align-items:end;padding:0 var(--pad) clamp(36px,5.5svh,64px);text-align:left}
+html[data-wide] .kitchen .copy :is(h1,.lede){position:static;translate:none;width:auto;max-width:none}
+html[data-wide] .kitchen .copy h1{grid-column:1;transform-origin:0 100%}
+html[data-wide] .kitchen .copy .lede{grid-column:1;margin-top:clamp(14px,2.2svh,22px)}
+/* light page: the wash sits behind the copy, so it moves to the foot with it */
+html[data-wide]:not([data-tone]) .hero.kitchen .kitchen-stage::before{background:linear-gradient(to top,rgb(244 238 238/0.62) 0.0%,rgb(244 238 238/0.596) 6.5%,rgb(244 238 238/0.529) 13.0%,rgb(244 238 238/0.429) 19.5%,rgb(244 238 238/0.31) 26.0%,rgb(244 238 238/0.191) 32.5%,rgb(244 238 238/0.091) 39.0%,rgb(244 238 238/0.024) 45.5%,rgb(244 238 238/0.0) 52.0%)}
+@media(min-width:821px){
+  html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.6vw,8svh),72px)}
+  html[data-wide] .kitchen .copy .lede{font-size:clamp(18px,2vw,20px)}
+}
+/* 820px and below: the phone headline size (13.4vw) kept growing with the width, so just under the breakpoint it reached 78-84px on three
+   lines, twice the size on the other side (38px at 821px). Capped at 58px: phones up to 430px wide are unchanged (2026-12-15). */
+@media(max-width:820px){
+  html[data-wide] .kitchen .copy{--title-size:min(13.4vw,8.7svh,58px)}
+}
+@media(min-width:1000px){
+  html[data-wide] .kitchen .copy{grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,3vw,48px)}/* 2026-12-16: the lede column is as wide as its sentences (it was the last third), so each sentence stays on one line at the larger size */
+  html[data-wide] .kitchen .copy h1{align-self:last baseline}
+  html[data-wide] .kitchen .copy .lede{grid-column:2;grid-row:1;align-self:last baseline;margin-top:0;max-width:min(30em,54vw);font-size:clamp(19px,min(1.65vw,3.15svh),24px)}
+}
+/* Korean line under the headline ("기계에게 요리를 가르칩니다"): no longer shown (2026-12-15), the Korean lede already says it. Kept in the markup, visually hidden, as the headline's Korean reading for screen readers. */
+html .kitchen .copy p.ko-line.sr{position:absolute;left:0;top:0;translate:none;scale:none;width:1px;max-width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;font-size:1px}
+/* (2026-12-16 "두 텍스트 사이즈가 너무 차이나는 뷰포인트 없었으면") the lede follows the title instead of its own curve: title / lede stays
+   about 2.5 everywhere (was 2.3-3.0 - the gap was widest on phones and tablets, where the title stacks in three lines) */
+html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}html[data-wide] .kitchen .copy .lede{font-size:clamp(17px,calc(var(--title-size) / 2.1),31px)}/* (same day "보낸 화면도 이미 차이가 큼") ratio ~2.1: title a step down, lede up */
+@media(max-width:820px){html[data-wide] .kitchen .copy{--title-size:min(10.6vw,8svh,52px)}html[data-wide] .kitchen .copy .lede{font-size:clamp(15px,min(calc(var(--title-size) / 2.05),5vw),26px)}}/* phones: the three-line title a step smaller (13.4vw -> 11.6vw) and the lede a step larger, capped at 4.7vw so each sentence keeps its line */
+</style>
+<script defer src="js/home-kitchen.js?v=14bb332e"></script>
+</head>
+<body>
+<div class="boot" id="boot" aria-hidden="true"><div class="boot-in"><span class="boot-g"><i style="--i:0">-</i><i style="--i:1">:</i><i style="--i:2">x</i><i style="--i:3">o</i><i style="--i:4">@</i><i style="--i:5">#</i><i style="--i:6">%</i><i style="--i:7">=</i><i style="--i:8">+</i><i style="--i:9">·</i></span></div></div>
+<script>/* Loading cover (2026-12-16, reference: sunday.ai): a full-screen brand panel on the first page of a visit and on reload, lifted once the hero is ready (end of site.js). Tab-to-tab moves inside the site skip it: those cross-fade. */(()=>{const b=document.getElementById('boot');let n='';try{n=performance.getEntriesByType('navigation')[0].type}catch(e){}let seen=false;try{seen=!!sessionStorage.getItem('aniai-boot');sessionStorage.setItem('aniai-boot','1')}catch(e){}/* on tab-to-tab moves too, like the product page, only shorter */window.__bootQuick=seen&&n!=='reload'&&!/[?&]boot\b/.test(location.search);if(window.__bootQuick)b.classList.add('quick');document.documentElement.classList.add('booting')})()</script>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Aniai"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
+    <div class="links">
+      <nav class="menu" id="menu" aria-label="Main">
+        <a href="products.html"><span lang="ko">제품</span><span lang="en">Products</span></a>
+        <a href="company.html"><span lang="ko">회사</span><span lang="en">Company</span></a>
+        <a class="ext ko-only" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용</span><span lang="en">Careers</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a>
+        <div class="menu-lang" role="group" aria-label="언어" data-ko="언어" data-en="Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg><button type="button" data-set-lang="ko" aria-label="한국어" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+      </nav>
+      <div class="nav-cta" inert><button type="button" class="btn sm" data-open="inquiry" aria-haspopup="dialog"><span lang="ko">도입 문의</span><span lang="en">Contact sales</span></button></div>
+      <button class="lang" id="lang" type="button" aria-label="언어 바꾸기" data-ko="언어 바꾸기" data-en="Switch language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg><span id="lang-label">KO</span></button>
+      <button class="burger" id="burger" type="button" aria-label="메뉴" data-ko="메뉴" data-en="Menu" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M5 7h14"/><path class="l2" d="M5 12h14"/><path class="l3" d="M5 17h14"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<section class="hero kitchen" id="top">
+  <div class="kitchen-stage">
+    <img src="media/kitchen-light.jpg?v=c65a9b0a" alt="" aria-hidden="true" fetchpriority="low" decoding="async">
+    <canvas aria-hidden="true"></canvas>
+  <div class="wrap copy">
+    <h1><span class="w"><span>Teaching</span></span><br> <span class="w"><span>machines</span></span><br class="narrow"> <span class="w"><span>to</span></span> <span class="w"><span>cook</span></span></h1>
+    <p class="ko-line sr" lang="ko">기계에게 요리를 가르칩니다</p>
+    <p class="lede">
+      <span lang="ko"><span class="s">주방 곳곳에서 손이 되어 줄 로봇을 만듭니다.</span><span class="s">어느 매장에서든 같은 맛을, 더 빠르게.</span></span>
+      <span lang="en"><span class="s">We build robots that lend a hand all across the kitchen.</span><span class="s">Consistent at every location, and faster.</span></span>
+    </p>
+  </div>
+  </div>
+</section>
+
+<section class="band manifesto">
+  <div class="wrap">
+    <p class="big"><span lang="ko"><span class="s">주방은 늘 바쁘고, 일손은 늘 모자랍니다.</span><span class="s">그 빈자리를 기술로 채웁니다.</span></span><span lang="en"><span class="s">Kitchens are busy and short-handed.</span><span class="s">That’s where our technology steps in.</span></span></p>
+  </div>
+</section>
+
+<section class="people">
+  <!-- (2026-12-16) layout only: robot film placeholders in a bento grid (was one wide photo placeholder) -->
+  <ul class="bento" aria-label="Robots at work">
+    <li class="ph-box b-a"><span class="ph-label">Placeholder · <span lang="ko">영상</span><span lang="en">Video</span></span><span class="ph-note"><span lang="ko">알파 그릴 · 패티 굽기</span><span lang="en">Alpha Grill · grilling patties</span></span></li>
+    <li class="ph-box b-b"><span class="ph-label">Placeholder · <span lang="ko">영상</span><span lang="en">Video</span></span><span class="ph-note"><span lang="ko">버거 조립</span><span lang="en">Burger assembly</span></span></li>
+    <li class="ph-box b-c"><span class="ph-label">Placeholder · <span lang="ko">영상</span><span lang="en">Video</span></span><span class="ph-note"><span lang="ko">그리퍼 클로즈업</span><span lang="en">Gripper close-up</span></span></li>
+    <li class="ph-box b-d"><span class="ph-label">Placeholder · <span lang="ko">영상</span><span lang="en">Video</span></span><span class="ph-note"><span lang="ko">포장 · 픽업 준비</span><span lang="en">Packing for pickup</span></span></li>
+    <li class="ph-box b-e"><span class="ph-label">Placeholder · <span lang="ko">영상</span><span lang="en">Video</span></span><span class="ph-note"><span lang="ko">비전 카메라 인식</span><span lang="en">Vision camera at work</span></span></li>
+    <li class="ph-box b-f"><span class="ph-label">Placeholder · <span lang="ko">영상</span><span lang="en">Video</span></span><span class="ph-note"><span lang="ko">매장 주방 전경</span><span lang="en">A store kitchen, end to end</span></span></li>
+  </ul>
+    <div class="wrap pq">
+    <h2><span lang="ko">푸드 서비스를 위한<br>피지컬 AI</span><span lang="en">Physical AI<br>for food service</span></h2>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div class="f-l">
+        <a class="logo" href="index.html" aria-label="Aniai"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
+        <div class="f-contact"><p class="f-h"><span lang="ko">문의</span><span lang="en">Contact</span></p><div class="f-c-links"><a href="mailto:contact@aniai.ai">contact@aniai.ai</a><a class="ko-only" href="tel:+827050451867">070-5045-1867</a></div></div>
+        <div class="f-meta">
+          <p class="biz"><span class="copy">© 2026 Aniai Inc.</span><span class="ko-only" lang="ko">사업자등록번호 153-81-02131</span><span class="ko-only" lang="ko">대표자 황건필</span><span class="addr en-only" lang="en">263 W 38th St, New York, NY 10018</span></p>
+          <div class="f-bot">
+            <div class="theme" role="radiogroup" data-ko="화면 테마" data-en="Color theme" aria-label="화면 테마"><button type="button" role="radio" data-t="light" data-ko="라이트" data-en="Light" aria-label="라이트" aria-checked="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.3" stroke="none"/><path d="M8 1.4v1.2M8 13.4v1.2M1.4 8h1.2M13.4 8h1.2M3.33 3.33l.85.85M11.82 11.82l.85.85M3.33 12.67l.85-.85M11.82 4.18l.85-.85"/></svg></button><button type="button" role="radio" data-t="dark" data-ko="다크" data-en="Dark" aria-label="다크" aria-checked="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 016.4 2.5a5.75 5.75 0 107.1 7.1z"/></svg></button><button type="button" role="radio" data-t="system" data-ko="시스템 설정" data-en="System" aria-label="시스템 설정" aria-checked="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.25" y="2.25" width="13.5" height="9.25" rx="2" stroke="none"/><path d="M5.25 14h5.5M8 11.5V14"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+      <div class="f-cols">
+        <nav aria-label="Site"><p class="f-h"><span lang="ko">메뉴</span><span lang="en">Menu</span></p><a href="products.html#alpha-grill">Alpha Grill</a><a href="company.html"><span lang="ko">회사</span><span lang="en">Company</span></a><a class="ext" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용</span><span lang="en">Careers</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a></nav>
+        <nav aria-label="Social"><p class="f-h"><span lang="ko">소셜</span><span lang="en">Social</span></p><a class="ext" href="https://www.youtube.com/@aniai" target="_blank" rel="noopener">YouTube<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext ko-only" href="https://www.instagram.com/aniai_seoul/" target="_blank" rel="noopener">Instagram<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.instagram.com/aniaikitchen/" target="_blank" rel="noopener">Instagram<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext" href="https://www.linkedin.com/company/aniai" target="_blank" rel="noopener">LinkedIn<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext ko-only" href="https://blog.naver.com/aniaikr" target="_blank" rel="noopener"><span lang="ko">블로그</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.aniai.ai/blog" target="_blank" rel="noopener">Blog<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a></nav>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>/* header is clear while the kitchen is behind it, solid once the kitchen's lower edge passes */{const n=document.querySelector('.nav'),h=document.querySelector('.hero.kitchen'),t=h.querySelector('h1'),m=document.querySelector('.manifesto .big'),f=()=>{const past=h.getBoundingClientRect().bottom<=n.offsetHeight;n.classList.toggle('solid',past);n.classList.toggle('frost',t.getBoundingClientRect().top<=n.offsetHeight+8);const k=Math.min(1,Math.max(0,(-h.getBoundingClientRect().top/h.offsetHeight-.35)/.55));h.style.setProperty('--hero-out',1-.82*k*k*(3-2*k));const j=Math.min(1,Math.max(0,-h.getBoundingClientRect().top/(h.offsetHeight*.22)));h.style.setProperty('--hero-in',j*j*(3-2*j));/* copy runs ahead of the scroll (2026-12-16): past 8% of the hero's height it climbs 35% faster than the page, easing into that speed over the first ~120px so there is no kink; not with reduced motion */{const d=-h.getBoundingClientRect().top-h.offsetHeight*.08,L=d>0&&!matchMedia('(prefers-reduced-motion:reduce)').matches?.35*(d-120*(1-Math.exp(-d/120))):0;h.style.setProperty('--lift',L.toFixed(2)+'px');h.classList.toggle('lift',L>0)}/* manifesto: fades to 18% as it climbs from 30% of the viewport height to under the header, like the hero above it (2026-12-16) */if(m){const r=m.getBoundingClientRect(),a=innerHeight*.3,b=n.offsetHeight-r.height*.4,q=Math.min(1,Math.max(0,(a-r.top)/(a-b))),/* and fades in with the scroll first (2026-12-16): 0 while its top is below 94% of the viewport, 1 by 55%, no movement */i=Math.min(1,Math.max(0,(innerHeight*.94-r.top)/(innerHeight*.39)));m.style.opacity=(i*i*(3-2*i))*(1-.82*q*q*(3-2*q))}/* the line under the bento, same fade-in and fade-out (2026-12-17) */{const g=document.querySelector('.people .pq h2');if(g){const r=g.getBoundingClientRect(),a=innerHeight*.3,b=n.offsetHeight-r.height*.4,q=Math.min(1,Math.max(0,(a-r.top)/(a-b))),i=Math.min(1,Math.max(0,(innerHeight*.94-r.top)/(innerHeight*.39)));g.style.opacity=(i*i*(3-2*i))*(1-.82*q*q*(3-2*q))}}document.documentElement.classList.toggle('kitchen-on',!past)};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);/* if the film never starts, fall back to the still with the copy */setTimeout(()=>{if(!h.classList.contains('live'))h.classList.add('still')},3000)}</script>
+<!-- Product hero intro: fetched here in idle time so the product page starts from cache (site.js warm) -->
+<script>window.__warm={light:{webm:'media/grill-intro-light.webm?v=acf28f56',hevc:'media/grill-intro-light.mp4?v=4e6b3717',webm1:'media/grill-intro-light-1x.webm?v=e958f8d9',hevc1:'media/grill-intro-light-1x.mp4?v=ad02c08b'},dark:{webm:'media/grill-intro-dark.webm?v=ddbb145f',hevc:'media/grill-intro-dark.mp4?v=0e34fb30',webm1:'media/grill-intro-dark-1x.webm?v=bb95fee0',hevc1:'media/grill-intro-dark-1x.mp4?v=f0d6fd0b'},still:'media/grill-final.webp?v=6bd38f18',img:'img/grill-press-1200.jpg?v=21855dd3 1200w, img/grill-press-2400.jpg?v=6bb90ab5 2400w',sizes:'(max-width:820px) 100vw, min(1200px, 92vw)'}</script>
+<script src="js/site.js?v=5b26c446"></script>
+<i id="ready" hidden></i>
+</body>
+</html>

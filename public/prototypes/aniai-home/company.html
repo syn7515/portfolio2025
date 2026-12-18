@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-ko="Aniai — 회사" data-en="Aniai — Company">Aniai — 회사</title>
+<meta name="claude:search" content="Draft company page for Aniai, a kitchen robotics company. Shows the company headline, press article cards, offices in New York and Seoul and a link to open roles. Korean and English, light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/site.css?v=b1efc4f5">
+<style>
+html[data-tone][data-wide] .join-box{border:0;background:color-mix(in srgb,var(--ink) 2.4%,var(--bg))}
+/* press cards, like the careers box: no boundary, the same faint fill (2026-12-15) */
+html[data-tone][data-wide] .pr{border:0;background:color-mix(in srgb,var(--ink) 2.4%,var(--bg))}
+@media(hover:hover) and (pointer:fine){html[data-tone][data-wide] .pr:hover{background:color-mix(in srgb,var(--ink) 5%,var(--bg))}}
+/* Press and Offices dim once well scrolled, like the hero (script at the end of the page sets --out) */
+[data-fade]>.wrap>*{opacity:var(--out,1)}
+/* the hero too: its copy fades by the rule above, the globe by filter (its own opacity is the load fade-in) */
+.page-hero[data-fade]>.hero-globe{filter:opacity(var(--out,1))}
+.company-worktop,html[data-tone][data-wide] .hero-globe{display:none}
+html[data-tone][data-wide] .company-worktop{
+  position:absolute;inset:auto 0 0;width:min(100%,960px);height:34%;margin-inline:auto;
+  display:block;pointer-events:none;
+  background:url('media/company-worktop-shadow.jpg?v=0f432af1') center calc(50% + 14px) / cover no-repeat;
+  mix-blend-mode:screen;opacity:.58;filter:brightness(.48) opacity(var(--out,1));
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 18%,rgb(0 0 0/.82) 49%,transparent 100%);
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 18%,rgb(0 0 0/.82) 49%,transparent 100%);
+}
+.company-worktop>canvas{display:block;width:100%;height:100%;visibility:hidden}
+html[data-tone][data-wide] .company-worktop.is-live{background:none}
+.company-worktop.is-live>canvas{visibility:visible}
+/* lettering (company-worktop.js ASCII): the glyphs carry their own strength, as on the home hero, so the dimming for the shaded picture comes off */
+html[data-tone][data-wide] .company-worktop.is-ascii{opacity:1;filter:opacity(var(--out,1));width:min(100%,1280px);height:clamp(120px,23.3vw,300px)}/* larger than the shaded picture's 960px by 34% (2026-12-16): the whole picture scales with the width, so the glyphs resolve more of the hands */
+/* the copy and the picture each get their own band (2026-12-16: the glyphs ran behind the lede and the two collided): more room under the copy, and the picture's height follows its width instead of the hero's height, so it stays in that room */
+/* (2026-12-16) picture removed: the extra room under the copy goes too */
+html[data-tone][data-wide] .company-worktop{display:none!important}
+html[data-wide] [data-fade]>.wrap>h2{opacity:min(var(--out,1),var(--t,1))}
+.join>.wrap.rv{opacity:1!important;transform:none!important}.join-box{opacity:var(--in,1)}.join-box>p{opacity:var(--jo,1)}.join-box>h2{opacity:var(--jo,1)}html[data-wide] .join-box>h2{opacity:min(var(--jo,1),var(--t,1))}
+</style>
+<script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
+<script>/* Dark red trial (2026-12-15): index.html?red / company.html?red (deep) or ?red=wine. Sets the dark scheme plus data-tone; palette at the end of site.css, home-only rules in index.html <style id="tone-red">, kitchen tints in home-kitchen.js (TONE); site.js carries the query across home and company links. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('red')){const r=document.documentElement;r.dataset.scheme='dark';r.dataset.tone=q.get('red')==='wine'?'wine':'red'}if(q.has('wide'))document.documentElement.dataset.wide=''/* &wide: no grid lines, slim side padding (end of site.css) */}</script>
+<script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
+<link rel="preload" href="fonts/TimelessGroteskVF.woff2" as="font" type="font/woff2" crossorigin>
+<script>if(!document.documentElement.matches('[data-tone][data-wide]'))document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="media/world-110m.json?v=8d8b4f47" as="fetch" crossorigin>')</script>
+<link rel="expect" href="#ready" blocking="render">
+</head>
+<body>
+<div class="boot" id="boot" aria-hidden="true"><div class="boot-in"><span class="boot-g"><i style="--i:0">-</i><i style="--i:1">:</i><i style="--i:2">x</i><i style="--i:3">o</i><i style="--i:4">@</i><i style="--i:5">#</i><i style="--i:6">%</i><i style="--i:7">=</i><i style="--i:8">+</i><i style="--i:9">·</i></span></div></div>
+<script>/* Loading cover (2026-12-16, reference: sunday.ai): a full-screen brand panel on the first page of a visit and on reload, lifted once the hero is ready (end of site.js). Tab-to-tab moves inside the site skip it: those cross-fade. */(()=>{const b=document.getElementById('boot');let n='';try{n=performance.getEntriesByType('navigation')[0].type}catch(e){}let seen=false;try{seen=!!sessionStorage.getItem('aniai-boot');sessionStorage.setItem('aniai-boot','1')}catch(e){}if(seen&&n!=='reload'&&!/[?&]boot\b/.test(location.search)){b.remove();return}document.documentElement.classList.add('booting')})()</script>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Aniai"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
+    <div class="links">
+      <nav class="menu" id="menu" aria-label="Main">
+        <a href="products.html"><span lang="ko">제품</span><span lang="en">Products</span></a>
+        <a href="company.html" aria-current="page"><span lang="ko">회사</span><span lang="en">Company</span></a>
+        <a class="ext ko-only" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용</span><span lang="en">Careers</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a>
+        <div class="menu-lang" role="group" aria-label="언어" data-ko="언어" data-en="Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg><button type="button" data-set-lang="ko" aria-label="한국어" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+      </nav>
+      <div class="nav-cta" inert><button type="button" class="btn sm" data-open="inquiry" aria-haspopup="dialog"><span lang="ko">도입 문의</span><span lang="en">Contact sales</span></button></div>
+      <button class="lang" id="lang" type="button" aria-label="언어 바꾸기" data-ko="언어 바꾸기" data-en="Switch language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg><span id="lang-label">KO</span></button>
+      <button class="burger" id="burger" type="button" aria-label="메뉴" data-ko="메뉴" data-en="Menu" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M5 7h14"/><path class="l2" d="M5 12h14"/><path class="l3" d="M5 17h14"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<section class="page-hero" id="top" data-fade>
+  <canvas class="hero-globe" aria-hidden="true"></canvas>
+  <div class="company-worktop" aria-hidden="true"><canvas></canvas></div>
+  <div class="wrap copy">
+    <h1 data-ascii><span lang="ko">세계의 주방에서 <br>일할 로봇을 만듭니다</span><span lang="en">Robots at work <br>in kitchens everywhere</span></h1>
+    <p class="lede" data-ascii><span lang="ko"><span class="s">사람과 로봇이 나란히 일하는 주방,</span><span class="s">그 주방의 표준을 만들어 갑니다.</span></span><span lang="en">Setting the standard for kitchens where people and robots cook side by side.</span></p>
+  </div>
+</section>
+
+<section class="sec press" id="press" aria-labelledby="press-h" data-fade>
+  <div class="wrap">
+    <h2 id="press-h"><span lang="ko">미디어</span><span lang="en">Press</span></h2>
+    <ul class="pr-list" id="pr-list">
+      <li class="pr">
+        <span class="pr-o"><span lang="ko">매체명</span><span lang="en">Outlet</span></span>
+        <p class="pr-t"><span lang="ko">기사 제목이 들어갑니다. 두 줄까지 보여주고 넘치면 말줄임으로 자릅니다.</span><span lang="en">Article headline goes here, shown up to two lines and clipped after that.</span></p>
+        <span class="pr-d">2026.00.00<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span>
+      </li>
+      <li class="pr">
+        <span class="pr-o"><span lang="ko">매체명</span><span lang="en">Outlet</span></span>
+        <p class="pr-t"><span lang="ko">기사 제목이 들어갑니다. 두 줄까지 보여주고 넘치면 말줄임으로 자릅니다.</span><span lang="en">Article headline goes here, shown up to two lines and clipped after that.</span></p>
+        <span class="pr-d">2026.00.00<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span>
+      </li>
+      <li class="pr">
+        <span class="pr-o"><span lang="ko">매체명</span><span lang="en">Outlet</span></span>
+        <p class="pr-t"><span lang="ko">기사 제목이 들어갑니다. 두 줄까지 보여주고 넘치면 말줄임으로 자릅니다.</span><span lang="en">Article headline goes here, shown up to two lines and clipped after that.</span></p>
+        <span class="pr-d">2026.00.00<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span>
+      </li>
+      <li class="pr" hidden>
+        <span class="pr-o"><span lang="ko">매체명</span><span lang="en">Outlet</span></span>
+        <p class="pr-t"><span lang="ko">기사 제목이 들어갑니다. 두 줄까지 보여주고 넘치면 말줄임으로 자릅니다.</span><span lang="en">Article headline goes here, shown up to two lines and clipped after that.</span></p>
+        <span class="pr-d">2026.00.00<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span>
+      </li>
+      <li class="pr" hidden>
+        <span class="pr-o"><span lang="ko">매체명</span><span lang="en">Outlet</span></span>
+        <p class="pr-t"><span lang="ko">기사 제목이 들어갑니다. 두 줄까지 보여주고 넘치면 말줄임으로 자릅니다.</span><span lang="en">Article headline goes here, shown up to two lines and clipped after that.</span></p>
+        <span class="pr-d">2026.00.00<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span>
+      </li>
+      <li class="pr" hidden>
+        <span class="pr-o"><span lang="ko">매체명</span><span lang="en">Outlet</span></span>
+        <p class="pr-t"><span lang="ko">기사 제목이 들어갑니다. 두 줄까지 보여주고 넘치면 말줄임으로 자릅니다.</span><span lang="en">Article headline goes here, shown up to two lines and clipped after that.</span></p>
+        <span class="pr-d">2026.00.00<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></span>
+      </li>
+    </ul>
+    <div class="pr-more"><button type="button" class="btn ghost" aria-controls="pr-list"><span lang="ko">더 보기</span><span lang="en">Show more</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5L7 9l3.5-3.5"/></svg></button></div>
+  </div>
+</section>
+
+<section class="sec" aria-label="Offices" data-fade>
+  <div class="wrap spec-wrap offices">
+    <h2><span lang="ko">오피스</span><span lang="en">Offices</span></h2>
+    <div class="offs">
+      <div class="off">
+        <p class="o-h"><span lang="ko">미국 · 뉴욕</span><span lang="en">USA · New York</span></p>
+        <p class="o-a">263 W 38th St<br>New York, NY 10018</p>
+      </div>
+      <div class="off">
+        <p class="o-h"><span lang="ko">한국 · 서울</span><span lang="en">Korea · Seoul</span></p>
+        <p class="o-a"><span lang="ko">서울 성동구 상원1길 22<br>굿타워 4층</span><span lang="en">4F Good Tower<br>22 Sangwon 1-gil, Seongdong-gu, Seoul</span></p>
+        <p class="o-c"><a href="tel:+82-70-5045-1867">070-5045-1867</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec join" aria-labelledby="join-h">
+  <div class="wrap">
+    <div class="join-box">
+      <canvas class="join-rays" aria-hidden="true"></canvas>
+      <h2 id="join-h" data-ascii><span lang="ko">로보틱 키친을<br>함께 만들 사람을 찾습니다</span><span lang="en">Build the robotic<br>kitchen with us</span></h2>
+      <p class="lede mute" data-ascii><span lang="ko">주방 자동화의 다음 단계를 함께 만들어 갈 동료를 기다립니다.</span><span lang="en">Join us in shaping what comes next for kitchen automation.</span></p>
+      <a class="btn ko-only" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용 공고 보기</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a>
+      <a class="btn en-only" href="https://www.linkedin.com/company/aniai/jobs/" target="_blank" rel="noopener"><span lang="en">See open roles</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div class="f-l">
+        <a class="logo" href="index.html" aria-label="Aniai"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
+        <div class="f-contact"><p class="f-h"><span lang="ko">문의</span><span lang="en">Contact</span></p><div class="f-c-links"><a href="mailto:contact@aniai.ai">contact@aniai.ai</a><a class="ko-only" href="tel:+827050451867">070-5045-1867</a></div></div>
+        <div class="f-meta">
+          <p class="biz"><span class="copy">© 2026 Aniai Inc.</span><span class="ko-only" lang="ko">사업자등록번호 153-81-02131</span><span class="ko-only" lang="ko">대표자 황건필</span><span class="addr en-only" lang="en">263 W 38th St, New York, NY 10018</span></p>
+          <div class="f-bot">
+            <div class="theme" role="radiogroup" data-ko="화면 테마" data-en="Color theme" aria-label="화면 테마"><button type="button" role="radio" data-t="light" data-ko="라이트" data-en="Light" aria-label="라이트" aria-checked="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.3" stroke="none"/><path d="M8 1.4v1.2M8 13.4v1.2M1.4 8h1.2M13.4 8h1.2M3.33 3.33l.85.85M11.82 11.82l.85.85M3.33 12.67l.85-.85M11.82 4.18l.85-.85"/></svg></button><button type="button" role="radio" data-t="dark" data-ko="다크" data-en="Dark" aria-label="다크" aria-checked="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 016.4 2.5a5.75 5.75 0 107.1 7.1z"/></svg></button><button type="button" role="radio" data-t="system" data-ko="시스템 설정" data-en="System" aria-label="시스템 설정" aria-checked="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.25" y="2.25" width="13.5" height="9.25" rx="2" stroke="none"/><path d="M5.25 14h5.5M8 11.5V14"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+      <div class="f-cols">
+        <nav aria-label="Site"><p class="f-h"><span lang="ko">메뉴</span><span lang="en">Menu</span></p><a href="products.html#alpha-grill">Alpha Grill</a><a href="company.html"><span lang="ko">회사</span><span lang="en">Company</span></a><a class="ext" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용</span><span lang="en">Careers</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a></nav>
+        <nav aria-label="Social"><p class="f-h"><span lang="ko">소셜</span><span lang="en">Social</span></p><a class="ext" href="https://www.youtube.com/@aniai" target="_blank" rel="noopener">YouTube<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext ko-only" href="https://www.instagram.com/aniai_seoul/" target="_blank" rel="noopener">Instagram<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.instagram.com/aniaikitchen/" target="_blank" rel="noopener">Instagram<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext" href="https://www.linkedin.com/company/aniai" target="_blank" rel="noopener">LinkedIn<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext ko-only" href="https://blog.naver.com/aniaikr" target="_blank" rel="noopener"><span lang="ko">블로그</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.aniai.ai/blog" target="_blank" rel="noopener">Blog<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a></nav>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Company hero: a slowly turning globe behind the copy (Natural Earth coastlines via tools/land2rings.py). -->
+<script type="module">
+const cv = document.documentElement.matches('[data-tone][data-wide]') ? null : document.querySelector('.hero-globe');
+const hero = cv?.closest('.page-hero');
+if (cv) (async () => {
+  try {
+    const data = await (await fetch('media/world-110m.json?v=8d8b4f47')).json();
+    const D = Math.PI / 180, unit = (lon, lat) => { const c = Math.cos(lat * D); return [c * Math.sin(lon * D), Math.sin(lat * D), c * Math.cos(lon * D)]; };
+    // polylines as unit vectors; a coast ring breaks where it runs along the map's own edge (the antimeridian seam, the south pole)
+    const coast = [], grat = [], land = []; // land: whole rings, for the filled globe of the red trial (the seam's two edges meet again on the sphere)
+    for (const r of data.r) {
+      let lon = r[0], lat = r[1], line = [];
+      { let a = r[0], b = r[1]; const ring = [unit(a / data.q, b / data.q)]; for (let i = 2; i < r.length; i += 2) { a += r[i]; b += r[i + 1]; ring.push(unit(a / data.q, b / data.q)); } land.push(ring); }
+      const push = () => { const a = lon / data.q, b = lat / data.q; if (Math.abs(a) > 179.9 || b < -89) { if (line.length > 1) coast.push(line); line = []; } else line.push(unit(a, b)); };
+      push();
+      for (let i = 2; i < r.length; i += 2) { lon += r[i]; lat += r[i + 1]; push(); }
+      if (line.length > 1) coast.push(line);
+    }
+    for (let lon = -180; lon < 180; lon += 20) { const l = []; for (let lat = -80; lat <= 80; lat += 4) l.push(unit(lon, lat)); grat.push(l); }
+    for (let lat = -60; lat <= 60; lat += 20) { const l = []; for (let lon = -180; lon <= 180; lon += 4) l.push(unit(lon, lat)); grat.push(l); }
+    const ctx = cv.getContext('2d'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const TILT = 3 * D, ROLL = -13 * D, PERIOD = 150; // seconds per turn. Seen from just above the equator: the part of the dome behind the copy is then 15-60N, where the map is easiest to recognise (a steeper tilt left only Siberia and the Arctic in view)
+    const ct = Math.cos(TILT), st = Math.sin(TILT), cr = Math.cos(ROLL), sr = Math.sin(ROLL);
+    let W = 0, H = 0, dpr = 1, R = 0, cx = 0, cy = 0, pal = null;
+    // red trial (html[data-tone]): not lines but a lit, solid globe, in the home kitchen's language: every tone is the page colour taken a step
+    // towards one red (home-kitchen.js TONE), land a step above the sea, both falling back into the page away from the light
+    const SOLID = 'tone' in document.documentElement.dataset, TINT = [255, 74, 58]; let vol = null;
+    const theme = () => { // light text = dark page (same test as the product hero)
+      if (SOLID) { const bg = getComputedStyle(hero).backgroundColor.match(/[\d.]+/g).map(Number), m = (k, a = 1) => `rgba(${bg.map((b, i) => Math.round(b + (TINT[i] - b) * k)).join(',')},${a})`;
+        vol = { sea: [m(.13), m(.075), m(.02)], land: [m(.3), m(.19), m(.06)], edge: m(.44, .55), shade: `rgba(${bg.map(b => Math.round(b * .45)).join(',')},.75)` }; }
+      const c = getComputedStyle(document.body).color.match(/[\d.]+/g).map(Number), dark = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 128;
+      // the story kitchen's x-ray reds (--ray-top / -front / -side / -far in site.css): coast nearest the viewer in the tone that stands out most
+      // from the page (deep crimson on white, pale rose on dark), towards the rim the middle red, the far side sinks into --ray-far; the grid in the softest tone
+      const cs = getComputedStyle(cv), v = n => cs.getPropertyValue(n).trim(); // read on the canvas, so css can give the globe its own tones (.hero-globe in the red trial)
+      const top = v('--ray-top'), front = v('--ray-front'), side = v('--ray-side'), far = v('--ray-far');
+      const sweep = dark ? [[0, top], [.5, front], [1, side]] : [[0, '#ffa24a'], [.28, '#ff8a5c'], [.52, front], [.76, side], [1, '#b82a66']];
+      pal = dark ? { near: [top, 0.62], rim: [front, 0.6], far: [far, 0.42], grat: [side, 0.3], gfar: [far, 0.16], limb: [front, 0.34], wash: [top, 0.06] }
+                 : { near: [side, 0.55], rim: [front, 0.52], far: [far, 0.15], grat: [top, 0.3], gfar: [far, 0.06], limb: [front, 0.3], wash: [top, 0.08] };
+      pal.sweep = sweep; if (!dark) { pal.near[1] = 0.62; pal.rim[1] = 0.56; pal.grat[1] = 0.34; pal.limb[1] = 0.36; }
+    };
+    const rgba = ([hex, a], k = 1) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a * k})`; };
+    const NEAR = 0.45; // z above this (facing the viewer) counts as near
+    const size = () => {
+      const r = hero.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      R = Math.max(H * 0.92, Math.min(W * 0.4, 600)); cx = W / 2; cy = H + R * 0.22; // a dome rising behind the copy
+    };
+    // entrance: the dome rises a little and grows into place while its spin settles from quick to the usual pace (INTRO ms, ease-out)
+    const INTRO = 2400, RISE = 0.16, GROW = 0.04, SPIN = 36 * D; let i0 = 0;
+    const intro = () => reduce || !i0 ? 1 : Math.min(1, (performance.now() - i0) / INTRO);
+    const ease = p => 1 - (1 - p) ** 4;
+    let RR = 0, CY = 0; // radius and centre as drawn this frame
+    const trace = (lines, a, front, lo = -2, hi = 2) => { // one path per side: segments wholly on the near side, or wholly on the far side; lo/hi pick a depth band by the segment's middle
+      const ca = Math.cos(a), sa = Math.sin(a);
+      ctx.beginPath();
+      for (const l of lines) {
+        let px = 0, py = 0, pz = 0, has = false;
+        for (const [x0, y0, z0] of l) {
+          const x1 = x0 * ca + z0 * sa, z1 = z0 * ca - x0 * sa;             // spin about the axis
+          const y2 = y0 * ct - z1 * st, z = y0 * st + z1 * ct;              // tilt the north pole toward the viewer
+          const x = cx + RR * (x1 * cr - y2 * sr), y = CY - RR * (x1 * sr + y2 * cr); // lean the axis
+          if (has && (pz > 0) === front && (z > 0) === front && (pz + z) / 2 > lo && (pz + z) / 2 <= hi) { ctx.moveTo(px, py); ctx.lineTo(x, y); }
+          px = x; py = y; pz = z; has = true;
+        }
+      }
+      ctx.stroke();
+    };
+    const LX = -0.3, LY = 0.72; // where the light meets the sphere, in radii from its centre (upper left of the dome)
+    const solid = a => {
+      const ca = Math.cos(a), sa = Math.sin(a), path = new Path2D();
+      for (const ring of land) {
+        const pts = []; let seen = false;
+        for (const [x0, y0, z0] of ring) {
+          const x1 = x0 * ca + z0 * sa, z1 = z0 * ca - x0 * sa, y2 = y0 * ct - z1 * st, z = y0 * st + z1 * ct;
+          let X = x1 * cr - y2 * sr, Y = x1 * sr + y2 * cr;
+          if (z > 0) seen = true; else { const m = Math.hypot(X, Y) || 1; X /= m; Y /= m; } // behind the horizon: slide out to the limb, so a ring closes along the edge
+          pts.push(cx + RR * X, CY - RR * Y);
+        }
+        if (!seen) continue;
+        path.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) path.lineTo(pts[i], pts[i + 1]); path.closePath();
+      }
+      const lit = c => { const g = ctx.createRadialGradient(cx + LX * RR, CY - LY * RR, 0, cx + LX * RR, CY - LY * RR, RR * 1.5); g.addColorStop(0, c[0]); g.addColorStop(.42, c[1]); g.addColorStop(1, c[2]); return g; };
+      const d = Math.max(1, RR / 420); // the land's thickness on screen
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, CY, RR, 0, 7); ctx.clip();
+      ctx.fillStyle = lit(vol.sea); ctx.fillRect(cx - RR, CY - RR, RR * 2, RR * 2);
+      ctx.translate(d * .9, d * 1.5); ctx.fillStyle = vol.shade; ctx.fill(path, 'evenodd'); // cast edge, away from the light
+      ctx.translate(-d * 1.5, -d * 2.4); ctx.fillStyle = vol.edge; ctx.fill(path, 'evenodd'); // lit edge
+      ctx.translate(d * .6, d * .9); ctx.fillStyle = lit(vol.land); ctx.fill(path, 'evenodd');
+      ctx.restore();
+    };
+    const draw = a => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const k = ease(intro()); RR = R * (1 - GROW * (1 - k)); CY = cy + R * RISE * (1 - k);
+      if (vol) return solid(a);
+      const g = ctx.createRadialGradient(cx - RR * 0.25, CY - RR * 0.55, RR * 0.1, cx, CY, RR);
+      g.addColorStop(0, rgba(pal.wash)); g.addColorStop(1, rgba(pal.wash, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, CY, RR, 0, 7); ctx.fill();
+      ctx.lineWidth = 0.8; ctx.lineJoin = ctx.lineCap = 'round';
+      ctx.strokeStyle = rgba(pal.gfar); trace(grat, a, false);
+      ctx.strokeStyle = rgba(pal.far); trace(coast, a, false);
+      // near side: not one red but a sweep across the dome, like the kitchen's faces: warm coral where the light falls (upper left),
+      // the middle red, then crimson and a rose towards the lower right. One gradient, the depth bands only change its strength.
+      const sweep = ctx.createLinearGradient(cx - RR * 0.8, CY - RR * 0.95, cx + RR * 0.75, CY - RR * 0.1);
+      pal.sweep.forEach(([t, c]) => sweep.addColorStop(t, c));
+      ctx.strokeStyle = sweep;
+      ctx.globalAlpha = pal.grat[1]; trace(grat, a, true);
+      ctx.globalAlpha = pal.rim[1]; trace(coast, a, true, -2, NEAR);
+      ctx.globalAlpha = pal.near[1]; trace(coast, a, true, NEAR, 2);
+      ctx.globalAlpha = pal.limb[1]; ctx.beginPath(); ctx.arc(cx, CY, RR, 0, 7); ctx.stroke();
+      ctx.globalAlpha = 1;
+    };
+    // starts with East Asia in front and turns the way the Earth does (features drift left to right)
+    const A0 = -128 * D; let t0 = performance.now(), raf = 0, on = false;
+    const angle = () => A0 + (reduce ? 0 : (performance.now() - t0) / 1000 / PERIOD * 2 * Math.PI - SPIN * (1 - ease(intro())));
+    const tick = () => { draw(angle()); raf = on && !reduce ? requestAnimationFrame(tick) : 0; };
+    const run = v => { on = v && !document.hidden; if (on && !raf) raf = requestAnimationFrame(tick); };
+    theme(); size(); i0 = performance.now(); draw(angle()); cv.classList.add('on');
+    new ResizeObserver(() => { size(); draw(angle()); }).observe(hero);
+    new IntersectionObserver(e => run(e[0].isIntersecting)).observe(hero); // turns only while the hero is on screen
+    document.addEventListener('visibilitychange', () => run(!document.hidden && hero.getBoundingClientRect().bottom > 0));
+    const retheme = () => requestAnimationFrame(() => { theme(); draw(angle()); });
+    new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-scheme', 'class'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+  } catch (e) { console.warn('globe not loaded', e); }
+})();
+</script>
+<script>
+/* Careers box: hairlines fanning out from one point (a line version of the conical-light reference).
+   The light stays put: each line's strength comes from the angle it is at right now (bright cones strong, dark wedges almost gone,
+   the one sharp edge strongest), while the lines themselves drift slowly through it, every other line clockwise, the rest counter-clockwise.
+   Colours are the story kitchen's x-ray reds (--ray-top / -front / -side, one per line in turn), each sinking into --ray-far towards the vanishing point, as the kitchen does with distance. */
+(() => {
+  const box = document.querySelector('.join-box'), cv = box?.querySelector('.join-rays');
+  if (!cv?.getContext) return;
+  const ctx = cv.getContext('2d'), D = Math.PI / 180;
+  // angle (deg, 0 = right, y down), half width, strength
+  const LOBES = [[-38, 46, 1], [-163, 7, .85], [118, 22, .9], [30, 5, .95]], RIDGE = LOBES[3];
+  const lobe = (a, [c, w, s]) => { const d = ((a - c) % 360 + 540) % 360 - 180; return s * Math.exp(-((d / w) ** 2)); };
+  const glow = a => LOBES.reduce((m, l) => Math.max(m, lobe(a, l)), .12);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const N = 328, RAYS = []; for (let i = 0; i < N; i++) RAYS.push([i * 360 / N + (rnd() - .5) * .6, i % 2 ? -1 : 1]);
+  const SPEED = .5; // degrees per second, both ways
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  // red trial (html[data-tone]): the lines stand still, as with reduced motion (2026-12-15, "the motion isn't needed here")
+  const still = { get matches() { return mq.matches || 'tone' in document.documentElement.dataset; }, addEventListener: (...a) => mq.addEventListener(...a) };
+  let w = 0, h = 0, fx = 0, fy = 0, R = 0, dpr = 1, clock = 0, inks = [], gain = [1, 1, 1];
+  const inkUp = () => { // one radial gradient per tone: far colour at the point, the tone itself from 40% out
+    const cs = getComputedStyle(cv), far = cs.getPropertyValue('--ray-far').trim();
+    inks = ['--ray-top', '--ray-front', '--ray-side'].map(v => { const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, R), c = cs.getPropertyValue(v).trim(); g.addColorStop(0, far); g.addColorStop(.4, c); g.addColorStop(1, c); return g; });
+    // light page: the tone also changes round the fan (2026-12-14, "not only red"): orange coral in the big upper-right cone, coral pink to the left,
+    // red below, crimson into a rose on the ridge. One conic gradient for every line; the per-line gain keeps the depth between neighbours.
+    const c0 = getComputedStyle(document.body).color.match(/[\d.]+/g).map(Number), dark = 0.299 * c0[0] + 0.587 * c0[1] + 0.114 * c0[2] > 128;
+    if (!dark && ctx.createConicGradient) {
+      const g = ctx.createConicGradient(0, fx, fy);
+      [[0, '#e23a4a'], [.083, '#c2305e'], [.2, '#d92c36'], [.33, '#ff5544'], [.55, '#ff8a70'], [.75, '#ffa066'], [.89, '#ff9e5e'], [1, '#e23a4a']].forEach(([t, c]) => g.addColorStop(t, c));
+      inks = [g, g, g];
+    }
+    gain = (cs.getPropertyValue('--ray-gain').trim() || '1 1 1').split(/\s+/).map(Number); // per-tone strength, from the kitchen's face alphas
+  };
+  const size = () => {
+    w = box.clientWidth; h = box.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+    fx = w / 2; fy = h / 2; // the vanishing point sits at the centre, behind the copy
+    R = Math.hypot(Math.max(fx, w - fx), Math.max(fy, h - fy)) + 4;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    box.style.setProperty('--fx', fx + 'px'); box.style.setProperty('--fy', fy + 'px'); inkUp();
+  };
+  // Red trial (html[data-tone]): no lines. A kitchen aisle in one-point perspective, built from solid, flat-shaded volumes in the home kitchen's
+  // language: every tone is the box colour taken a step towards one red (top lightest, then the faces towards the viewer, the sides darkest),
+  // sinking back into the box colour with distance. The vanishing point is still the centre, behind the copy. Metres; eye 1.45 m up the aisle.
+  const SOLID = 'tone' in document.documentElement.dataset;
+  const K = { top: .2, front: .12, sideL: .06, sideR: .1, under: .035, floor: .045, wall: .024 }, TINT = [255, 74, 58], EYE = 1.45, ZN = 1.05;
+  const stillImage = SOLID && 'wide' in document.documentElement.dataset ? new Image() : null;
+  const mobileBackdrop = matchMedia('(max-width: 820px)');
+  const boxColor = () => {
+    const css = getComputedStyle(box).backgroundColor;
+    return css.match(/[\d.]+/g).slice(0, 3).map(n => css.startsWith('color(') ? n * 255 : +n);
+  };
+  const kitchenBackdrop = () => {
+    const mobile = mobileBackdrop.matches;
+    const hasImage = stillImage.naturalWidth > 0;
+    if (hasImage) {
+      const scale = Math.max(w * .85 / stillImage.naturalWidth, h * 1.25 / stillImage.naturalHeight);
+      const iw = stillImage.naturalWidth * scale, ih = stillImage.naturalHeight * scale;
+      const focus = mobile ? .51 : .61;
+      ctx.drawImage(stillImage, w * focus - iw * .45, h * .5 - ih * .57, iw, ih);
+    }
+    const frame = hasImage ? ctx.getImageData(0, 0, cv.width, cv.height) : ctx.createImageData(cv.width, cv.height);
+    const pixels = frame.data, bg = boxColor(), tintDelta = TINT.map((channel, i) => channel - bg[i]);
+    const fade = (from, to, x) => {
+      const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
+      return t * t * (3 - 2 * t);
+    };
+    // Let the kitchen extend into the middle while the picture and grain fade into the page at the edges.
+    const [fadeStart, fadeEnd] = mobile ? [.15, .75] : [.20, .81];
+    const columns = Float32Array.from({ length: cv.width }, (_, x) => fade(fadeStart, fadeEnd, x / cv.width));
+    const leftLight = Float32Array.from({ length: cv.width }, (_, x) => {
+      const u = x / cv.width;
+      return fade(.02, .24, u) * (1 - fade(.24, .61, u));
+    });
+    const sideFade = Float32Array.from({ length: cv.width }, (_, x) => {
+      const u = x / (cv.width - 1);
+      return fade(0, .12, u) * (1 - fade(.90, 1, u));
+    });
+    let grainSeed = 17;
+    for (let y = 0; y < cv.height; y++) {
+      const v = y / (cv.height - 1), edge = fade(0, .25, v) * (1 - fade(.66, 1, v));
+      const softLight = .034 * fade(.06, .45, v) * (1 - fade(.53, .94, v));
+      for (let x = 0; x < cv.width; x++) {
+        const i = 4 * (y * cv.width + x);
+        const detail = fade(15, 150, pixels[i]) * (pixels[i + 3] / 255);
+        const tint = leftLight[x] * softLight + detail * columns[x] * .110;
+        grainSeed = (Math.imul(grainSeed, 1664525) + 1013904223) >>> 0;
+        const grain = (grainSeed / 0x100000000 - .5) * 5.6;
+        pixels[i] = bg[0] + tintDelta[0] * tint + grain;
+        pixels[i + 1] = bg[1] + tintDelta[1] * tint + grain;
+        pixels[i + 2] = bg[2] + tintDelta[2] * tint + grain;
+        pixels[i + 3] = 255 * sideFade[x] * edge;
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+  };
+  const run6 = (x0, x1, y1, zs) => zs.map(z => ({ x0, x1, y0: 0, y1, z0: z, z1: z + 1.2 })); // counter modules, 1.2 m each with a seam between
+  const THINGS = [
+    ...run6(-2.1, -1.3, .9, [1, 2.26, 3.52, 4.78, 6.04, 7.3]),
+    { x0: -2.1, x1: -1.72, y0: 1.52, y1: 1.57, z0: 2.2, z1: 7.3 },                                   // wall shelf, left
+    { c: 1, x: -1.7, z: 2.75, r: .17, y0: .9, y1: 1.12 }, { c: 1, x: -1.88, z: 3.05, r: .05, y0: .9, y1: 1.2 }, { c: 1, x: -1.74, z: 3.16, r: .05, y0: .9, y1: 1.17 },
+    { x0: -1.98, x1: -1.6, y0: .9, y1: 1.2, z0: 3.7, z1: 4.1 }, { c: 1, x: -1.66, z: 4.95, r: .14, y0: .9, y1: 1 }, { c: 1, x: -1.82, z: 5.45, r: .1, y0: .9, y1: 1.3 },
+    { x0: -1.98, x1: -1.5, y0: .9, y1: 1.25, z0: 6.2, z1: 6.8 },
+    { x0: -2.06, x1: -1.8, y0: 1.57, y1: 1.8, z0: 2.6, z1: 3.2 }, { c: 1, x: -1.9, z: 3.9, r: .1, y0: 1.57, y1: 1.78 }, { c: 1, x: -1.9, z: 4.3, r: .08, y0: 1.57, y1: 1.72 },
+    { x0: -2.06, x1: -1.8, y0: 1.57, y1: 1.75, z0: 5, z1: 5.7 },
+    ...run6(1.3, 2.1, .9, [1, 3.56, 4.82, 6.08, 7.34]),
+    { x0: 1.3, x1: 2.1, y0: 0, y1: 2.05, z0: 2.3, z1: 3.5 },                                          // tall unit, right
+    { x0: 1.24, x1: 2.1, y0: 1.78, y1: 2.12, z0: 4.82, z1: 6.02 },                                    // hood over the range
+    { c: 1, x: 1.62, z: 1.8, r: .15, y0: .9, y1: 1.15 }, { c: 1, x: 1.9, z: 1.62, r: .05, y0: .9, y1: 1.2 },
+    { x0: 1.5, x1: 1.9, y0: .9, y1: 1.1, z0: 3.8, z1: 4.2 }, { c: 1, x: 1.68, z: 5.2, r: .16, y0: .9, y1: 1.1 }, { c: 1, x: 1.76, z: 5.72, r: .12, y0: .9, y1: 1.05 },
+    { x0: 1.55, x1: 2, y0: .9, y1: 1.3, z0: 6.3, z1: 6.9 },
+    { mid: 1, x0: -.95, x1: .95, y0: 0, y1: .9, z0: 8.9, z1: 9.7 },                                   // island at the far end
+  ].sort((a, b) => (b.c ? b.z + b.r : b.z1) - (a.c ? a.z + a.r : a.z1)); // far to near
+  const scene = () => {
+    const bg = boxColor();
+    const col = k => `rgb(${bg.map((b, i) => Math.round(b + (TINT[i] - b) * Math.max(0, k))).join(',')})`;
+    const f = Math.max(h * 1.05, w * .36), hy = h * .5, P = (x, y, z) => [fx + f * x / z, hy - f * (y - EYE) / z];
+    const fog = z => Math.max(.1, Math.min(1, 1.12 - z / 9.5));
+    const quad = (pts, k, z) => { ctx.fillStyle = col(k * fog(z)); ctx.beginPath(); pts.forEach(([x, y, zz], i) => { const [sx, sy] = P(x, y, zz); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); }); ctx.closePath(); ctx.fill(); };
+    for (let z = ZN; z < 11; z += .16) { const z1 = z + .18, zm = z + .08; // room, in strips so it sinks away evenly
+      quad([[-2.1, 0, z], [2.1, 0, z], [2.1, 0, z1], [-2.1, 0, z1]], K.floor, zm);
+      quad([[-2.1, 0, z], [-2.1, 2.8, z], [-2.1, 2.8, z1], [-2.1, 0, z1]], K.wall, zm); quad([[2.1, 0, z], [2.1, 2.8, z], [2.1, 2.8, z1], [2.1, 0, z1]], K.wall * 1.5, zm); }
+    quad([[-2.1, 0, 11.5], [2.1, 0, 11.5], [2.1, 2.8, 11.5], [-2.1, 2.8, 11.5]], K.wall, 9);
+    for (const o of THINGS) {
+      if (o.c) { // upright cylinder: shaded body, lighter cap
+        const { x, z, r, y0, y1 } = o; if (z - r <= ZN) continue;
+        const [sx, st] = P(x, y1, z), sb = P(x, y0, z)[1], rx = f * r / z, rt = Math.abs(rx * (EYE - y1) / z), rb = Math.abs(rx * (EYE - y0) / z), F = fog(z);
+        const g = ctx.createLinearGradient(sx - rx, 0, sx + rx, 0); g.addColorStop(0, col(K.sideR * F)); g.addColorStop(.36, col(K.front * 1.2 * F)); g.addColorStop(1, col(K.sideL * .6 * F));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sx, sb, rx, rb, 0, 0, Math.PI); ctx.lineTo(sx - rx, st); ctx.ellipse(sx, st, rx, rt, 0, Math.PI, 2 * Math.PI); ctx.closePath(); ctx.fill();
+        if (EYE > y1) { ctx.fillStyle = col(K.top * F); ctx.beginPath(); ctx.ellipse(sx, st, rx, rt, 0, 0, 7); ctx.fill(); }
+        continue;
+      }
+      let { x0, x1, y0, y1, z0, z1 } = o; if (z1 <= ZN) continue;
+      const cut = z0 < ZN; if (cut) z0 = ZN; const zm = (z0 + z1) / 2, left = x1 <= 0, xa = left ? x1 : x0;
+      if (EYE > y1) quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], K.top, zm);
+      else if (EYE < y0) quad([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], K.under, zm);
+      if (!o.mid) quad([[xa, y0, z0], [xa, y0, z1], [xa, y1, z1], [xa, y1, z0]], left ? K.sideL : K.sideR, zm); // the face on the aisle
+      if (!cut) quad([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], K.front, z0);
+    }
+  };
+  const draw = () => {
+    if (!w) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    if (stillImage) return kitchenBackdrop();
+    if (SOLID) return scene();
+    ctx.lineWidth = .6;
+    const turn = still.matches ? 0 : clock * SPEED;
+    for (let tone = 0; tone < 3; tone++) {
+      ctx.strokeStyle = inks[tone];
+      for (let i = tone; i < N; i += 3) {
+        const [a0, dir] = RAYS[i], a = a0 + dir * turn, k = glow(a);
+        const al = (.02 + .45 * k ** 1.6 + .3 * Math.max(0, (lobe(a, RIDGE) - .5) / .45)) * gain[tone];
+        if (al < .03) continue;
+        ctx.globalAlpha = Math.min(.8, al);
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + R * Math.cos(a * D), fy + R * Math.sin(a * D)); ctx.stroke();
+      }
+    }
+  };
+  const recolor = () => { inkUp(); draw(); };
+  let on = false, seen = false, last = 0;
+  const tick = t => { if (!on) return; clock += Math.min(.1, (t - last) / 1000); last = t; draw(); requestAnimationFrame(tick); };
+  const run = () => { const v = seen && !document.hidden && !still.matches; if (v === on) return; on = v; if (on) requestAnimationFrame(t => { last = t; tick(t); }); };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(box);
+  document.addEventListener('visibilitychange', run);
+  still.addEventListener('change', () => { run(); draw(); });
+  new ResizeObserver(() => { size(); draw(); }).observe(box);
+  new MutationObserver(() => requestAnimationFrame(recolor)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-scheme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(recolor));
+  size(); recolor();
+  if (stillImage) {
+    const loadBackdrop = () => {
+      stillImage.addEventListener('load', draw, { once: true });
+      stillImage.src = 'media/kitchen-dark.jpg?v=33523fee';
+    };
+    const loading = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      loading.disconnect();
+      loadBackdrop();
+    }, { rootMargin: '500px' });
+    loading.observe(box);
+  }
+})();
+</script>
+<!-- Product hero intro: fetched here in idle time so the product page starts from cache (site.js warm) -->
+<script>window.__warm={light:{webm:'media/grill-intro-light.webm?v=acf28f56',hevc:'media/grill-intro-light.mp4?v=4e6b3717',webm1:'media/grill-intro-light-1x.webm?v=e958f8d9',hevc1:'media/grill-intro-light-1x.mp4?v=ad02c08b'},dark:{webm:'media/grill-intro-dark.webm?v=ddbb145f',hevc:'media/grill-intro-dark.mp4?v=0e34fb30',webm1:'media/grill-intro-dark-1x.webm?v=bb95fee0',hevc1:'media/grill-intro-dark-1x.mp4?v=f0d6fd0b'},still:'media/grill-final.webp?v=6bd38f18',img:'img/grill-press-1200.jpg?v=21855dd3 1200w, img/grill-press-2400.jpg?v=6bb90ab5 2400w',sizes:'(max-width:820px) 100vw, min(1200px, 92vw)'}</script>
+<script>/* Press and Offices fade to 18% as they leave under the header: from 35% to 90% of the section scrolled out, the same curve and floor as the heroes (2026-12-16). Only the content fades; the section keeps its opaque background. */{const S=[...document.querySelectorAll('[data-fade]')],n=document.querySelector('.nav'),f=()=>{const t=n.offsetHeight;for(const s of S){const r=s.getBoundingClientRect(),k=Math.min(1,Math.max(0,((t-r.top)/r.height-.35)/.55));s.style.setProperty('--out',1-.82*k*k*(3-2*k));/* the section title dims first, to the same 18% floor, before it reaches the logo's corner (wide trial: the header is clear, so it passes under the logo) */const h=s.querySelector('h2');if(h){const y=h.getBoundingClientRect().top,q=Math.min(1,Math.max(0,(t+150-y)/130));h.style.setProperty('--t',1-.82*q*q*(3-2*q))}}/* (2026-12-17 "채용도 스크롤 페이드인") the join box fades in with the scroll: from its top at 94% of the screen to 55% (like the product logo wall), no movement; its heading dims to the same 18% floor before it reaches the header */const jb=document.querySelector('.join-box');if(jb){const vh=innerHeight,jr=jb.getBoundingClientRect(),y=jr.top,k=Math.min(1,Math.max(0,(vh*.94-y)/(vh*.39)));/* (same day "페이드아웃도") and fades out to 18% as it leaves under the header, same 18% floor as Press and Offices */const ko=Math.min(1,Math.max(0,((t-y)/jr.height)/.55))/* from the moment its top passes under the header until 55% has gone; the page ends soon after the box, so on wide screens (box top stops below the header) it stays fully visible - the last call to action is never left as a ghost */,jo=1-.82*ko*ko*(3-2*ko);jb.style.setProperty('--in',(k*k*(3-2*k)).toFixed(3));jb.style.setProperty('--jo',jo.toFixed(3))/* (same day "거슬려") the fade-out dims the heading and sentence only: the button, the last call to action, stays crisp */;const h=jb.querySelector('h2');if(h){const hy=h.getBoundingClientRect().top,q=Math.min(1,Math.max(0,(t+150-hy)/130));h.style.setProperty('--t',(1-.82*q*q*(3-2*q)).toFixed(3))/* relative to the box: the heading ends at min(its own dim, the box's), never below 18% */}}};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}</script>
+<script src="js/site.js?v=5b26c446"></script>
+<!-- 2026-12-16 "아스키 너무 별로, 일단 빼줘": the worktop picture is off (js/company-worktop.js?v=957a7309 not loaded, its box hidden); to bring it back, restore this line:
+&lt;script type="module">if(document.documentElement.matches('[data-tone][data-wide]'))import('./js/company-worktop.js?v=957a7309')&lt;/script> -->
+<script src="js/press.js?v=f38bc503"></script>
+<i id="ready" hidden></i>
+</body>
+</html>

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko" data-scheme="light" data-page="products">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-ko="Aniai — 제품" data-en="Aniai — Products">Aniai — 제품</title>
+<meta name="claude:search" content="Draft product page for Aniai's Alpha Grill, an automated burger patty grill. An intro animation draws the grill and turns it to face front, followed by features, a swipeable carousel, partner logos, specs and a contact form mock-up. Korean and English, light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/site.css?v=b1efc4f5">
+<script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
+<script>/* Wide trial (2026-12-15): products.html?wide = no grid lines, slim side padding (end of site.css). The dark red trial (?red) has no product version; site.js still carries it in the links so it comes back on the home and company pages. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('wide'))document.documentElement.dataset.wide='';if(q.has('red'))document.documentElement.dataset.ink='wine'/* red trial on this (light) page: type in wine instead of black */}</script>
+<script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
+<link rel="preload" href="fonts/TimelessGroteskVF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="expect" href="#ready" blocking="render">
+<meta name="theme-color" content="#ffffff" id="tc">
+<script>/* (2026-12-17) Safari paints its toolbar area from the page colour it saw at load; keep it in step when the page turns wine (html.dusk) */
+(function(){var d=document.documentElement,m=document.getElementById('tc');function f(){var c=getComputedStyle(d).backgroundColor;if(m&&c&&m.content!==c)m.content=c}new MutationObserver(function(){requestAnimationFrame(f);setTimeout(f,900)}).observe(d,{attributes:true,attributeFilter:['class']});addEventListener('DOMContentLoaded',f)})();</script>
+</head>
+<body>
+<div class="boot" id="boot" aria-hidden="true"><div class="boot-in"><span class="boot-g"><i style="--i:0">-</i><i style="--i:1">:</i><i style="--i:2">x</i><i style="--i:3">o</i><i style="--i:4">@</i><i style="--i:5">#</i><i style="--i:6">%</i><i style="--i:7">=</i><i style="--i:8">+</i><i style="--i:9">·</i></span></div></div>
+<script>/* Loading cover (2026-12-16, reference: sunday.ai): a full-screen brand panel on the first page of a visit and on reload, lifted once the hero is ready (end of site.js). Tab-to-tab moves inside the site skip it: those cross-fade. */(()=>{const b=document.getElementById('boot');let n='';try{n=performance.getEntriesByType('navigation')[0].type}catch(e){}let seen=false;try{seen=!!sessionStorage.getItem('aniai-boot');sessionStorage.setItem('aniai-boot','1')}catch(e){}/* the product page shows it on tab-to-tab moves too (its film is the heavy one), only shorter */window.__bootQuick=seen&&n!=='reload'&&!/[?&]boot\b/.test(location.search);if(window.__bootQuick)b.classList.add('quick');document.documentElement.classList.add('booting');/* the hero film waits for the cover to lift (products.html video(), resolved from site.js) */window.__booted=new Promise(ok=>window.__bootLift=ok)})()</script>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Aniai"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
+    <div class="links">
+      <nav class="menu" id="menu" aria-label="Main">
+        <a href="products.html" aria-current="page"><span lang="ko">제품</span><span lang="en">Products</span></a>
+        <a href="company.html"><span lang="ko">회사</span><span lang="en">Company</span></a>
+        <a class="ext ko-only" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용</span><span lang="en">Careers</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a>
+        <div class="menu-lang" role="group" aria-label="언어" data-ko="언어" data-en="Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg><button type="button" data-set-lang="ko" aria-label="한국어" aria-pressed="true">KO</button><button type="button" data-set-lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+      </nav>
+      <div class="nav-cta" inert><button type="button" class="btn sm" data-open="inquiry" aria-haspopup="dialog"><span lang="ko">도입 문의</span><span lang="en">Contact sales</span></button></div>
+      <button class="lang" id="lang" type="button" aria-label="언어 바꾸기" data-ko="언어 바꾸기" data-en="Switch language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg><span id="lang-label">KO</span></button>
+      <button class="burger" id="burger" type="button" aria-label="메뉴" data-ko="메뉴" data-en="Menu" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M5 7h14"/><path class="l2" d="M5 12h14"/><path class="l3" d="M5 17h14"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<section class="page-hero p-hero" id="top">
+  <div class="stage">
+    <div class="ph-box hero-fig"><span class="ph-label">Placeholder · <span lang="ko">제품 이미지 · 애니메이션</span><span lang="en">Product image · Animation</span></span><span class="ph-note"><span lang="ko">알파 그릴 3D 모델 또는 조리 애니메이션</span><span lang="en">Alpha Grill 3D model or cooking animation</span></span><div class="hero-load" role="progressbar" aria-labelledby="hero-load-t" aria-valuemin="0" aria-valuemax="100"><i></i><span class="sr" id="hero-load-t"><span lang="ko">제품 3D 불러오는 중</span><span lang="en">Loading the 3D model</span></span></div></div>
+    <div class="p-copy">
+      <h1><span lang="ko">주방의 리듬을<br>지키는 그릴</span><span lang="en">The grill that<br>keeps the rhythm</span></h1>
+      <button type="button" class="btn" data-open="inquiry" aria-haspopup="dialog"><span lang="ko">도입 문의</span><span lang="en">Contact sales</span></button>
+    </div>
+  </div>
+  <script>/* 2026-12-16: resolves when the hero intro is over (or has failed): heavy work further down the page waits for it */window.__heroDone=new Promise(r=>{window.__heroDoneR=r;setTimeout(r,12000)});if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector('.p-hero').classList.add('seq');document.querySelector('.p-hero .hero-fig').classList.add('loading')</script>
+  <script>
+  // The intro video starts loading here, before the first paint, not from the module script at the end of the page
+  // (2026-12-14: that waited for the whole document, then for the whole file). window.__intro.src resolves to how it is coming:
+  // 'blob' (warmed copy from Cache Storage: plays at once), 'stream' (the element reads the file itself and can start
+  // while the rest is still arriving), or a fetch Response (Safari/iOS: alpha HEVC from a host without range requests
+  // would not start, so there the file is still read whole - but from now).
+  (()=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||new URLSearchParams(location.search).has('3d'))return;
+    // light only (the site is light-only since 2026-12-14); two sizes: full for high-density screens, 1x (60%) for ordinary ones
+    const F={webm:'media/grill-intro-light.webm?v=acf28f56',hevc:'media/grill-intro-light.mp4?v=4e6b3717',webm1:'media/grill-intro-light-1x.webm?v=e958f8d9',hevc1:'media/grill-intro-light-1x.mp4?v=ad02c08b'};
+    const webkit=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent));
+    const q=new URLSearchParams(location.search),url=F[(webkit?'hevc':'webm')+(q.has('v1x')||devicePixelRatio<1.5?'1':'')]/* ?v1x: tuning only */,v=document.createElement('video');
+    Object.assign(v,{muted:true,playsInline:true,preload:'auto',disablePictureInPicture:true});
+    window.__intro={v,url,webkit,src:(async()=>{
+      let warm;try{warm=await (await caches.open('aniai-media')).match(url)}catch(e){}
+      if(warm){v.src=URL.createObjectURL(await warm.blob());return 'blob'}
+      if(!webkit){v.src=url;return 'stream'}
+      return fetch(url)
+    })()};
+    new Image().src='media/grill-final.webp?v=6bd38f18'; // the still that replaces the last frame: fetched alongside, at low cost (110 KB)
+  })()
+  </script>
+</section>
+<script>
+/* The hero fades out as it scrolls away, like the story does after its pin lets go: the product and the copy only (the section's own
+   gradient stays, it is what covers the footer). Not all the way: it settles faint (18%) by the time 60% of the hero has gone by.
+   Below 1000px the copy sits over the bottom of the product, so there the fade waits until the copy's top reaches the header and runs
+   while the copy goes under it (otherwise the button would look disabled while it is still fully on screen). */
+(() => {
+  const hero = document.querySelector('.p-hero'), copy = hero.querySelector('.p-copy'), narrow = matchMedia('(max-width: 999px)'), HEAD = 60; let raf = 0;
+  const upd = () => { raf = 0;
+    let a = 0, b = hero.offsetHeight * 0.6;
+    if (narrow.matches) { const r = copy.getBoundingClientRect(); a = r.top + scrollY - HEAD; b = a + Math.max(r.height, innerHeight * 0.22); }
+    let k = Math.max(0, Math.min(1, (scrollY - a) / Math.max(1, b - a))); k = k * k * (3 - 2 * k);
+    if (k) hero.style.setProperty('--hero-out', (1 - 0.82 * k).toFixed(3)); else hero.style.removeProperty('--hero-out'); };
+  addEventListener('scroll', () => { raf ||= requestAnimationFrame(upd); }, { passive: true });
+  addEventListener('resize', upd); upd();
+})();
+</script>
+
+<section class="sec" id="alpha-grill">
+  <article class="ch wide">
+    <div class="txt">
+      <h2><span lang="ko">버튼 한 번에 <br>패티 양면을 동시에</span><span lang="en">One touch <br>and the grill does the rest</span></h2>
+      <p class="lede mute"><span lang="ko"><span class="s">정해 둔 온도, 두께, 시간 그대로 굽습니다.</span></span><span lang="en"><span class="s">Every patty cooked exactly as you set it.</span></span></p>
+    </div>
+    <div class="fig" role="img" aria-labelledby="press-alt"><img src="img/grill-press-2400.jpg?v=6bb90ab5" srcset="img/grill-press-1200.jpg?v=21855dd3 1200w, img/grill-press-2400.jpg?v=6bb90ab5 2400w" sizes="(max-width:820px) 100vw, min(1200px, 92vw)" width="2400" height="1004" alt="" decoding="async"><span class="sr" id="press-alt"><span lang="ko">알파 그릴의 위아래 판 사이에서 구워지는 패티</span><span lang="en">Patties cooking between Alpha Grill’s top and bottom plates</span></span></div>
+  </article>
+</section>
+<!-- Intro photo + copy fade in with the scroll (like the story further down), so the hero is read alone first -->
+<script>
+(function(){var el=document.querySelector('.ch.wide');if(!el)return;var raf=0;
+function set(){raf=0;var vh=innerHeight,t=el.getBoundingClientRect().top,k=Math.min(1,Math.max(0,(vh*.94-t)/(vh*.44)));k=k*k*(3-2*k);el.style.setProperty('--in',(k*out(el,.35,.9)).toFixed(3));fe=fe||document.querySelector('.frows');if(fe)fe.style.setProperty('--out',out(fe,.15,.75).toFixed(3))/* the rows list is tall (2026-12-16): starts once 15% has passed under the header */;/* logo wall fades in with the scroll (2026-12-16): caption and logos each by their own top, 0 below 94% of the viewport, 1 by 55% */if(!lw||!lw.length)lw=document.querySelectorAll('.logos>.logo-cap,.logos>.logo-grid');var pc=document.querySelector('section.points');if(pc){pc.style.setProperty('--out',out(pc.querySelector('.car')||pc,.22,.8).toFixed(3))/* carousel fades out too (2026-12-16) */;var cr=pc.querySelector('.car'),ck=cr?Math.min(1,Math.max(0,(vh*.94-cr.getBoundingClientRect().top)/(vh*.44))):1;ck=ck*ck*(3-2*ck);pc.style.setProperty('--cin',ck.toFixed(3));if(cr){var pinY=parseFloat(pc.style.getPropertyValue('--pin-c'))||vh*.16;document.documentElement.classList.toggle('dusk',cr.getBoundingClientRect().top<=pinY+vh*.1)}/* the page turns wine from the films on (2026-12-16) - (2026-12-17 "스냅할 때와 더 가깝게") just before the strip pins, not as it fades in */;if(window.__carLit)window.__carLit(!!(cr&&cr.getBoundingClientRect().top<=(parseFloat(pc.style.getPropertyValue('--pin-c'))||vh*.16)+vh*.1))/* (2026-12-17 "와인색으로 바뀌는 타이밍 = 첫 영상이 쉬다가 재생되는 시점") same test as the dusk switch below *//* and fades in with the scroll; the first film starts once it is in (2026-12-16) */}var lb=document.querySelector('section.logos');if(lb){var kb=Math.min(1,Math.max(0,(vh*.98-lb.getBoundingClientRect().top)/(vh*.43)));lb.style.setProperty('--bin',(kb*kb*(3-2*kb)).toFixed(3))}/* the band leads the caption a little *//* specs: same scroll fade in and out (2026-12-16) */var sp=set.sp||(set.sp=document.querySelector('.spec-wrap:not(.offices)'));if(sp){var ksp=Math.min(1,Math.max(0,(vh*.94-sp.getBoundingClientRect().top)/(vh*.39)));ksp=ksp*ksp*(3-2*ksp);sp.style.setProperty('--in',(ksp*out(sp.parentNode,.3,.85)).toFixed(3))}lw.forEach(function(e){var k=Math.min(1,Math.max(0,(vh*.94-e.getBoundingClientRect().top)/(vh*.39)));k=k*k*(3-2*k);e.style.setProperty('--si',k.toFixed(3));e.style.setProperty('--in',(k*(lb?out(lb,.3,.85):1)).toFixed(3))})/* and the wall fades out as its section leaves under the header (2026-12-16) */}
+/* fade out on the way up under the header (2026-12-16), down to 18% like the heroes and the story: a..b = how far the block has left (0 = its top at the header, 1 = gone) */
+var fe=null,lw=null;/* the features row comes later in the page than this script */function out(e,a,b){var r=e.getBoundingClientRect(),p=Math.min(1,Math.max(0,((60-r.top)/r.height-a)/(b-a)));return 1-.82*p*p*(3-2*p)}
+function on(){if(!raf)raf=requestAnimationFrame(set)}
+addEventListener('scroll',on,{passive:true});addEventListener('resize',on);set()})();
+</script>
+
+<section class="sec" aria-label="Features">
+  <div class="wrap"><ol class="frows">
+    <li><h3><span lang="ko">레시피 설정</span><span lang="en">Recipe presets</span></h3><p><span lang="ko"><span class="s">메뉴마다 온도, 두께, 조리 시간을 레시피로 저장해 둡니다.</span><span class="s">화면에서 메뉴를 고르면 누가 굽든 같은 설정으로 조리가 시작됩니다.</span></span><span lang="en">Save heat, thickness and cook time as a recipe for each item. Pick it on the screen and every batch starts from the same settings, whoever is on the line.</span></p></li><li><h3><span lang="ko">양면 동시 조리</span><span lang="en">Two-sided cooking</span></h3><p><span lang="ko"><span class="s">위아래 판이 동시에 열을 전해 패티를 뒤집을 필요가 없습니다.</span><span class="s">양면이 함께 익어 조리 시간은 짧아지고 굽기는 고르게 유지됩니다.</span></span><span lang="en">Top and bottom plates heat at once, so there is no flipping. Both sides cook together, for shorter cook times and an even result.</span></p></li><li><h3><span lang="ko">자동 리프팅</span><span lang="en">Auto-lift</span></h3><p><span lang="ko"><span class="s">조리가 끝나면 스패출러가 패티를 떠서 옆 트레이로 옮깁니다.</span><span class="s">타이머를 지켜보거나 뜨거운 판 가까이 손을 가져갈 일이 줄어듭니다.</span></span><span lang="en">When a batch is done, a spatula lifts each patty onto the tray beside it. No watching the timer, and fewer hands near the hot plates.</span></p></li><li><h3><span lang="ko">자동 청소</span><span lang="en">Self-cleaning</span></h3><p><span lang="ko"><span class="s">조리가 끝나면 판을 스스로 닦아 다음 조리를 준비합니다.</span><span class="s">바쁜 시간에도 멈춰서 따로 청소할 필요가 없습니다.</span></span><span lang="en">After each batch the grill cleans its plates and gets ready for the next. No stopping mid-rush to scrape and wipe.</span></p></li>
+  </ol></div>
+</section>
+
+
+<section class="sec points" aria-roledescription="carousel" aria-label="With Alpha Grill">
+  <div class="wrap sec-head car-head">
+    <h2><span lang="ko">알파 그릴이 맡으면</span><span lang="en">With Alpha Grill</span></h2>
+    <div class="car-nav">
+      <button type="button" class="car-btn" data-dir="-1" data-ko="이전" data-en="Previous" aria-label="이전"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
+      <button type="button" class="car-btn" data-dir="1" data-ko="다음" data-en="Next" aria-label="다음"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+    </div>
+  </div>
+  <ul class="car" tabindex="0">
+    <li class="card" role="group" aria-roledescription="slide" aria-label="1 / 3"><div class="cv" style="--ar:1.6"><video muted playsinline preload="metadata" poster="media/card-taste.jpg?v=8acb6f63" src="media/card-taste.mp4?v=2a28d8fe" disablepictureinpicture tabindex="-1" aria-hidden="true"></video></div><div class="body ko-only"><h3><span lang="ko">어느 매장에서든 같은 맛</span></h3><p><span lang="ko"><span class="s">한 번 가르친 방식은 그대로 남습니다.</span><span class="s">사람이 바뀌어도 매장이 늘어도 맛은 같습니다.</span></span></p></div><div class="body runin en-only"><h3><span lang="en">Consistent at every location<span class="rdot">.</span></span></h3> <p><span lang="en"><span class="st">Set the recipe once and it stays.</span> <span class="st">New crew, new locations, same result.</span></span></p></div></li><li class="card" role="group" aria-roledescription="slide" aria-label="2 / 3"><div class="cv" style="--ar:.667"><video muted playsinline preload="metadata" poster="media/card-speed.jpg?v=d737ec64" src="media/card-speed.mp4?v=313a6d30" disablepictureinpicture tabindex="-1" aria-hidden="true"></video></div><div class="body ko-only"><h3><span lang="ko">가장 바쁜 시간에도 같은 속도로</span></h3><p><span lang="ko"><span class="s">점심 러시에도 주문이 밀리지 않게.</span><span class="s">마지막 주문도 첫 주문처럼.</span></span></p></div><div class="body runin en-only"><h3><span lang="en">Steady through every rush<span class="rdot">.</span></span></h3> <p><span lang="en"><span class="st">Orders keep moving at peak hours.</span> <span class="st">The last one goes out like the first.</span></span></p></div></li><li class="card" role="group" aria-roledescription="slide" aria-label="3 / 3"><div class="cv" style="--ar:1"><video muted playsinline preload="metadata" poster="media/card-heat.jpg?v=d12984ed" src="media/card-heat.mp4?v=1e15bf5a" disablepictureinpicture tabindex="-1" aria-hidden="true"></video></div><div class="body ko-only"><h3><span lang="ko">덜 뜨겁게 덜 고되게</span></h3><p><span lang="ko"><span class="s">뜨겁고 위험하고 반복되는 일.</span><span class="s">사람 대신 알파 그릴이 맡습니다.</span></span></p></div><div class="body runin en-only"><h3><span lang="en">Less heat, less strain<span class="rdot">.</span></span></h3> <p><span lang="en"><span class="st">Hot, risky, repetitive work.</span> <span class="st">Alpha Grill takes it on, so people don’t have to.</span></span></p></div></li>
+  </ul>
+  <!-- draft: drag-through 3D story. Shown only where 3d/build is available (local); otherwise the carousel above stays -->
+  <div class="wrap story" hidden>
+    <div class="story-txt"></div>
+    <div class="story-fig" aria-hidden="true"></div>
+  </div>
+</section>
+<script>
+/* Carousel films (2026-12-16): one plays at a time, the others rest desaturated. A film plays through once, then the next card that is
+   in view takes over; pointing at a card (fine pointers) gives it the turn. Nothing plays while the section is off screen or with reduced motion. */
+(function(){var sec=document.querySelector('section.points'),car=sec&&sec.querySelector('.car');if(!car)return;
+var cards=[].slice.call(car.querySelectorAll('.card')),vids=cards.map(function(c){return c.querySelector('video')});if(!vids[0])return;
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,cur=-1,on=false;
+function seen(i){var r=cards[i].getBoundingClientRect(),c=car.getBoundingClientRect(),w=Math.min(r.right,c.right,innerWidth)-Math.max(r.left,c.left,0);return w>=Math.min(r.width,c.width)*.6}
+/* (2026-12-16) the copy of the card in turn decodes out of ASCII, like the loading cover: letters settle left to right over ~0.7s, the rest flickers through the glyph ramp. Spaces stay put so lines do not re-wrap */
+var RAMP='.:-=+ox%#@·',orig=new WeakMap(),tok=0,dirty=false,dEnd=0;
+function leaves(c){var out=[],w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.nodeValue.trim()&&n.parentNode.closest('.body')&&!n.parentNode.closest('.rdot')?1:2}}),n;while(n=w.nextNode()){if(!orig.has(n))orig.set(n,n.nodeValue);out.push(n)}return out}
+function settle(c){leaves(c).forEach(function(n){var o=orig.get(n);if(n.nodeValue!==o)n.nodeValue=o})}
+function settleAll(){tok++;dirty=false;cards.forEach(settle)}
+/* (2026-12-16 "스크롤 중간에 멈추면 아스키가 계속 떠 있음") the scramble used one setInterval; when the browser held timers back (scroll, a throttled
+   frame) a card could stay scrambled. Now it is a frame loop that always lands on the real text, with a timeout and every scroll as backstops */
+function decode(c){settleAll();if(calm)return;var my=tok,ns=leaves(c),t0=performance.now(),D=420,last=0;dirty=true;dEnd=t0+D;
+  function tick(){if(my!==tok)return;var now=performance.now(),q=(now-t0)/D;if(q>=1){settle(c);dirty=false;return}
+    if(now-last>=35){last=now;ns.forEach(function(n){var o=orig.get(n),k=Math.round(o.length*q),r='';for(var j=k;j<o.length;j++)r+=o[j]===' '?' ':RAMP[(Math.random()*RAMP.length)|0];n.nodeValue=o.slice(0,k)+r})}
+    requestAnimationFrame(tick)}
+  requestAnimationFrame(tick);setTimeout(function(){if(my===tok){settle(c);dirty=false}},D+60)}
+addEventListener('scroll',function(){if(dirty&&performance.now()>dEnd)settleAll()},{passive:true});
+document.addEventListener('visibilitychange',function(){if(dirty)settleAll()});addEventListener('pagehide',function(){if(dirty)settleAll()});
+function go(i){if(i===cur&&!vids[i].paused)return;vids.forEach(function(v,k){if(k!==i){v.pause()}});cards.forEach(function(c,k){c.classList.toggle('on',k===i&&on)});cur=i;reps=0;if(on)decode(cards[i]);
+  if(on&&!calm){var v=vids[i];v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){})}}
+function next(){for(var n=1;n<=cards.length;n++){var i=(cur+n)%cards.length;if(seen(i))return go(i)}go(cur<0?0:cur)}
+function auto(){/* films drive the carousel (2026-12-16): when the cards do not all fit, the strip slides to the next card as its film takes over, back to the first after the last */
+  if(car.scrollWidth<=car.clientWidth+4)return next();var i=(cur+1)%cards.length;go(i);aim(i)}
+var reps=0;/* a film under 2.5s plays twice before the next card takes over (2026-12-16) */
+vids.forEach(function(v,i){v.addEventListener('ended',function(){if(i!==cur||!on)return;if(v.duration<2.5&&reps<1){reps++;v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});return}auto()})});
+/* (2026-12-16) the page's vertical scroll picks the card, not hover and not the film ending: while the films cross the screen (their top from 55% of the
+   viewport up to 35% of their height above the header) the three cards take turns, and the one in turn loops. Where the strip scrolls sideways it slides to that card */
+vids.forEach(function(v){v.loop=true});
+var zi=-1,zr=0,pinC=0,T=0,pb=0;
+/* (2026-12-16 "넘어가는 동안은 뷰가 멈추고 넘어가는 것처럼, 스토리 스크롤처럼") the strip is sticky: the section carries a scroll track (::after, --track) and while the page
+   scrolls through it the films stay put, centred under the header, and the three cards take their turns over that distance */
+var AIM=[];function lay(){var vh=innerHeight,head=sec.querySelector('.car-head'),hh=head&&head.offsetParent?head.offsetHeight:0,pt=parseFloat(getComputedStyle(car).paddingTop)||0,H=0;
+  cards.forEach(function(c){H=Math.max(H,c.offsetHeight)});H*=1.06;var y0=Math.max(76+hh,60+(vh-60)*.47-H/2+hh)/* the block (films + copy) stops with its centre at 47% of the height under the header - just above the middle (2026-12-16) */;pinC=Math.round(y0-pt);
+  sec.style.setProperty('--pin-c',pinC+'px');sec.style.setProperty('--pin-h',Math.round(y0-hh)+'px');T=parseFloat(getComputedStyle(sec,'::after').height)||vh*1.6;pb=parseFloat(getComputedStyle(sec).paddingBottom)||0;
+  /* the strip's height used to follow the card in turn, so the page grew and shrank by tens of px on every turn and the browser's scroll anchoring moved
+     the scroll - which crossed the boundary back (녹화 2026-12-16). Hold the strip at its tallest: measure it with each card in turn, transitions off */
+  car.style.minHeight='';var was=cur,mh=0;cards.forEach(function(c){c.style.transition='none'});cards.forEach(function(c,k){cards.forEach(function(d,j){d.classList.toggle('on',j===k)});mh=Math.max(mh,car.offsetHeight);AIM[k]=Math.min(c.offsetLeft-cards[0].offsetLeft,car.scrollWidth-car.clientWidth)});
+  cards.forEach(function(d,j){d.classList.toggle('on',j===was)});car.offsetHeight;cards.forEach(function(c){c.style.transition=''});car.style.minHeight=mh+'px';
+  var st=car.style.position;car.style.position='static';off=car.getBoundingClientRect().top-sec.getBoundingClientRect().top;car.style.position=st}
+/* (2026-12-16 녹화: 경계에서 멈추면 2↔3이 몇 프레임마다 오감) the strip's height depends on which card is in turn (cards resize), and the zone used it -
+   so switching card moved the boundary and switched back. The zone now reads the strip's top from the section's top (fixed offset, measured in lay()),
+   and a turn only changes once the scroll is 3% of a card's share past the boundary */
+var off=0;function zone(){var q=(pinC-(sec.getBoundingClientRect().top+off))/T*cards.length,z=Math.floor(q);
+  if(zi>=0&&z!==zi&&Math.abs(q-Math.max(z,zi))<.03)z=zi;return Math.max(0,Math.min(cards.length-1,z))}
+/* no manual carousel any more: vertical scroll is the only control */car.addEventListener('pointerdown',function(e){e.stopImmediatePropagation()},true);car.removeAttribute('tabindex');
+lay();addEventListener('resize',lay);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);
+/* (2026-12-17 "붙었다가 떨어지는 게 아니라 한 번에") where each card sits once the sizes have settled, measured in lay() with that card in turn:
+   the slide goes straight there while the cards resize */
+function aim(k){/* measure the settled layout right now (classes already switched): transitions off, read, then put the starting widths back and let
+  the width transition run from there - the slide aims at where the card will end up */
+  var old=cards.map(function(c){return c.getBoundingClientRect().width});cards.forEach(function(c){c.style.transition='none'});
+  var lc=cards[cards.length-1],end=lc.offsetLeft+lc.offsetWidth+(parseFloat(getComputedStyle(car).paddingRight)||0)-car.clientWidth;
+  var L=Math.min(cards[k].offsetLeft-cards[0].offsetLeft,end);/* the end stop is computed, not read from scrollWidth: a spacer after the cards (CSS) keeps the browser from clamping the glide to the narrower start layout */
+  cards.forEach(function(c,i){c.style.width=old[i]+'px'});car.offsetWidth;cards.forEach(function(c){c.style.transition='';c.style.width=''});
+  car.scrollTo({left:Math.max(0,L),behavior:'smooth'})}
+function turn(){zr=0;var z=zone();if(z===zi)return;zi=z;if(z!==cur){go(z);if(car.scrollWidth>car.clientWidth+4)aim(z)}}
+addEventListener('scroll',function(){if(!zr)zr=requestAnimationFrame(turn)},{passive:true});
+addEventListener('resize',function(){zi=-1;if(!zr)zr=requestAnimationFrame(turn)});
+var t=0;car.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){if(cur<0||!seen(cur))next()},160)},{passive:true});
+sec.classList.add('films');cards[0].classList.add('on');cur=0;lay();addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){if(!seen(cur))next()},200)});
+var vis=false,lit=false;function sync(){var was=on;on=vis&&lit;/* (2026-12-17) nothing is 'in turn' until the page turns wine: all cards rest till then */cards.forEach(function(c,k){c.classList.toggle('on',on&&k===cur)});if(on&&!was){decode(cards[cur]);if(!calm){if(!seen(cur))next();else{var p=vids[cur].play();if(p&&p.catch)p.catch(function(){})}}}else if(!on&&was)vids.forEach(function(v){v.pause()})}
+window.__carLit=function(b){if(b!==lit){lit=b;sync()}};
+new IntersectionObserver(function(e){vis=e[0].isIntersecting;sync()},{threshold:.2}).observe(car);dispatchEvent(new Event('scroll'));
+})();
+</script>
+
+<section class="proof quiet" aria-labelledby="proof-h">
+  <h2 class="proof-h" id="proof-h"><span lang="ko">매일, 실제 주방에서</span><span lang="en">On the line, every day</span></h2>
+  <div class="wrap">
+    <div class="stat"><b>25+</b><span lang="ko">함께하는 브랜드</span><span lang="en">Partner brands</span></div>
+    <div class="stat"><b>50+</b><span lang="ko">함께하는 주방</span><span lang="en">Kitchens</span></div>
+    <div class="stat"><b>3M+</b><span lang="ko">누적 조리</span><span lang="en">Items cooked</span></div>
+  </div>
+</section>
+
+<section class="logos quiet" aria-label="Partner brands">
+  <h2 class="sr"><span lang="ko">함께하는 브랜드</span><span lang="en">Partner brands</span></h2>
+  <p class="logo-cap"><span lang="ko">이미 많은 브랜드가 알파 그릴과 함께하고 있습니다.</span><span lang="en">Trusted by kitchens at</span></p>
+  <svg class="num-fx" width="0" height="0" aria-hidden="true" focusable="false"><filter id="logo-ink" color-interpolation-filters="sRGB"><feFlood class="logo-ink-c"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>
+  <ul class="wrap logo-grid">
+      <li style="--tint:#ffaf00"><img class="mk" src="logos/wide/lotteria.svg?v=22bb5e67" alt="" aria-hidden="true" width="135" height="17" style="--ch:17px" loading="lazy"><img src="logos/wide/lotteria.svg?v=22bb5e67" alt="Lotteria" width="135" height="17" style="--ch:17px" loading="lazy"></li>
+      <li style="--tint:#85ba49"><img class="mk" src="logos/mono/frankburger.png?v=3b82ff6a" alt="" aria-hidden="true" width="132" height="29" style="--ch:29px" loading="lazy"><img src="logos/wide/frankburger.png?v=ca8f43bb" alt="Frank Burger" width="132" height="29" style="--ch:29px" loading="lazy"><img class="dk" src="logos/dusk/frankburger.png?v=f7b796d1" alt="" aria-hidden="true" width="132" height="29" style="--ch:29px" loading="lazy"></li>
+      <li style="--tint:#fdb412"><img class="mk" src="logos/wide/momstouch.svg?v=b01f6c0e" alt="" aria-hidden="true" width="145" height="17" style="--ch:17px" loading="lazy"><img src="logos/wide/momstouch.svg?v=b01f6c0e" alt="Mom's Touch" width="145" height="17" style="--ch:17px" loading="lazy"><img class="dk" src="logos/dusk/momstouch.svg?v=dcba9214" alt="" aria-hidden="true" width="145" height="17" style="--ch:17px" loading="lazy"></li>
+      <li><img class="mk" src="logos/mono/gtsburger.png?v=2ac1e215" alt="" aria-hidden="true" width="106" height="28" style="--ch:28px" loading="lazy"><img src="logos/wide/gtsburger.png?v=2ac1e215" alt="GTS Burger" width="106" height="28" style="--ch:28px" loading="lazy"><img class="dk" src="logos/dusk/gtsburger.png?v=403b2441" alt="" aria-hidden="true" width="106" height="28" style="--ch:28px" loading="lazy"></li>
+      <li lang="ko" style="--tint:#007cc3"><img class="mk" src="logos/mono/cjfreshway.png?v=eb439925" alt="" aria-hidden="true" width="98" height="35" style="--ch:35px" loading="lazy"><img src="logos/wide/cjfreshway.png?v=fac2ca07" alt="CJ Freshway" width="98" height="35" style="--ch:35px" loading="lazy"><img class="dk" src="logos/dusk/cjfreshway.png?v=64d50602" alt="" aria-hidden="true" width="98" height="35" style="--ch:35px" loading="lazy"></li>
+      <li lang="en" style="--tint:#b73b4d"><img class="mk" src="logos/mono/ramosburger.png?v=89c588e5" alt="" aria-hidden="true" width="96" height="30" style="--ch:30px" loading="lazy"><img src="logos/wide/ramosburger.png?v=3a850c80" alt="Ramos Burger" width="96" height="30" style="--ch:30px" loading="lazy"><img class="dk" src="logos/dusk/ramosburger.png?v=d6a026a3" alt="" aria-hidden="true" width="96" height="30" style="--ch:30px" loading="lazy"></li>
+      <li><img class="mk" src="logos/mono/bunpattybun.png?v=94829eb1" alt="" aria-hidden="true" width="147" height="14" style="--ch:13.5px" loading="lazy"><img src="logos/wide/bunpattybun.png?v=94829eb1" alt="Bun Patty Bun" width="147" height="14" style="--ch:13.5px" loading="lazy"><img class="dk" src="logos/dusk/bunpattybun.png?v=571a5e22" alt="" aria-hidden="true" width="147" height="14" style="--ch:13.5px" loading="lazy"></li>
+      <li style="--tint:#132b76"><img class="mk" src="logos/mono/downtowner.png?v=19afd92b" alt="" aria-hidden="true" width="124" height="19" style="--ch:19px" loading="lazy"><img src="logos/wide/downtowner.png?v=634316ed" alt="Downtowner" width="124" height="19" style="--ch:19px" loading="lazy"><img class="dk" src="logos/dusk/downtowner.png?v=986f2c49" alt="" aria-hidden="true" width="124" height="19" style="--ch:19px" loading="lazy"></li>
+      <li lang="en" style="--tint:#e21c24"><img class="mk" src="logos/mono/tfs.png?v=eb8be003" alt="" aria-hidden="true" width="84" height="30" style="--ch:30px" loading="lazy"><img src="logos/color/tfs.png?v=0dee892b" alt="TFS Burger Works" width="84" height="30" style="--ch:30px" loading="lazy"></li>
+      <li class="dk" lang="ko" style="--tint:#123389"><img class="mk" src="logos/mono/wakburger.png?v=ac028b96" alt="" aria-hidden="true" width="105" height="26" style="--ch:26px" loading="lazy"><img src="logos/color/wakburger.png?v=d2a21ef1" alt="Wak Burger" width="105" height="26" style="--ch:26px" loading="lazy"><img class="dk" src="logos/dusk/wakburger.png?v=5a99f552" alt="" aria-hidden="true" width="105" height="26" style="--ch:26px" loading="lazy"></li>
+      <li style="--tint:#00592a"><img class="mk" src="logos/mono/newyorkburger.png?v=f76175b7" alt="" aria-hidden="true" width="148" height="18" style="--ch:17.5px" loading="lazy"><img src="logos/wide/newyorkburger.png?v=8332cdc4" alt="New York Burger" width="148" height="18" style="--ch:17.5px" loading="lazy"><img class="dk" src="logos/dusk/newyorkburger.png?v=1405e270" alt="" aria-hidden="true" width="148" height="18" style="--ch:17.5px" loading="lazy"></li>
+      <li class="mono lift" style="--tint:#006832"><span class="lw"><img src="logos/celebrity.png?v=a5bf3584" alt="Celebrity Burger" width="97" height="27" style="--ch:27px" loading="lazy"><span class="c" aria-hidden="true" style="-webkit-mask-image:url(logos/celebrity.png?v=a5bf3584);mask-image:url(logos/celebrity.png?v=a5bf3584)"></span></span></li>
+      <li lang="en"><img class="mk" src="logos/mono/the100.png?v=a5ce86d9" alt="" aria-hidden="true" width="38" height="42" style="--ch:42px" loading="lazy"><img src="logos/color/the100.png?v=5f06ca6b" alt="The 100" width="38" height="42" style="--ch:42px" loading="lazy"></li>
+      <li class="lift" lang="ko" style="--tint:#1a7739"><img class="mk" src="logos/mono/burgiz.png?v=6c701995" alt="" aria-hidden="true" width="90" height="24" style="--ch:24px" loading="lazy"><img src="logos/color/burgiz.png?v=6c5da9c5" alt="Burgiz" width="90" height="24" style="--ch:24px" loading="lazy"><img class="dk" src="logos/dusk/burgiz.png?v=2f500e55" alt="" aria-hidden="true" width="90" height="24" style="--ch:24px" loading="lazy"></li>
+      <li style="--tint:#eb633c"><img class="mk" src="logos/mono/nocut.png?v=a9555fed" alt="" aria-hidden="true" width="40" height="40" style="--ch:40px" loading="lazy"><img src="logos/color/nocut.png?v=024ba207" alt="No Cut" width="40" height="40" style="--ch:40px" loading="lazy"></li>
+      <li class="dk" style="--tint:#cb3b25"><img class="mk" src="logos/mono/burgerstation.png?v=89cd6c19" alt="" aria-hidden="true" width="133" height="20" style="--ch:20.5px" loading="lazy"><img src="logos/color/burgerstation.png?v=c79c3f6b" alt="Burger Station" width="133" height="20" style="--ch:20.5px" loading="lazy"><img class="dk" src="logos/dusk/burgerstation.png?v=633f9116" alt="" aria-hidden="true" width="133" height="20" style="--ch:20.5px" loading="lazy"></li>
+      <li class="dk" lang="ko" style="--tint:#ce0c26"><img class="mk" src="logos/mono/galbiburger.png?v=70400489" alt="" aria-hidden="true" width="78" height="29" style="--ch:29px" loading="lazy"><img src="logos/color/galbiburger.png?v=fab7fa26" alt="Galbi Burger" width="78" height="29" style="--ch:29px" loading="lazy"><img class="dk" src="logos/dusk/galbiburger.png?v=5027ed77" alt="" aria-hidden="true" width="78" height="29" style="--ch:29px" loading="lazy"></li>
+      <li lang="en" style="--tint:#c55b23"><img class="mk" src="logos/mono/texasranch.png?v=9f107ab1" alt="" aria-hidden="true" width="52" height="42" style="--ch:42px" loading="lazy"><img src="logos/color/texasranch.png?v=dfc0200f" alt="Texas Ranch" width="52" height="42" style="--ch:42px" loading="lazy"><img class="dk" src="logos/dusk/texasranch.png?v=b2bdb3ff" alt="" aria-hidden="true" width="52" height="42" style="--ch:42px" loading="lazy"></li>
+    </ul>
+</section>
+
+<section class="sec" aria-label="Specs">
+  <div class="wrap spec-wrap">
+    <h2><span lang="ko">사양</span><span lang="en">Specs</span></h2>
+    <dl class="specs">
+      <div><dt><span lang="ko">조리 속도</span><span lang="en">Output</span></dt><dd><span lang="ko">시간당 버거 패티 150장 이상</span><span lang="en">150+ burger patties per hour</span></dd></div><div><dt><span lang="ko">크기</span><span lang="en">Size</span></dt><dd><span lang="ko">W610 × D820 × H1050 mm</span><span lang="en">W610 × D820 × H1050 mm</span></dd></div><div><dt><span lang="ko">전원</span><span lang="en">Power</span></dt><dd><span lang="ko">단상 220V / 3상 4선 380V</span><span lang="en">Single-phase 220V / three-phase 380V</span></dd></div><div><dt><span lang="ko">소비 전력</span><span lang="en">Power draw</span></dt><dd><span lang="ko">7–9 kW</span><span lang="en">7–9 kW</span></dd></div><div><dt><span lang="ko">조작</span><span lang="en">Controls</span></dt><dd><span lang="ko">터치스크린</span><span lang="en">Touchscreen</span></dd></div><div><dt><span lang="ko">설치</span><span lang="en">Install</span></dt><dd><span lang="ko">저상 냉장고 또는 전용 베이스 위</span><span lang="en">On an undercounter fridge or a dedicated base</span></dd></div>
+    </dl>
+    <div class="certs"><span class="mark ko-only" role="img" aria-label="KC" title="KC" style="width:18.7px;height:28px;-webkit-mask-image:url(certs/kc.png?v=9e536caf);mask-image:url(certs/kc.png?v=9e536caf)"></span><span class="mark" role="img" aria-label="CE" title="CE" style="width:32.2px;height:23px;-webkit-mask-image:url(certs/ce.svg?v=c298c683);mask-image:url(certs/ce.svg?v=c298c683)"></span><span class="mark en-only" role="img" aria-label="cULus Listed" title="cULus Listed" style="width:39.5px;height:32px;-webkit-mask-image:url(certs/ul.png?v=ec772a31);mask-image:url(certs/ul.png?v=ec772a31)"></span><span class="mark en-only" role="img" aria-label="ETL Sanitation Listed (Intertek)" title="ETL Sanitation Listed (Intertek)" style="width:25.8px;height:35px;-webkit-mask-image:url(certs/etl.png?v=3e583873);mask-image:url(certs/etl.png?v=3e583873)"></span></div>
+  </div>
+</section>
+
+<dialog class="dlg" id="inquiry" aria-labelledby="inq-t">
+  <div class="dlg-in">
+    <button type="button" class="dlg-x" data-close data-ko="닫기" data-en="Close" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    <form class="inq" novalidate>
+      <h2 id="inq-t"><span lang="ko">도입 문의</span><span lang="en">Book a demo at a test kitchen near you</span></h2>
+      <p class="dlg-sub ko-only"><span lang="ko">매장 상황을 알려주시면 담당자가 연락드립니다.</span></p>
+      <fieldset class="lset ko-only" data-lang="ko">
+        <div class="fields">
+          <label class="f"><span class="fl" lang="ko">성함<span class="req" aria-hidden="true">*</span></span><input name="name" autocomplete="name" required></label>
+          <label class="f"><span class="fl" lang="ko">매장명(회사명)<span class="req" aria-hidden="true">*</span></span><input name="company" autocomplete="organization" required></label>
+          <label class="f"><span class="fl" lang="ko">연락처<span class="req" aria-hidden="true">*</span></span><input name="phone" type="tel" autocomplete="tel" required></label>
+          <label class="f"><span class="fl"><span lang="ko">이메일</span></span><input name="email" type="email" autocomplete="email"></label>
+          <label class="f wide"><span class="fl" lang="ko">에니아이를 알게 된 경로<span class="req" aria-hidden="true">*</span></span><input name="source" required placeholder="예: 뉴스 기사, 온라인 배너 광고"></label>
+          <label class="f wide"><span class="fl"><span lang="ko">문의 사항</span></span><textarea name="msg" rows="4" placeholder="예: 제품 가격·구매, 파트너십, 기타"></textarea></label>
+        </div>
+        <div class="agrees" role="group" aria-label="약관 동의">
+          <label class="agree"><input type="checkbox" name="age14" required><span lang="ko">만 14세 이상입니다<span class="req" aria-hidden="true">*</span></span></label>
+          <div class="agree-row"><label class="agree"><input type="checkbox" name="agree" required><span lang="ko">개인정보 수집 및 이용 동의<span class="req" aria-hidden="true">*</span></span></label><button type="button" class="agree-v" data-pv aria-controls="inq-pv"><span lang="ko">보기</span><span class="sr" lang="ko">개인정보 수집 및 이용 동의 내용</span></button></div>
+          <label class="agree"><input type="checkbox" name="marketing"><span lang="ko">마케팅 정보 수신 동의</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="lset en-only" data-lang="en">
+        <div class="fields">
+          <div class="f wide" role="group" aria-labelledby="inq-nm"><span class="fl" id="inq-nm" lang="en">Name</span>
+            <div class="grp"><input name="first_name" autocomplete="given-name" placeholder="First" aria-label="First name"><input name="last_name" autocomplete="family-name" placeholder="Last" aria-label="Last name"></div>
+          </div>
+          <label class="f"><span class="fl" lang="en">Email<span class="req" aria-hidden="true">*</span></span><input name="email" type="email" autocomplete="email" placeholder="jane@company.com" required></label>
+          <div class="f" role="group" aria-labelledby="inq-ph"><span class="fl" id="inq-ph" lang="en">Phone<span class="req" aria-hidden="true">*</span></span>
+            <div class="grp tel"><input name="phone_cc" autocomplete="tel-country-code" inputmode="tel" value="+1" aria-label="Country code" required><input name="phone" type="tel" autocomplete="tel-national" placeholder="212 555 0100" aria-label="Phone number" required></div>
+          </div>
+        </div>
+        <div class="fields">
+          <label class="f"><span class="fl" lang="en">Company<span class="req" aria-hidden="true">*</span></span><input name="company" autocomplete="organization" placeholder="Acme Inc." required></label>
+          <label class="f"><span class="fl" lang="en">Job title<span class="req" aria-hidden="true">*</span></span><input name="job_title" autocomplete="organization-title" placeholder="VP of Operations" required></label>
+          <div class="f wide" role="group" aria-labelledby="inq-loc"><span class="fl" id="inq-loc" lang="en">Location<span class="req" aria-hidden="true">*</span></span>
+            <div class="grp"><input name="city" autocomplete="address-level2" placeholder="City" aria-label="City" required><input name="state" autocomplete="address-level1" placeholder="State / Province" aria-label="State or province" required></div>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="f wide" role="radiogroup" aria-labelledby="inq-src"><span class="fl" id="inq-src"><span lang="en">How did you hear about us?</span></span><div class="chips"><label class="chip"><input type="radio" name="source" value="LinkedIn"><span>LinkedIn</span></label><label class="chip"><input type="radio" name="source" value="Google"><span>Google</span></label><label class="chip"><input type="radio" name="source" value="Referral"><span>Referral</span></label><label class="chip"><input type="radio" name="source" value="Event"><span>Event</span></label><label class="chip"><input type="radio" name="source" value="Other"><span>Other</span></label></div></div>
+          <label class="f wide"><span class="fl"><span lang="en">Message</span></span><textarea name="msg" rows="3" placeholder="Tell us about your kitchen and how you’d use Alpha Grill."></textarea></label>
+        </div>
+        <label class="agree sms"><input type="checkbox" name="sms_opt_in"><span lang="en">I agree to receive marketing texts from Aniai.<small>Msg and data rates may apply. Reply STOP to opt out.</small></span></label>
+      </fieldset>
+      <p class="err" role="alert" hidden><span lang="ko">필수 항목을 확인해 주세요.</span><span lang="en">Please fill in the required fields.</span></p>
+      <div class="inq-foot"><button type="submit" class="btn"><span class="b-t"><span lang="ko">보내기</span><span lang="en">Submit</span></span><span class="spin" aria-hidden="true"></span></button></div>
+    </form>
+    <div class="done" hidden tabindex="-1" role="status">
+      <pre class="done-art" aria-hidden="true"></pre>
+      <div class="done-msg">
+      <h2><span lang="ko">문의가 접수되었습니다</span><span lang="en">Thanks for reaching out</span></h2>
+      <p class="dlg-sub"><span lang="ko">담당자가 <b class="done-mail"></b> <span class="done-u">주소로</span> 곧 연락드리겠습니다.</span><span lang="en">Our team will reach out to <b class="done-mail"></b> soon.</span></p>
+      <button type="button" class="btn ghost" data-close><span lang="ko">닫기</span><span lang="en">Close</span></button>
+      </div>
+    </div>
+    <section class="pv" id="inq-pv" hidden tabindex="-1" aria-labelledby="pv-t" lang="ko">
+      <div class="pv-h"><button type="button" class="pv-back" data-pv-back aria-label="문의 양식으로 돌아가기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button><h2 id="pv-t">개인정보 수집 및 이용 동의</h2></div>
+      <p class="dlg-sub">도입 문의에 답변드리기 위해 아래와 같이 개인정보를 수집·이용합니다.</p>
+      <dl class="pv-l">
+        <div><dt>수집 목적</dt><dd>문의하신 분 확인, 문의 내용 확인과 답변을 위한 연락, 요청 사항 처리 및 결과 안내</dd></div>
+        <div><dt>수집 항목</dt><dd><span class="pv-k">필수</span>성함, 매장명(회사명), 연락처, 알게 된 경로<br><span class="pv-k">선택</span>이메일, 문의 사항</dd></div>
+        <div><dt>보유 기간</dt><dd>문의와 후속 문의에 대한 응대가 끝날 때까지 보관합니다. 관계 법령에 보존 의무가 있으면 그 기간까지 보관합니다.</dd></div>
+        <div><dt>처리 위탁 및 국외 이전</dt><dd>데이터 보관과 서버 운영은 Salesforce, Inc.에 위탁합니다. 재난·재해에 대비한 백업을 위해 미국 뉴욕의 Aniai, Inc.(에니아이 미국 본사)로 정보통신망을 통해 이전해 보관합니다.</dd></div>
+        <div><dt>동의를 거부할 권리</dt><dd>동의를 거부할 수 있습니다. 다만 필수 항목 수집에 동의하지 않으시면 문의를 접수할 수 없습니다.</dd></div>
+      </dl>
+      <p class="pv-more"><a href="https://kr.aniai.ai/privacy-policy" target="_blank" rel="noopener">개인정보 처리방침 전체 보기<span aria-hidden="true"> ↗</span><span class="sr"> (외부 사이트)</span></a></p>
+      <div class="inq-foot"><button type="button" class="btn" data-pv-agree>동의하고 돌아가기</button></div>
+    </section>
+  </div>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div class="f-l">
+        <a class="logo" href="index.html" aria-label="Aniai"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
+        <div class="f-contact"><p class="f-h"><span lang="ko">문의</span><span lang="en">Contact</span></p><div class="f-c-links"><a href="mailto:contact@aniai.ai">contact@aniai.ai</a><a class="ko-only" href="tel:+827050451867">070-5045-1867</a></div></div>
+        <div class="f-meta">
+          <p class="biz"><span class="copy">© 2026 Aniai Inc.</span><span class="ko-only" lang="ko">사업자등록번호 153-81-02131</span><span class="ko-only" lang="ko">대표자 황건필</span><span class="addr en-only" lang="en">263 W 38th St, New York, NY 10018</span></p>
+          <div class="f-bot">
+            <div class="theme" role="radiogroup" data-ko="화면 테마" data-en="Color theme" aria-label="화면 테마"><button type="button" role="radio" data-t="light" data-ko="라이트" data-en="Light" aria-label="라이트" aria-checked="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.3" stroke="none"/><path d="M8 1.4v1.2M8 13.4v1.2M1.4 8h1.2M13.4 8h1.2M3.33 3.33l.85.85M11.82 11.82l.85.85M3.33 12.67l.85-.85M11.82 4.18l.85-.85"/></svg></button><button type="button" role="radio" data-t="dark" data-ko="다크" data-en="Dark" aria-label="다크" aria-checked="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 016.4 2.5a5.75 5.75 0 107.1 7.1z"/></svg></button><button type="button" role="radio" data-t="system" data-ko="시스템 설정" data-en="System" aria-label="시스템 설정" aria-checked="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.25" y="2.25" width="13.5" height="9.25" rx="2" stroke="none"/><path d="M5.25 14h5.5M8 11.5V14"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+      <div class="f-cols">
+        <nav aria-label="Site"><p class="f-h"><span lang="ko">메뉴</span><span lang="en">Menu</span></p><a href="products.html#alpha-grill">Alpha Grill</a><a href="company.html"><span lang="ko">회사</span><span lang="en">Company</span></a><a class="ext" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용</span><span lang="en">Careers</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a></nav>
+        <nav aria-label="Social"><p class="f-h"><span lang="ko">소셜</span><span lang="en">Social</span></p><a class="ext" href="https://www.youtube.com/@aniai" target="_blank" rel="noopener">YouTube<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext ko-only" href="https://www.instagram.com/aniai_seoul/" target="_blank" rel="noopener">Instagram<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.instagram.com/aniaikitchen/" target="_blank" rel="noopener">Instagram<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext" href="https://www.linkedin.com/company/aniai" target="_blank" rel="noopener">LinkedIn<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext ko-only" href="https://blog.naver.com/aniaikr" target="_blank" rel="noopener"><span lang="ko">블로그</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.aniai.ai/blog" target="_blank" rel="noopener">Blog<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a></nav>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/site.js?v=5b26c446"></script>
+<i id="ready" hidden></i>
+<!-- Product hero 3D (draft, local only: 3d/build is not published). Settings come from 3d/preview.html (localStorage grill3d-v5). -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// Product hero: grill intro + copy choreography.
+// The intro (outline draws itself -> faces fill in -> turns to face front) is a pre-rendered transparent video made from the
+// 3D scene (3d/render.html, supersampled): no shimmer, 60fps everywhere, and the CAD model is not shipped. The page only
+// places the video (same framing rules as the live viewer), slides it aside on wide screens and brings the copy in.
+// products.html?3d runs the live three.js viewer instead (local tuning only: needs 3d/build).
+const hero = document.querySelector('.p-hero'), fig = hero.querySelector('.hero-fig'), copy = hero.querySelector('.p-copy');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width:1000px)');
+const gap = () => Math.min(80, Math.max(40, innerWidth * 0.05));
+// wide screens: product on the left, copy to its right (2026-12-09). The pair is centred as one group, so the product moves left
+// by half of (copy + gap); the copy's left edge then sits a gap away from the grill's right edge (--grill-r)
+const shiftFor = () => (wide.matches ? -(copy.offsetWidth + gap()) / 2 : 0);
+let shown = false;
+const showCopy = () => {
+  if (shown) return; shown = true;
+  hero.classList.add('copy-in');
+  setTimeout(() => hero.classList.remove('seq', 'copy-in'), 1600); // back to the button's own transitions
+};
+// until the grill can be measured, place the copy from an estimate of its width (about 0.69 x box height)
+hero.style.setProperty('--grill-r', fig.clientWidth / 2 + shiftFor() + fig.clientHeight * 0.345 + 'px');
+const late = setTimeout(showCopy, 6000); // never hold the headline hostage to a slow download
+// loading bar: download progress (the bulk of the wait)
+const load = fig.querySelector('.hero-load');
+const progress = p => { load.classList.add('det'); load.style.setProperty('--p', p); load.setAttribute('aria-valuenow', Math.round(p * 100)); };
+
+if (new URLSearchParams(location.search).has('3d')) await live3d(); else await video();
+
+async function video() {
+  // numbers from the render (3d/render.html -> meta.json): frame size, where the settled grill sits in it, timings in seconds
+  // (the 2000x2000 render is cropped to x 70, y 100, 1530x1780 by 3d/tools/encode.sh - w, h and box are in that cropped frame)
+  const V = { w: 1530, h: 1780, box: {left: 433.4, right: 1426.6, top: 20.0, bottom: 1780.0}, turn: 4.8, rate: 1.3, shiftFrom: 0.45, copyAt: 0.76, /* (2026-12-17 "조금만 더 빨리, 글씨 타이밍도 땡기기") the film plays 1.3x (4.8 s turn -> 3.7 s) and the copy comes at half the turn (was 72%) */
+    still: 'media/grill-final.webp?v=6bd38f18' };
+  const FIT = { margin: 0.045, side: 0.03, zoom: 1.32 }; // same rules as grill-view.js frame()
+  const I = window.__intro; // started in the hero's inline script, before the first paint
+  let el = reduce || !I ? document.createElement('img') : I.v;
+  el.className = 'grill-canvas'; el.alt = ''; el.setAttribute('aria-hidden', 'true');
+  Object.assign(el.style, { position: 'absolute', display: 'block', height: 'auto', aspectRatio: V.w + ' / ' + V.h, inset: 'auto' });
+  let shift = 0, slide = null;
+  const place = () => { // the settled grill: as tall as the box allows (never wider), hanging from the top margin
+    const W = fig.clientWidth, H = fig.clientHeight, pw = V.box.right - V.box.left, ph = V.box.bottom - V.box.top;
+    // beside the copy (wide screens) the pair grill + gap + copy has to fit between side margins: on a tall, narrow window the
+    // height rule alone made the grill so wide that it ran off the left edge and crowded the copy against the right one
+    const room = wide.matches ? W - 2 * Math.max(48, W * 0.07) - copy.offsetWidth - gap() : Infinity;
+    const h = Math.min(H * (1 - 2 * FIT.margin) * FIT.zoom, W * (1 - 2 * FIT.side) * ph / pw, room * ph / pw), k = h / ph;
+    const mt = wide.matches ? FIT.margin : 0.012; // copy over the grill (narrow screens): the grill hangs closer under the header, whose own blank band already reads as the space above it
+    const top = h > H * (1 - 2 * FIT.margin) ? H * mt : H * (1 - FIT.margin) - h; // shorter than the box: stands on the bottom
+    shift = shiftFor();
+    Object.assign(el.style, { width: V.w * k + 'px', left: W / 2 - (V.box.left + pw / 2) * k + 'px', top: top - V.box.top * k + 'px' });
+    hero.style.setProperty('--grill-r', W / 2 + shift + pw * k / 2 + 'px');
+  };
+  const settle = () => { slide?.cancel(); slide = null; el.style.transform = `translateX(${shift}px)`; };
+  const relayout = () => { place(); settle(); };
+  const ready = () => { fig.prepend(el); requestAnimationFrame(() => { fig.classList.add('has-3d'); fig.classList.remove('loading'); }); clearTimeout(late); };
+  const still = () => new Promise((ok, no) => { el.onload = ok; el.onerror = no; el.src = V.still; });
+  try {
+    place();
+    if (reduce || !I) { await still(); settle(); ready(); showCopy(); window.__heroDoneR(); }
+    else {
+      // Safari and every iOS browser need HEVC with alpha; the others play VP9 with alpha (chosen in the inline script)
+      const how = await I.src;
+      if (how instanceof Response) { // read whole, with real progress, then played from memory
+        if (!how.ok) throw new Error('intro video ' + how.status);
+        const total = +how.headers.get('Content-Length') || 0, parts = []; let got = 0;
+        for (const rd = how.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (total) progress(got / total); }
+        el.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+      } else if (how === 'stream') { // starts as soon as the browser judges it can play through; the bar shows what is buffered
+        el.addEventListener('progress', () => { if (el.duration && el.buffered.length) progress(el.buffered.end(el.buffered.length - 1) / el.duration); });
+      }
+      if (el.error) throw new Error('intro video cannot play');
+      // iOS (2026-12-16 fix): a video that is not in the page yet is never buffered there, so 'canplaythrough' never came and the
+      // hero stayed on the loading bar. In Safari the whole file is already in memory (blob), so metadata is enough to go on;
+      // the element is also put in the page (hidden) and asked to load. Nobody waits forever: after 10 s the still takes over.
+      if (I.webkit && !el.isConnected) { el.style.visibility = 'hidden'; fig.prepend(el); el.load(); }
+      const need = I.webkit ? 1 : 4, ev = I.webkit ? 'loadedmetadata' : 'canplaythrough';
+      if (el.readyState < need)
+        await new Promise((ok, no) => { el.addEventListener(ev, ok, { once: true }); el.onerror = () => no(new Error('intro video cannot play')); setTimeout(() => no(new Error('intro video too slow')), 10000); });
+      el.style.visibility = '';
+      progress(1);
+      // behind the loading cover the film is held: it starts as the cover lifts (site.js), so the wait is spent on the download, not on the intro
+      document.documentElement.classList.add('hero-ready'); performance.mark('hero-ready'); await window.__booted;
+      ready();
+      el.defaultPlaybackRate = el.playbackRate = V.rate || 1;
+      await el.play(); performance.mark('hero-play');
+      // slides aside late in the turn and lands with it: one continuous move
+      const T = V.turn * 1000 / (V.rate || 1);
+      slide = el.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${shift}px)` }],
+        { delay: T * V.shiftFrom, duration: T * (1 - V.shiftFrom), easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' });
+      slide.finished.then(settle, () => {});
+      setTimeout(showCopy, T * V.copyAt);
+      // the video stops right after the turn; the 3000px still then fades in over its last frame and replaces it: the resting
+      // grill is sharper than any video frame, and the settled surface detail arrives with it
+      el.addEventListener('ended', async () => {
+        try {
+          const img = new Image(); img.src = V.still; await img.decode(); await slide?.finished.catch(() => {});
+          img.className = el.className; img.alt = ''; img.setAttribute('aria-hidden', 'true'); img.style.cssText = el.style.cssText;
+          const vid = el; vid.after(img); el = img; relayout();
+          await img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }).finished;
+          vid.remove(); if (vid.src.startsWith('blob:')) URL.revokeObjectURL(vid.src);
+        } catch {}
+        window.__heroDoneR();
+      }, { once: true });
+    }
+    addEventListener('resize', relayout);
+    new MutationObserver(relayout).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+  } catch (e) { // no video: the finished grill as a still image; if that fails too the placeholder comes back
+    console.warn('hero intro not played', e);
+    if (el instanceof HTMLVideoElement) { el.pause(); el.remove(); } // e.g. iOS Low Power Mode refuses play(): the still stands in, alone
+    try {
+      const img = document.createElement('img'); img.className = el.className; img.alt = ''; img.style.cssText = el.style.cssText;
+      await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = V.still; });
+      fig.prepend(img); img.style.transform = `translateX(${shift}px)`; fig.classList.add('has-3d');
+    } catch {}
+    clearTimeout(late); fig.classList.remove('loading'); showCopy(); window.__heroDoneR();
+  }
+}
+
+async function live3d() {
+try {
+  const { mount } = await import('./3d/grill-view.js');
+  let settings = {};
+  try { settings = JSON.parse(localStorage.getItem('grill3d-v5') || '{}'); } catch {}
+  settings.turntable = { on: false };
+  const Q = new URLSearchParams(location.search);
+  if (Q.has('sketch')) settings.build = { ...(settings.build || {}), keep: 0.33 }; // must be known before the lines are loaded
+  const view = await mount(fig, { settings, onProgress: e => { if (e.lengthComputable && e.total) progress(e.loaded / e.total * 0.92); } });
+  progress(1); window.__grill = view; // draft: handle for tuning from the console
+  const intro = view.S.intro, end = intro.on ? intro : {};
+  const place = () => { // final resting layout for the current width and language
+    const shift = shiftFor();
+    hero.style.setProperty('--grill-r', view.measure({ ...end, shift }).right + 'px');
+    return shift;
+  };
+  requestAnimationFrame(() => { fig.classList.add('has-3d'); fig.classList.remove('loading'); });
+  clearTimeout(late);
+  const shift = place();
+  if (reduce || !intro.on) { view.setPose({ ...end, shift }); showCopy(); }
+  else {
+    // starts from an empty hero: outline drawn upward, surfaces fill in, then it turns to face front and slides aside
+    // test variant (?3d&nolines): no outline stage - the x-ray surfaces start right away, and take a little longer since they carry the intro alone
+    // test variant (?3d&sketch): the middle way - a sparse sketch of the longest outlines for the first second, gone by the time
+    // the x-ray surfaces come in (no stretch where lines and x-ray overlap); surfaces start slowly, shadow waits for the body
+    if (Q.has('sketch')) {
+      const b = view.S.build;
+      Object.assign(b, { lines: 0.9, draw: 0.7, fillDelay: 0.8, fill: 2.6, fillPow: 1.8, shadowFrom: 0.45 });
+      Object.assign(b.xray, { fadeDelay: 1.05, fade: 0.6 });
+    }
+    if (new URLSearchParams(location.search).has('nolines')) {
+      const b = view.S.build;
+      Object.assign(b, { lines: 0, opacity: 0, fillDelay: 0.15, fill: 3.0, fillPow: 2.4, fadeDelay: 0, fade: 0.01, shadowFrom: 0.45 }); // shadow waits for the body
+      Object.assign(b.xray, { lineOpacity: 0, fadeDelay: 0, fade: 0.01 }); b.xray.dark.lineOpacity = 0;
+    }
+    if (view.S.build.on) view.build(getComputedStyle(document.body).color);
+    view.moveTo({ ...end, shift }, intro);
+    setTimeout(showCopy, (intro.delay + intro.duration * 0.72) * 1000);
+  }
+  const relayout = () => view.setPose({ ...end, shift: place() });
+  addEventListener('resize', relayout);
+  new MutationObserver(relayout).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+  window.__heroDoneR();
+} catch (e) { console.warn('hero 3D not loaded', e); clearTimeout(late); fig.classList.remove('loading'); showCopy(); window.__heroDoneR(); } // placeholder comes back
+}
+</script>
+<script type="module">
+// Draft: the "With Alpha Grill" carousel as one grill that plays with the page scroll. By default the page scrubs a pre-rendered
+// frame sequence (media/story/<theme>/NNN.webp, made by 3d/render-story.html?seq - no CAD in it); products.html?3d mounts the live
+// three.js view instead (3d/story-view.js, local tuning only). Without either, the carousel stays as it is.
+// Frame sequence: 217 frames of 2200 x 1400 - 0..24 the plate comes down, 24..152 scene 1 -> 2, 152..216 scene 2 -> 3 (the artifact holds 512 files at most). The grill's
+// centre line is at 45.86% of the frame width; the frame is fitted by height and that line is put where the live view has it.
+const SEQ = { dir: 'media/story/', v: '12', w: 2200, h: 1400, cx: 0.5414, seg: [24, 128, 64] };
+async function frames(fig) {
+  if (!(await fetch(SEQ.dir + (document.documentElement.dataset.ink === 'wine' ? 'wine' : 'light') + '/000.webp?v=' + SEQ.v, { method: 'HEAD' })).ok) return null; // the set this page will use (the artifact ships only the wine one)
+  const N = SEQ.seg[0] + SEQ.seg[1] + SEQ.seg[2] + 1;
+  const canvas = document.createElement('canvas'); canvas.className = 'story-cv'; // reaches past the grid lines to the window edges (css), placed by the area inside them
+  fig.append(canvas);
+  const ctx = canvas.getContext('2d');
+  let set = '', imgs = [], p = 0, rv = 0, offs = [0, 0, 0], lastX = null, last = null, shellIm = null, tint = 0, lastT = 0;
+  // Performance (2026-12-16): the 217 frames used to stream in while the hero intro played, each one decoded and drawn into this
+  // (off-screen) canvas on the main thread as it arrived - the intro video dropped about 70% of its frames. Now the download waits
+  // until the intro is over (or the reader gets within half a screen of the story), every frame is decoded off the main thread
+  // (img.decode) before it is kept, and nothing is drawn while the story is far off screen.
+  let near = false, nearOk; const nearP = new Promise(r => { nearOk = r; });
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) { performance.mark('story-near'); nearOk(); draw(true); } }, { rootMargin: '50% 0px' }).observe(fig); // half a screen: the story sits only about two screens down, so a wider margin counted as near from the start
+  const go = Promise.race([window.__heroDone || Promise.resolve(), nearP]);
+  const index = () => Math.round(p <= 0 ? rv * SEQ.seg[0] : p <= 1 ? SEQ.seg[0] + p * SEQ.seg[1] : SEQ.seg[0] + SEQ.seg[1] + (p - 1) * SEQ.seg[2]);
+  function draw(force) {
+    if (!near) return;
+    const want = Math.max(0, Math.min(N - 1, index()));
+    let im = null; // the nearest frame that has arrived
+    for (let d = 0; d < N && !im; d++) im = imgs[want - d] || imgs[want + d] || null;
+    if (!im) return;
+    { const g = fig.getBoundingClientRect(), gx = Math.max(0, Math.round(g.left * 100) / 100) + 'px'; if (fig.style.getPropertyValue('--gx') !== gx) fig.style.setProperty('--gx', gx); }
+    const r = fig.getBoundingClientRect(), rc = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+    const ow = Math.round(rc.width * dpr), ex = Math.round((r.left - rc.left) * dpr); // the canvas is wider than the area by the gutters (ex each side)
+    const i0 = Math.min(1, Math.floor(p)), t = Math.max(0, Math.min(1, p - i0)), o = offs[i0] + (offs[i0 + 1] - offs[i0]) * t * t * (3 - 2 * t); // each scene has its own place (the copy beside it differs in width), eased between scenes
+    if (!cw || !ch || (!force && im === last && o === lastX && tint === lastT && canvas.width === ow && canvas.height === ch)) return;
+    if (canvas.width !== ow || canvas.height !== ch) { canvas.width = ow; canvas.height = ch; }
+    const cx = cw * (0.5 + o); lastX = o;
+    const s = Math.max(ch / SEQ.h, cx / (SEQ.cx * SEQ.w)); // by height; wider still only if the frame would start after the left edge (its right side is blank page colour: the copy's side)
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ow, ch); ctx.setTransform(1, 0, 0, 1, ex, 0); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im, cx - SEQ.cx * SEQ.w * s, (ch - SEQ.h * s) / 2, SEQ.w * s, SEQ.h * s);
+    // fade-in: the grill as one more piece of the red kitchen (x.webp), cross-fading into the real machine
+    if (tint > 0 && shellIm) { ctx.globalAlpha = tint; ctx.drawImage(shellIm, cx - SEQ.cx * SEQ.w * s, (ch - SEQ.h * s) / 2, SEQ.w * s, SEQ.h * s); ctx.globalAlpha = 1; }
+    // in the gutters the frame may end short of the window edge: melt that edge so it never reads as a cut (only the part outside the grid lines)
+    { const fl = cx - SEQ.cx * SEQ.w * s, fr = fl + SEQ.w * s, F = 90 * dpr; ctx.globalCompositeOperation = 'destination-out';
+      const L = Math.min(F, -fl), R = Math.min(F, fr - cw);
+      if (fl > -ex && L > 0) { const g = ctx.createLinearGradient(fl, 0, fl + L, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(fl - 1, 0, L + 1, ch); }
+      if (fr < cw + ex && R > 0) { const g = ctx.createLinearGradient(fr - R, 0, fr, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); ctx.fillStyle = g; ctx.fillRect(fr - R, 0, R + 1, ch); }
+      ctx.globalCompositeOperation = 'source-over'; }
+    last = im; lastT = tint;
+  }
+  function load(theme) {
+    if (theme === set) return;
+    set = theme; const mine = imgs = new Array(N); shellIm = null;
+    go.then(() => { if (imgs !== mine) return;
+    const xi = new Image(); xi.src = SEQ.dir + theme + '/x.webp?v=' + SEQ.v; xi.decode().then(() => { if (imgs === mine) { shellIm = xi; draw(true); } }, () => {});
+    // every 8th frame first (a fast scroll has something close to show at once), then the rest in order
+    const order = [...Array(N).keys()].sort((a, b) => (a % 8 ? 1 : 0) - (b % 8 ? 1 : 0) || a - b);
+    let i = 0;
+    const next = () => {
+      if (imgs !== mine || i >= N) return;
+      const n = order[i++], im = new Image();
+      im.src = SEQ.dir + theme + '/' + String(n).padStart(3, '0') + '.webp?v=' + SEQ.v;
+      im.decode().then(() => { if (imgs === mine) { mine[n] = im; if (n === index()) draw(true); else if (!last) draw(true); next(); } }, next);
+    };
+    for (let k = 0; k < 6; k++) next();
+    });
+  }
+  new ResizeObserver(() => draw(true)).observe(fig);
+  return {
+    get p() { return p; },
+    set(v) { p = v; draw(); }, setReveal(v) { rv = v; draw(); },
+    theme(dark) { load(dark ? 'dark' : document.documentElement.dataset.ink === 'wine' ? 'wine' : 'light'); }, /* wine (2026-12-16): the kitchen behind the grill almost achromatic with a wine cast, on the wine-ink trial (?red) */
+    tint(v) { if (v !== tint) { tint = v; draw(); } },
+    offset(f, f2 = f, f3 = f2) { offs = [f, f2, f3]; draw(true); }, // where the grill's centre line sits, per scene (share of the width right of centre)
+  };
+}
+async function live(fig) {
+  if (!(await fetch('3d/build/grill.parts.glb', { method: 'HEAD' })).ok) return null;
+  const { mountStory } = await import('./3d/story-view.js');
+  return mountStory(fig);
+}
+const sec = document.querySelector('.points'), story = sec?.querySelector('.story');
+/* 2026-12-16 "스토리 스크롤보다 원래 캐러셀": the card carousel is the default again; the scroll story only with ?story (or ?3d) */
+const storyOn = /[?&](story|3d)\b/.test(location.search);
+if (story && storyOn) (async () => {
+  try {
+    const fig = story.querySelector('.story-fig'), txt = story.querySelector('.story-txt');
+    const view = await (new URLSearchParams(location.search).has('3d') ? live(fig) : frames(fig));
+    if (!view) return;
+    window.__story = view;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the card copy moves over: one item per card, stacked in the same spot
+    const cards = [...sec.querySelectorAll('.car .card')], N = cards.length;
+    const items = cards.map((c, i) => {
+      const d = document.createElement('div'); d.className = 'story-item';
+      d.append(...c.querySelectorAll('.body')); txt.append(d); return d;
+    });
+    // scroll-driven, not a carousel: the section pins under the header and the page's own vertical scroll plays the timeline
+    // (plate comes down -> scene 1 -> 2 -> 3, with a short hold on each scene), then the page moves on. No sideways drag.
+    const pin = document.createElement('div'); pin.className = 'story-pin';
+    sec.querySelector('.sec-head').before(pin); pin.append(fig, sec.querySelector('.sec-head'), story); // the view sits behind the copy, sized by the pin itself (.story is transformed by the scroll reveal)
+    const MAX = N - 1;
+    // scroll progress (0..1 through the pinned stretch) -> [reveal 0..1, p 0..MAX]
+    const KEYS = [[0, 0, 0], [0.075, 1, 0], [0.135, 1, 0], [0.625, 1, 1], [0.685, 1, 1], [0.925, 1, 2], [1, 1, 2]];
+    const at = (t) => {
+      for (let k = 1; k < KEYS.length; k++) if (t <= KEYS[k][0]) {
+        const a = KEYS[k - 1], b = KEYS[k], u = (t - a[0]) / (b[0] - a[0]);
+        return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+      }
+      return [1, MAX];
+    };
+    let p = 0, rv = 0, tp = 0, trv = 0, raf = 0;
+    const show = () => {
+      view.set(p); view.setReveal(rv);
+      fig.style.setProperty('--scrim', Math.max(0, Math.min(1, (1.45 - p) / 0.3))); // the fade under the close-ups' copy leaves as the last scene comes in
+      items.forEach((d, i) => {
+        const k = Math.max(0, Math.min(1, 1.5 - Math.abs(p - i) * 3)); // each text holds around its scene, hands over halfway
+        d.style.opacity = k; d.style.transform = `translateY(${(i - p) * 14}px)`; d.style.visibility = k ? '' : 'hidden';
+        d.setAttribute('aria-hidden', k < 0.5);
+      });
+    };
+    const tick = () => { // ease toward the scroll position: a mouse wheel's steps become a smooth move
+      raf = 0;
+      const k = reduce ? 1 : 0.2;
+      p += (tp - p) * k; rv += (trv - rv) * k;
+      if (Math.abs(tp - p) < 0.0005 && Math.abs(trv - rv) < 0.0005) { p = tp; rv = trv; } else raf = requestAnimationFrame(tick);
+      show();
+    };
+    const onScroll = () => {
+      const r = sec.getBoundingClientRect(), top = parseFloat(getComputedStyle(pin).top) || 0;
+      const run = sec.offsetHeight - pin.offsetHeight - parseFloat(getComputedStyle(sec).paddingTop) - parseFloat(getComputedStyle(sec).paddingBottom);
+      const t = Math.max(0, Math.min(1, (top - (r.top + parseFloat(getComputedStyle(sec).paddingTop))) / Math.max(1, run)));
+      [trv, tp] = at(t);
+      document.documentElement.classList.toggle('story-on', r.top <= innerHeight * 0.4 && r.bottom >= innerHeight * 0.6); // the story fills the view: the side rails take its red (site.css)
+      // the picture fades in as the section rises to the header: fully shown under the feature row it pulled the eye off that row's text
+      const a0 = innerHeight * 0.66, a1 = top + innerHeight * 0.1, k = Math.max(0, Math.min(1, (a0 - r.top) / Math.max(1, a0 - a1)));
+      // it comes in as a red shell first (the hero intro's x-ray), then the red drains and the real surface shows: opacity leads, the tint leaves late
+      const ss = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+      // and it fades out again once the story is over: as the pin lets go and slides up towards the logo wall (2026-12-11)
+      const gone = Math.max(0, top - pin.getBoundingClientRect().top), out = 1 - 0.82 * ss(gone / (innerHeight * 0.4)); // not all the way out: it settles faint (18%) and scrolls off from there
+      pin.style.setProperty('--in', (ss(k / 0.8) * out).toFixed(3));
+      view.tint?.(1 - ss((k - 0.45) / 0.55)); // frames only: the rendered shell picture over frame 0
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    const dark = () => { const m = getComputedStyle(document.body).color.match(/[\d.]+/g) || [0, 0, 0]; return (+m[0] + +m[1] + +m[2]) / 3 > 128; };
+    const theme = () => view.theme(dark()); theme();
+    new MutationObserver(() => requestAnimationFrame(theme)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-scheme', 'class'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
+    const wide = matchMedia('(min-width:821px) and (min-aspect-ratio:1001/1000)'), tall = matchMedia('(min-width:821px) and (max-aspect-ratio:1/1)');
+    // copy sits on the left on wide screens; stacked on a tall window the close-ups lean right of the grill's centre line, so the frame moves left a little
+    // (…the wide shot of the last scene is the other way round: the grill stands left of its centre line there, so it comes back right)
+    // Beside the copy (copy on the right, picture on the left) the picture keeps a set gap to the copy: each scene puts the grill's right
+    // edge one gap left of its own text block. The frame is fitted to the height, so a fixed place for the centre line would leave a
+    // different gap at every window shape. The grill may run off the left edge (a close-up), never the subject:
+    // EDGE = the grill's right edge in the settled frame of each scene, KEEP = the leftmost thing that has to stay in view (plate / tray / whole grill),
+    // both as shares of the frame width; CL = the grill's centre line in the frame (SEQ.cx). Re-measure after re-rendering with other cameras.
+    const EDGE = [0.913, 0.909, 0.689], KEEP = [0.42, 0.42, 0.355], CL = SEQ.cx, ASPECT = SEQ.w / SEQ.h;
+    const AIR = [1.3, 1.3, 1], MID = [0.645, 0.617]; // MID = the middle of the grill in the close-up frames // the close-ups are one big mass of metal right beside the text: they need more air than the whole grill of the last scene
+    const beside = () => {
+      const f = fig.getBoundingClientRect(), fw = f.height * ASPECT;
+      const gap = Math.max(64, Math.min(150, f.width * 0.1));
+      const hi = CL * fw / f.width - 0.5; // the frame still reaches the left edge
+      return items.map((it, i) => {
+        // close-ups: the copy stands under the picture's subject (centred, over a fade to the page colour), so the grill is simply centred -
+        // beside the copy it ran into the text on windows too narrow for both
+        if (i < 2) return Math.min(hi, -((MID[i] - CL) * fw) / f.width);
+        const left = it.getBoundingClientRect().left - f.left, pad = Math.max(24, f.width * 0.03);
+        const lo = (pad - (KEEP[i] - CL) * fw) / f.width - 0.5; // the subject stays inside the left edge
+        return Math.max(Math.min(lo, hi), Math.min(hi, (left - gap * AIR[i] - (EDGE[i] - CL) * fw) / f.width - 0.5));
+      });
+    };
+    const place = () => wide.matches ? view.offset(...beside()) : tall.matches ? view.offset(-0.05, -0.05, -0.015) : view.offset(0);
+    wide.addEventListener('change', place); tall.addEventListener('change', place); place();
+    addEventListener('resize', place); document.fonts?.ready.then(place);
+    new MutationObserver(place).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+    story.hidden = false; sec.classList.add('has-story'); onScroll(); show();
+  } catch (e) { console.warn('story not loaded', e); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aniai website</title>
+<!--
+  The Aniai website, live on a carousel card (/aniai-home). The site itself is copied into ./aniai-home/ by
+  scripts/sync-aniai-site.sh and is not changed for this: this page frames one of its pages at a desktop viewport
+  (1440×810, or 1024×576 for the dialog: the card's 16:9), scales it to fit whole in the box it gets (never cropped, letterboxed if the box isn't 16:9), and plays a take over it with a pointer, as the other
+  prototypes do.
+
+  ?scene= picks the take:
+    hero     the home page: the loading cover and the kitchen's pull-back, then the pointer drawn across the kitchen,
+             the glyphs brightening under it (the site's own lens, fed pointer moves).
+    contact  the product page at a smaller desktop viewport (1312×738, so the dialog reads larger on the card while its
+             form still fits whole, 685px tall, in the dialog's 100dvh − 48px): the
+             page loads and the grill turns into place, then Contact sales, the form filled in and sent (the dialog
+             scrolling to each field), and the kitchen ticket the site prints for it. The site's form sends nothing.
+    press    two windows side by side: the press admin (admin.html, 1120×690, so its Add button is on screen; its UI in English in the copy) and the
+             company page's press section (company.html, 600 wide). An article link pasted, the outlet read from it, the
+             headline and date filled in, the English page picked, Add: the article lands in the admin's list and, at
+             the same moment, at the top of the company page's press (both read the copy's localStorage stand-in, which
+             tells the other page through the storage event). The articles are set back to three real ones before
+             each take; the admin opens unlocked.
+
+  Handshake (live-prototype.tsx): ?embed&cue; "proto:ready" with the scene once the page shows; "proto:cue" with the
+  moment the take started (or null: hold), "proto:ping" asks again. In the lightbox the frame takes real input: a real
+  pointer over the site stops the take and hands it over, and the take comes back a few seconds after it leaves.
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  #box { position: absolute; inset: 0; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; }
+  #site { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  /* macOS-size pointers against the 1440 viewport, as in the other prototypes, hotspot on the point. */
+  .cursor { position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .25s ease-out; }
+  .cursor.on { opacity: 1; }
+  .cursor svg { position: absolute; overflow: visible; filter: drop-shadow(-0.67px 0.67px 0.93px rgba(0, 0, 0, 0.6)); transition: transform .12s ease-out; }
+  .cursor .c-arrow { left: -5px; top: -2.5px; }
+  .cursor .c-hand { display: none; left: -9.45px; top: -1.6px; }
+  .cursor.hand .c-arrow { display: none; }
+  .cursor.hand .c-hand { display: block; }
+  .cursor.down svg { transform: scale(.9); }
+  .live .cursor { opacity: 0 !important; }
+  /* press: two windows on a 1600×900 canvas, scaled whole into the box */
+  #canvas { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+  .win { position: absolute; box-sizing: border-box; border-radius: 12px; overflow: hidden; background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .10), 0 2px 4px rgba(0, 0, 0, .05), 0 18px 40px -12px rgba(0, 0, 0, .18); }
+  .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #f4f4f5; border-bottom: 1px solid rgba(0, 0, 0, .07); }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d4d4d8; }
+  .bar b { margin: 0 auto; height: 16px; border-radius: 5px; background: #e7e7ea; font: 500 10px/16px system-ui, sans-serif; color: #8a8a90; padding: 0 12px; transform: translateX(-24px); }
+  .screen { position: relative; overflow: hidden; }
+  .screen iframe { position: absolute; left: 0; top: 0; border: 0; display: block; transform-origin: 0 0; background: #fff; }
+</style>
+</head>
+<body>
+<div id="box">
+  <div id="stage">
+    <iframe id="site" title="Aniai website" tabindex="-1"></iframe>
+    <div class="cursor" id="cursor">
+      <svg class="c-arrow" width="24" height="24" viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.6-4.4 2.9 6.6 2.9-1.3-2.9-6.5h6.4z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <svg class="c-hand" width="22.07" height="23.87" viewBox="0 0 22.0722 23.8667" fill="none"><path d="M9.23 20.933H13.048C13.092 20.933 13.135 20.916 13.166 20.884L14.262 19.789C14.383 19.668 14.547 19.6 14.718 19.6C14.963 19.6 15.186 19.738 15.296 19.957L15.759 20.884C15.775 20.914 15.805 20.933 15.839 20.933H17.412C17.618 20.933 17.784 20.767 17.784 20.562C17.784 19.052 18.135 17.564 18.81 16.214C19.675 14.485 20.727 12.734 20.417 10.716L20.175 9.134C20.098 8.635 19.669 8.267 19.164 8.267H18.98C18.517 8.267 18.142 8.642 18.142 9.105V9.765C18.142 9.864 18.062 9.944 17.963 9.944C17.864 9.944 17.784 9.864 17.784 9.765V8.267C17.784 7.53 17.187 6.933 16.451 6.933C15.714 6.933 15.117 7.53 15.117 8.267V9.794C15.117 9.978 14.968 10.127 14.784 10.127C14.6 10.127 14.451 9.978 14.451 9.794V8.267C14.451 7.53 13.854 6.933 13.117 6.933C12.381 6.933 11.784 7.53 11.784 8.267V10.188C11.784 10.24 11.772 10.291 11.749 10.337C11.626 10.583 11.275 10.583 11.153 10.337C11.129 10.291 11.117 10.24 11.117 10.188V3.6C11.117 2.731 10.409 1.6 9.451 1.6C8.492 1.6 7.784 2.731 7.784 3.6V11.844C7.784 12.077 7.595 12.267 7.361 12.267C7.21 12.267 7.071 12.187 6.994 12.057C6.737 11.626 6.14 10.649 5.784 10.267C5.583 10.051 5.181 9.897 4.789 9.792C4.181 9.629 3.565 9.929 3.216 10.452C2.771 11.12 2.859 12.008 3.426 12.576L4.521 13.671C4.913 14.063 5.209 14.541 5.384 15.067L5.451 15.267C5.67 15.924 6.039 16.522 6.529 17.012L8.254 18.737C8.807 19.29 9.117 20.039 9.117 20.821C9.117 20.883 9.168 20.933 9.23 20.933Z" fill="#fff" stroke="#000" stroke-width="0.8"/><path d="M11.487 12.744V17.875M14.119 12.744V17.875M16.815 12.744V17.875" stroke="#000" stroke-width="0.8"/></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const SCENE = params.get('scene') || 'hero';
+const CUE = params.has('cue');
+// The viewport the take is played at, 16:9 like the card: a laptop's for the dialog, so it's larger on the card.
+const [W, H] = { contact: [1312, 738], press: [1120, 690] }[SCENE] || [1440, 810];
+const PAGES = { hero: 'index.html', contact: 'products.html', press: 'admin.html' };
+
+/* ---------- the press admin's articles: real coverage of Aniai, put back before each take ---------- */
+const PRESS = [
+  { url: 'https://www.convenience.org/Media/Daily/2023/November/9/3-Burger-Robot-Company-Grow-American_Tech', outlet: 'NACS Daily', title: 'Burger-Making-Robot Company to Grow North American Presence', date: '2023-11-09', lang: 'en' },
+  { url: 'https://www.foxnews.com/tech/robot-cook-burger-less-60-seconds', outlet: 'Fox News', title: 'This robot can cook a burger in less than 60 seconds', date: '2023-10-26', lang: 'both' },
+  { url: 'https://www.kedglobal.com/newsView/ked202302210017', outlet: 'KED Global', title: 'Patty-cooking robotics startup Aniai completes seed funding', date: '2023-02-21', lang: 'en' },
+];
+// the one the take adds (TechCrunch, 2024-01-23, Kate Park): the newest, so it comes first on both pages
+const PRESS_ADD = { url: 'https://techcrunch.com/2024/01/23/aniai-bringing-burger-cooking-robot-to-restaurants-with-12m/', title: 'Aniai is bringing a burger-cooking robot to restaurants with $12M', date: '2024-01-23' };
+function seedPress() {
+  const t = '2026-12-01T09:00:00.000Z', db = {};
+  PRESS.forEach((a, i) => { db['press/seed' + i] = { ...a, created: t, updated: t }; });
+  try { localStorage.setItem('aniai-dev-db', JSON.stringify(db)); sessionStorage.setItem('aniai-press-ok', '1'); } catch {}
+}
+if (SCENE === 'press') seedPress();
+const SITE = 'aniai-home/';
+const root = document.documentElement, stage = document.getElementById('stage'), frame = document.getElementById('site'), cursor = document.getElementById('cursor');
+
+/* ---------- framing: the viewport, scaled to the box (the box is the card's 16:9) ---------- */
+// The whole viewport, as large as the box allows: nothing is cut off at any box shape.
+stage.style.width = W + 'px'; stage.style.height = H + 'px';
+// press: the stage (the admin, with the pointer) goes into the left window, the company page into the right one, and
+// the canvas holding both is what's fitted.
+const SIDE = SCENE === 'press';
+const SIDE_W = 600, SIDE_H = 760;               // the company page's viewport (its narrow layout)
+let fitted = stage, FW = W, FH = H, side = null;
+if (SIDE) {
+  const canvas = document.createElement('div');
+  canvas.id = 'canvas';
+  // admin: 1010 wide, at 50; company: 470 wide, at 1080; 30px bars
+  const aS = 1010 / W, cS = 470 / SIDE_W;
+  canvas.innerHTML = `
+    <div class="win" style="left:50px;top:${Math.round((900 - (H * aS + 30)) / 2) + 18}px;width:1010px;height:${Math.round(H * aS) + 30}px">
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i><b>aniai.ai/admin</b></div>
+      <div class="screen" id="s-admin" style="width:1010px;height:${Math.round(H * aS)}px"></div></div>
+    <div class="win" style="left:1080px;top:${Math.round((900 - (SIDE_H * cS + 30)) / 2) - 18}px;width:470px;height:${Math.round(SIDE_H * cS) + 30}px">
+      <div class="bar" aria-hidden="true"><i></i><i></i><b>aniai.ai/company</b></div>
+      <div class="screen" style="width:470px;height:${Math.round(SIDE_H * cS)}px">
+        <iframe id="side" title="Aniai company page, its press section" tabindex="-1" style="width:${SIDE_W}px;height:${SIDE_H}px;transform:scale(${cS})"></iframe></div></div>`;
+  document.getElementById('box').appendChild(canvas);
+  document.getElementById('s-admin').appendChild(stage);
+  stage.style.transform = `scale(${aS})`;
+  fitted = canvas; FW = 1600; FH = 900;
+  side = document.getElementById('side');
+}
+function fit() {
+  const s = Math.min(innerWidth / FW, innerHeight / FH);
+  fitted.style.transform = `translate(${Math.round((innerWidth - FW * s) / 2)}px, ${Math.round((innerHeight - FH * s) / 2)}px) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- the site ---------- */
+// The site keeps its language in localStorage, which this origin shares with the reader's own visits: always English here.
+const english = () => { try { localStorage.setItem('aniai-lang', 'en') } catch {} };
+let win = null, doc = null, pendingLoad = null;
+function load() {
+  english();
+  if (pendingLoad) pendingLoad();
+  return new Promise(resolve => {
+    pendingLoad = resolve;
+    frame.onload = () => {
+      pendingLoad = null;
+      win = frame.contentWindow; doc = frame.contentDocument;
+      const st = doc.createElement('style');
+      // (the press admin's line about being a local preview is about the draft, not the tool: not on the card)
+      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + (SCENE === 'press' ? '#st{display:none!important}' : '');
+      doc.head.appendChild(st);
+      emulatePseudo();
+      watchRealPointer();
+      resolve();
+    };
+    frame.src = SITE + PAGES[SCENE];
+  });
+}
+
+// :hover, :focus and :active, as attributes a script can set: every rule that uses one is copied with the attribute in
+// its place, in the same @media block.
+const PSEUDO = [[/:focus-visible/g, '[data-e-focus]'], [/:focus-within/g, '[data-e-within]'], [/:focus(?![\w-])/g, '[data-e-focus]'], [/:hover/g, '[data-e-hover]'], [/:active/g, '[data-e-active]']];
+function emulatePseudo() {
+  const walk = (parent, rules) => {
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const r = rules[i];
+      if (r.selectorText === undefined) { if (r.cssRules) walk(r, r.cssRules); continue; }
+      if (!/:hover|:focus|:active/.test(r.selectorText)) continue;
+      let sel = r.selectorText;
+      for (const [re, to] of PSEUDO) sel = sel.replace(re, to);
+      try { parent.insertRule(sel + r.cssText.slice(r.selectorText.length), i + 1); } catch {}
+    }
+  };
+  for (const sheet of doc.styleSheets) { let rules; try { rules = sheet.cssRules; } catch { continue; } walk(sheet, rules); }
+}
+
+/* ---------- the pointer ---------- */
+let px = W * 0.9, py = H * 1.1, hovered = [];
+const at = (x, y) => doc && doc.elementFromPoint(Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y)));
+function setHover(el) {
+  const chain = [];
+  for (let e = el; e && e.nodeType === 1; e = e.parentElement) chain.push(e);
+  hovered.forEach(e => { if (!chain.includes(e)) e.removeAttribute('data-e-hover'); });
+  chain.forEach(e => e.setAttribute('data-e-hover', ''));
+  hovered = chain;
+  const link = chain.find(e => e.matches('a,button,label,input,textarea,[role=button]'));
+  cursor.classList.toggle('hand', !!link && !link.matches('input:not([type=checkbox]):not([type=radio]),textarea'));
+}
+function place(x, y) {
+  px = x; py = y;
+  cursor.style.transform = `translate(${x}px, ${y}px)`;
+  const el = at(x, y);
+  if (!el) return;
+  setHover(el);
+  const o = { clientX: x, clientY: y, bubbles: true, pointerType: 'mouse', isPrimary: true, view: win };
+  el.dispatchEvent(new win.PointerEvent('pointermove', o));
+  el.dispatchEvent(new win.MouseEvent('mousemove', o));
+}
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+async function move(x, y, ms = 700, curve = ease) {
+  const x0 = px, y0 = py, t0 = performance.now();
+  // a slight arc, as a hand moves
+  const bend = Math.hypot(x - x0, y - y0) * 0.08;
+  while (true) {
+    check();
+    const t = Math.min(1, (performance.now() - t0) / ms), k = curve(t), b = Math.sin(Math.PI * t) * bend;
+    place(x0 + (x - x0) * k + b, y0 + (y - y0) * k - b * 0.4);
+    if (t >= 1) return;
+    await frameTick();
+  }
+}
+const boxOf = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; };
+async function moveTo(el, ms, dx = 0, dy = 0) { const b = boxOf(el); await move(b.x + dx, b.y + dy, ms); }
+// Scrolls a scrolling box (the dialog, shorter than its form at 576) until el sits inside it, as a reader would.
+async function reveal(el, box, pad = 28) {
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const dy = r.bottom > b.bottom - pad ? r.bottom - (b.bottom - pad) : r.top < b.top + pad ? r.top - (b.top + pad) : 0;
+  if (Math.abs(dy) < 2) return;
+  box.scrollBy({ top: dy, behavior: 'smooth' });
+  await wait(Math.min(700, 260 + Math.abs(dy) * 1.2));
+}
+async function press(el) {
+  cursor.classList.add('down'); el.setAttribute('data-e-active', '');
+  await wait(110);
+  cursor.classList.remove('down'); el.removeAttribute('data-e-active');
+  el.click();
+}
+async function type(input, text, cps = 18) {
+  focus(input);
+  for (const ch of text) {
+    input.value += ch;
+    input.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await wait(1000 / cps * (0.6 + Math.random() * 0.8));
+  }
+}
+let focused = null;
+function focus(el) {
+  if (focused) { focused.removeAttribute('data-e-focus'); for (let e = focused.parentElement; e; e = e.parentElement) e.removeAttribute('data-e-within'); }
+  focused = el;
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  el.setAttribute('data-e-focus', '');
+  for (let e = el.parentElement; e; e = e.parentElement) e.setAttribute('data-e-within', '');
+}
+function showCursor(on) { cursor.classList.toggle('on', on); }
+
+/* ---------- time: every wait checks the take hasn't been stopped (a new cue, a real pointer) ---------- */
+let stopping = false, current = null;
+const frameTick = () => new Promise(r => requestAnimationFrame(r));
+function check() { if (stopping) throw 'abort'; }
+async function wait(ms) { const end = performance.now() + ms; while (performance.now() < end) { check(); await new Promise(r => setTimeout(r, Math.min(50, end - performance.now()))); } check(); }
+async function until(test, ms = 8000) { const end = performance.now() + ms; while (!test() && performance.now() < end) await wait(60); }
+
+/* ---------- the takes ---------- */
+const SET = {
+  // Where each take holds before its cue, and starts from.
+  async hero(first) { if (!first) await load(); },
+  // The page again from the start, so the take opens on the grill's intro (the hero's rendered turn) each time round.
+  async contact(first) { if (!first) await load(); },
+  async press(first) { if (!first) { seedPress(); await load(); } },
+};
+const TAKES = {
+  async hero() {
+    showCursor(false); px = W * 0.95; py = H * 0.55;
+    await wait(5200);
+    showCursor(true);
+    await move(W * 0.78, H * 0.42, 900);
+    await move(W * 0.55, H * 0.34, 1400);
+    await move(W * 0.36, H * 0.48, 1400);
+    await move(W * 0.48, H * 0.62, 1200);
+    await move(W * 0.70, H * 0.55, 1400);
+    await wait(500);
+    await move(W * 1.04, H * 0.62, 900);
+    showCursor(false);
+    await wait(1400);
+  },
+  async press() {
+    const f = doc.getElementById('f'), F = f.elements;
+    showCursor(true); px = W * 0.62; py = H * 0.7; place(px, py);
+    await wait(900);
+    // the link, pasted: the outlet comes from its address
+    await moveTo(F.url, 900, -boxOf(F.url).r.width * 0.2); await press(F.url); focus(F.url);
+    await wait(350);
+    F.url.value = PRESS_ADD.url; F.url.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await wait(900);
+    await moveTo(F.headline, 600, -boxOf(F.headline).r.width * 0.2); await press(F.headline);
+    await type(F.headline, PRESS_ADD.title, 26);
+    await wait(300);
+    await moveTo(F.date, 600, -boxOf(F.date).r.width * 0.15); await press(F.date); focus(F.date);
+    await wait(300);
+    F.date.value = PRESS_ADD.date; F.date.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await wait(500);
+    const en = f.querySelector('input[name=show][value=en]').closest('label');
+    await moveTo(en, 600); await wait(200); await press(en);
+    focus(null);
+    await wait(1600);
+    const save = doc.getElementById('save');
+    await moveTo(save, 700); await wait(250); await press(save);
+    await wait(700);
+    // where it went: the admin's list, and the company page beside it
+    const row = () => [...doc.querySelectorAll('#rows > li')].find(li => li.textContent.includes('$12M'));
+    await until(() => row(), 3000);
+    const r = row();
+    if (r) { await moveTo(r, 900, -boxOf(r).r.width * 0.2); await wait(1600); }
+    await wait(1800);
+    await move(W * 1.04, H * 0.55, 900);
+    showCursor(false);
+    await wait(1200);
+  },
+  async contact() {
+    const d = doc.getElementById('inquiry'), open = doc.querySelector('.p-hero [data-open=inquiry]');
+    // the grill turns into place and its copy comes in; then the pointer
+    let heroDone = false; win.__heroDone?.then(() => { heroDone = true; });
+    await until(() => heroDone, 9000);
+    await wait(1600);
+    showCursor(true); px = W * 0.45; py = H * 0.75; place(px, py);
+    await wait(700);
+    await moveTo(open, 900); await wait(300); await press(open);
+    await until(() => d.open);
+    await wait(650);
+    const fs = d.querySelector('fieldset[data-lang=en]') || d.querySelector('form');
+    const q = n => fs.querySelector(`[name=${n}]`);
+    const fill = [['first_name', 'Jamie'], ['last_name', 'Rivera'], ['email', 'jamie@burgerco.com'], ['phone', '(212) 555-0147'], ['company', 'Burger Co.'], ['job_title', 'Director of Operations'], ['city', 'New York'], ['state', 'NY']];
+    for (const [n, v] of fill) {
+      const el = q(n); if (!el) continue;
+      if (el.value) el.value = '';
+      await reveal(el, d);
+      await moveTo(el, 420, -boxOf(el).r.width * 0.25); await press(el);
+      await type(el, v);
+      await wait(120);
+    }
+    const chip = fs.querySelector('.chips .chip');
+    if (chip) { await reveal(chip, d); await moveTo(chip, 500); await press(chip); await wait(300); }
+    focus(null);
+    const send = d.querySelector('[type=submit]');
+    await reveal(send, d); await moveTo(send, 700); await wait(250); await press(send);
+    await wait(900);
+    await move(px + 160, py + 90, 800);
+    await until(() => { const done = d.querySelector('.done'); return done && !done.hidden; });
+    await wait(6500);
+    const x = d.querySelector('.done [data-close], .dlg-x');
+    if (x && x.offsetParent) { await moveTo(x, 700); await press(x); } else d.close();
+    await wait(1200);
+    // the site keeps what was sent; start the next take from an empty form
+    d.querySelector('form').reset();
+    d.scrollTop = 0;
+  },
+};
+
+/* ---------- the loop, held until cued ---------- */
+let cue = CUE ? null : Date.now();
+async function loop(reset) {
+  try {
+    if (reset) await SET[SCENE](false);
+    check();
+    if (cue === null || live) { showCursor(false); return; }
+    while (true) { await TAKES[SCENE](); await SET[SCENE](false); }
+  } catch (e) { if (e !== 'abort') console.error(e); }
+}
+// Stops the take that's playing (it throws at its next wait) and, unless told not to, starts again.
+async function restart(reset, start = true) {
+  stopping = true;
+  if (current) await current;
+  stopping = false;
+  focus(null); setHover(null); showCursor(false);
+  current = start ? loop(reset) : null;
+}
+addEventListener('message', e => {
+  if (e.origin !== location.origin) return;
+  if (e.data === 'proto:ping' && shown) announce();
+  if (e.data?.type !== 'proto:cue') return;
+  const start = typeof e.data.start === 'number' ? e.data.start : null;
+  if (start === cue) return;
+  cue = start;
+  if (ready) restart(true);
+});
+
+/* ---------- real input (the lightbox): a real pointer over the site takes over ---------- */
+let backTimer = 0, live = false;
+function watchRealPointer() {
+  const take = e => {
+    if (!e.isTrusted || e.pointerType === 'touch') return;
+    clearTimeout(backTimer);
+    if (live) return;
+    live = true; root.classList.add('live');
+    restart(false, false);
+  };
+  win.addEventListener('pointermove', take, { passive: true });
+  win.addEventListener('pointerdown', take, { passive: true });
+  doc.documentElement.addEventListener('pointerleave', () => {
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => { live = false; root.classList.remove('live'); if (ready) restart(true); }, 3000);
+  });
+}
+
+/* ---------- embedding ---------- */
+let ready = false, shown = false;
+const announce = () => { if (parent !== window) parent.postMessage({ type: 'proto:ready', scene: SCENE }, location.origin); };
+// press: the company page beside the admin, held on its press section
+const sideReady = SIDE ? new Promise(resolve => {
+  side.onload = () => {
+    const d = side.contentDocument, st = d.createElement('style');
+    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+    d.head.appendChild(st);
+    const sec = d.getElementById('press');
+    setTimeout(() => { if (sec) side.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + side.contentWindow.scrollY - 64); resolve(); }, 900);
+  };
+  side.src = SITE + 'company.html';
+}) : Promise.resolve();
+Promise.all([load(), sideReady]).then(async () => {
+  // the page's own entrance (loading cover, fonts) before the take's first frame
+  await new Promise(r => setTimeout(r, SCENE === 'hero' ? 300 : 1400));
+  await SET[SCENE](true);
+  ready = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => { shown = true; announce(); }));
+  if (cue !== null) current = loop(false);
+});
+</script>
+</body>
+</html>

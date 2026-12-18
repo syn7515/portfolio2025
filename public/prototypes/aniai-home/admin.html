@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aniai — Press</title>
+<meta name="claude:search" content="Internal admin page for the Aniai site draft's press section. Paste an article link (on the real site the headline, outlet and date are read from it), choose which language page shows it, and the card appears on the company page. A live preview shows the exact card; the dated list beside it can be filtered by language, edited and deleted with undo.">
+<meta name="robots" content="noindex, nofollow">
+<!-- where the site's server reads article links (server/press-meta.js). Missing there (the artifact) = fill by hand. -->
+<link rel="stylesheet" href="css/site.css?v=b1efc4f5">
+<script>try{const t=localStorage.getItem('aniai-theme');document.documentElement.dataset.scheme='light'/* light only (2026-12-14) */}catch(e){}</script>
+<link rel="preload" href="fonts/TimelessGroteskVF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE   a quiet internal tool in the site's own hand: plain Korean, nothing decorative
+   IDEA    a clippings desk: paste the link, file the clipping, see the card it turns into
+   PICTURE the live preview is the real .pr card from the company page, not a mock of it
+   COLOUR  site tokens only (white / zinc, dark through the same switches); coral only for errors
+   TYPE / LAYOUT  Timeless + SUIT from site.css; form and preview left (sticky), dated list right; one column under 960px */
+:root{--in-ring:color-mix(in srgb,var(--ink) 13%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px color-mix(in srgb,var(--sh) 7%,transparent),0 1px 1.5px color-mix(in srgb,var(--sh) 5%,transparent);--in-focus:0 0 0 1px color-mix(in srgb,var(--ink) 45%,transparent),0 0 0 4px color-mix(in srgb,var(--ink) 9%,transparent);--in-err:0 0 0 1px #FF5349,0 0 0 4px color-mix(in srgb,#FF5349 14%,transparent)}
+html[data-scheme=dark],html[data-theme=dark]:not([data-scheme=light]){--in-ring:color-mix(in srgb,var(--ink) 18%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px rgba(0,0,0,.35)}
+@media(prefers-color-scheme:dark){html:not([data-scheme=light]):not([data-theme=light]){--in-ring:color-mix(in srgb,var(--ink) 18%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px rgba(0,0,0,.35)}}
+body.adm{font-size:15px;line-height:1.55}
+body.adm::after{display:none}
+.aw{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .aw{display:flex;align-items:center;gap:14px;height:60px}
+.top .nm{padding-left:14px;border-left:1px solid var(--line);font-size:15px;font-weight:600;line-height:20px;color:var(--ink)}
+.top .go{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);text-decoration:none;transition:color .15s}
+.top .go:hover{color:var(--ink)}
+main{padding-block:clamp(28px,4vw,56px) 120px}
+.st{margin:0 0 28px;padding:12px 16px;border-radius:8px;background:var(--ph);font-size:14px;color:var(--mute)}
+.st[data-tone=warn]{color:var(--ink);box-shadow:inset 3px 0 0 #FF5349}
+.st[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:start}
+.side{position:sticky;top:92px}
+h1,h2{font-size:22px;font-weight:700;letter-spacing:-.015em;line-height:1.3;margin:0}
+/* form */
+form{margin-top:20px}
+.fs{border:0;margin:0;padding:0;min-width:0}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0 0 14px;padding:0;border:0}
+.fl{padding:0;font-size:13px;font-weight:500;color:var(--mute)}
+.f input,.f textarea{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:0;border-radius:6px;background:var(--bg);box-shadow:var(--in-sh);color:var(--ink);font:15px/1.5 var(--body);outline:none;transition:box-shadow .15s;-webkit-appearance:none;appearance:none}
+.f textarea{height:auto;min-height:68px;padding:9px 12px;resize:none;field-sizing:content}
+.f input::placeholder,.f textarea::placeholder{color:var(--faint);opacity:1}
+.f input:focus,.f textarea:focus{box-shadow:var(--in-focus)}
+.f input[type=date]{max-width:200px}
+form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
+@media(pointer:coarse){.f input,.f textarea{font-size:16px}}
+.seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--ph)}
+.seg label{flex:1;position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--mute);white-space:nowrap;transition:background-color .15s,color .15s,box-shadow .15s,scale .16s var(--ease-out)}
+.seg label:active span{scale:.97}
+.seg input:checked+span{background:var(--bg);color:var(--ink);box-shadow:var(--in-sh)}
+.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
+@media(hover:hover) and (pointer:fine){.seg label:hover input:not(:checked)+span{color:var(--ink)}}
+.seg .c{color:var(--faint);font-variant-numeric:tabular-nums}
+.hint{margin:2px 0 0;font-size:12.5px;color:var(--faint)}
+.hint[hidden]{display:none}
+/* what the server read from the link */
+.auto{display:flex;align-items:flex-start;gap:7px;margin:-8px 0 14px;font-size:12.5px;line-height:1.45;color:var(--faint)}
+.auto[hidden]{display:none}
+.auto[data-s=done]{color:var(--mute)}
+.auto .spin{flex:none;box-sizing:border-box;width:11px;height:11px;border-radius:50%;border:1.5px solid currentColor;border-right-color:transparent;margin-top:3.5px;animation:adm-spin .7s linear infinite}
+.auto svg{flex:none;margin-top:3px;color:var(--ink)}
+@keyframes adm-spin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.auto .spin{animation:adm-pulse 1.2s ease-in-out infinite}@keyframes adm-pulse{50%{opacity:.35}}}
+.err{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#FF5349}
+.err[hidden]{display:none}
+.acts{display:flex;gap:8px;margin-top:20px}
+.acts .btn{height:42px;font-size:15px}
+.acts #save{flex:1}
+.acts .btn[hidden]{display:none}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+/* preview: the company page card, one column */
+.pv{margin-top:40px}
+.pv-l{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--mute)}
+.pv .pr-list{grid-template-columns:minmax(0,1fr)}
+.pv .ph{color:var(--faint)}
+.pv[data-l=en] .pr{font-weight:440}.pv[data-l=en] .pr-t{font-weight:560}
+/* list */
+.lh{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.lh .seg{flex:0 1 360px}
+.note{margin:10px 0 20px;font-size:13px;color:var(--faint)}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:16px 12px;border-bottom:1px solid var(--line);transition:background-color .2s}
+.row.on{background:var(--ph)}
+.r-d{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-o{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);line-height:24px}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:12px;color:var(--mute);white-space:nowrap}
+.r-t{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.45;color:var(--ink);text-wrap:pretty}
+.r-t a{color:inherit;text-decoration:none}
+.r-t .nw{white-space:nowrap}
+.r-t a .ext-i{margin-left:6px;vertical-align:1px;color:var(--faint);transition:color .15s}
+@media(hover:hover) and (pointer:fine){.r-t a:hover{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}.r-t a:hover .ext-i{color:var(--ink)}}
+.r-x{margin:6px 0 0;font-size:13px;color:#FF5349}
+.r-a{display:flex;gap:2px;margin-right:-6px}
+.r-a button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 10px;border-radius:6px;font-size:13.5px;color:var(--mute);transition:background-color .15s,color .15s,scale .16s var(--ease-out)}
+.r-a button:active{scale:.94}
+.r-a button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.r-a button:disabled{opacity:.35;cursor:default}
+@media(hover:hover) and (pointer:fine){.r-a button:not(:disabled):hover{background:var(--hover);color:var(--ink)}}
+.fold{padding:9px 12px;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--faint)}
+.empty{margin:0;padding:40px 12px;font-size:14px;color:var(--faint);border-bottom:1px solid var(--line)}
+.empty[hidden]{display:none}
+/* toast */
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;translate:-50% 0;box-shadow:0 8px 24px -8px rgb(0 0 0 / .3);animation:t-in .24s var(--ease-out)}
+.toast[hidden]{display:none}
+.toast.out{animation:t-out .16s ease-in forwards}
+.toast button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--bg);transition:background-color .15s,scale .16s var(--ease-out)}
+.toast button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+.toast button:active{scale:.96}
+.toast button:focus-visible{outline:2px solid var(--bg);outline-offset:1px}
+.toast button[hidden]{display:none}
+.toast:not(:has(button:not([hidden]))){padding-right:18px}
+@keyframes t-in{from{opacity:0;translate:-50% 8px}}
+@keyframes t-out{to{opacity:0;translate:-50% 4px}}
+@media(prefers-reduced-motion:reduce){.toast,.toast.out{animation-name:t-fade}@keyframes t-fade{from{opacity:0}}.toast.out{animation:none;opacity:0}}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}.pv{margin-top:32px}}
+@media(max-width:600px){
+  .top .go span{display:none}
+  .row{padding-inline:4px;gap:2px 12px}
+  .row .r-m{display:contents}
+  .row .r-o{grid-column:1;grid-row:1}
+  .row .r-a{grid-column:2;grid-row:1}
+  .row :is(.r-t,.r-x){grid-column:1 / -1}
+  .lh .seg{flex-basis:100%}
+}
+  .unlock{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 20px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));font-size:14px;color:var(--mute)}
+  .unlock[hidden]{display:none}.unlock .ul-i{flex:none;color:var(--ink)}
+  .pw-locked #save{background:color-mix(in srgb,var(--ink) 12%,var(--bg));color:var(--mute);border-color:transparent}
+  .pw-locked #rows button[data-act]{opacity:.4}
+  /* (2026-12-17 "the locked state clearer below it, with a fade") locked: everything under the bar fades back and cannot be touched; the bar
+     itself steps forward (a stronger panel, the field first in line). Unlocking brings the page up */
+  .aw .grid{transition:opacity .4s var(--ease-out,ease-out),filter .4s}
+  .pw-locked .aw .grid{opacity:.28;filter:grayscale(1);pointer-events:none;user-select:none}
+  .pw-locked .unlock{background:color-mix(in srgb,var(--ink) 7%,var(--bg));color:var(--ink);padding:16px 18px;font-size:15px}
+  .relock{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;padding:6px 8px;cursor:pointer;margin-right:8px}.relock:hover{color:var(--ink)}.relock[hidden]{display:none}.relock{margin-left:auto}.relock:not([hidden])+.go{margin-left:0}.unlock .ul-t{flex:1 1 260px}.unlock input{box-sizing:border-box;width:140px;height:36px;padding:0 12px;border:0;border-radius:6px;background:var(--bg);box-shadow:var(--in-sh);color:var(--ink);font:15px/1.5 var(--body);outline:none;transition:box-shadow .15s;-webkit-appearance:none;appearance:none}.unlock input::placeholder{color:var(--faint);opacity:1}.unlock input:focus{box-shadow:var(--in-focus)}.unlock .btn{height:36px}@media(pointer:coarse){.unlock input{font-size:16px}} /* (2026-12-17 "the password field matching the other fields") same field style as the form's */.unlock .ul-e{flex-basis:100%;color:#d9332b;font-size:13px}.unlock .ul-e:empty{display:none}
+  .unlock.shake{animation:ul-shake .32s}@keyframes ul-shake{25%{translate:-4px}50%{translate:4px}75%{translate:-2px}}
+</style>
+</head>
+<body class="adm">
+
+<header class="top">
+  <div class="aw">
+    <a class="logo" href="index.html" aria-label="Aniai home"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
+    <span class="nm">Press</span>
+    <button class="relock" id="relock" type="button" hidden>Lock</button>
+    <a class="go" href="company.html#press" aria-label="View on company page"><span>View on company page</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></a>
+  </div>
+</header>
+
+<main class="aw">
+  <p class="st" id="st" role="status" hidden></p>
+  <form class="unlock" id="unlock" autocomplete="off"><svg class="ul-i" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg><span class="ul-t">Enter the password to add, edit, delete or reorder articles.</span>
+    <input type="password" id="pw" inputmode="numeric" aria-label="Password" placeholder="Password"><button class="btn" type="submit">Unlock</button><span class="ul-e" id="ul-e" role="alert"></span></form>
+  <div class="grid">
+    <section class="side" aria-labelledby="f-h">
+      <h1 id="f-h">Add an article</h1>
+      <form id="f" novalidate autocomplete="off">
+        <fieldset class="fs" id="fs">
+          <label class="f"><span class="fl">Article link</span><input name="url" type="url" inputmode="url" placeholder="https://" required spellcheck="false" aria-describedby="auto"></label>
+          <p class="auto" id="auto" role="status" hidden></p>
+          <label class="f"><span class="fl">Outlet</span><input name="outlet" required placeholder="e.g. TechCrunch"></label>
+          <label class="f"><span class="fl">Headline</span><textarea name="headline" rows="2" required placeholder="As it appears in the article"></textarea></label>
+          <label class="f"><span class="fl">Date</span><input name="date" type="date" required></label>
+          <fieldset class="f">
+            <legend class="fl">Show on</legend>
+            <div class="seg">
+              <label><input type="radio" name="show" value="ko" checked><span>Korean</span></label>
+              <label><input type="radio" name="show" value="en"><span>English</span></label>
+              <label><input type="radio" name="show" value="both"><span>Both</span></label>
+            </div>
+            <p class="hint">Articles in Korean can’t go on the English page.</p>
+          </fieldset>
+          <p class="err" id="err" role="alert" hidden></p>
+          <div class="acts">
+            <button class="btn" type="submit" id="save">Add</button>
+            <button class="btn ghost" type="button" id="cancel" hidden>Cancel</button>
+          </div>
+        </fieldset>
+      </form>
+      <div class="pv" id="pv-box">
+        <p class="pv-l">On the company page</p>
+        <ul class="pr-list" id="pv"></ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="l-h">
+      <div class="lh">
+        <h2 id="l-h">Articles</h2>
+        <div class="seg" role="radiogroup" aria-label="View">
+          <label><input type="radio" name="flt" value="all" checked><span>All <b class="c" data-c="all"></b></span></label>
+          <label><input type="radio" name="flt" value="ko"><span>Korean page <b class="c" data-c="ko"></b></span></label>
+          <label><input type="radio" name="flt" value="en"><span>English page <b class="c" data-c="en"></b></span></label>
+        </div>
+      </div>
+      <p class="note">The company page shows the three newest first; the rest open under ‘More’.</p>
+      <ol class="rows" id="rows"></ol>
+      <p class="empty" id="empty">Loading…</p>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="undo" hidden>Undo</button></div>
+
+<script src="js/press.js?v=f38bc503"></script>
+<script>
+{
+  const P = window.AniaiPress;
+  const $ = s => document.querySelector(s);
+  const f = $('#f'), F = f.elements, fs = $('#fs'), st = $('#st'), err = $('#err'), save = $('#save'), cancel = $('#cancel');
+  const head = $('#f-h'), pv = $('#pv'), pvBox = $('#pv-box'), rowsEl = $('#rows'), empty = $('#empty');
+  const EXT = '<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg>';
+  const SHOW = { ko: 'Korean', en: 'English', both: 'Both' };
+
+  let col = null, items = [], raw = {}, editing = null, canWrite = true, loaded = false, busy = false, filter = 'all';
+
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
+  const say = (text, tone) => { st.textContent = text || ''; st.hidden = !text; st.dataset.tone = tone || '' };
+  F.date.value = today(); F.date.dataset.auto = '1'; f.dataset.langAuto = '1';
+
+  // tidy a pasted link: https only, no tracking parameters
+  function cleanUrl(v) {
+    v = v.trim(); if (!v) return '';
+    if (/^http:\/\//i.test(v)) v = 'https://' + v.slice(7);
+    else if (!/^[a-z]+:\/\//i.test(v) && /^[\w-]+(\.[\w-]+)+/.test(v)) v = 'https://' + v;
+    try {
+      const u = new URL(v);
+      [...u.searchParams.keys()].forEach(k => { if (/^(utm_|fbclid$|gclid$|igshid$)/i.test(k)) u.searchParams.delete(k) });
+      return u.href;
+    } catch (e) { return v }
+  }
+  const val = () => ({ url: cleanUrl(F.url.value), outlet: F.outlet.value.trim(), title: F.headline.value.replace(/\s+/g, ' ').trim(), date: F.date.value, lang: F.show.value });
+
+  // returns the first problem as a sentence, and marks the fields
+  function check(v) {
+    const badUrl = !!v.url && !/^https:\/\/[^\s/]+\.[^\s]+/.test(v.url);
+    const dup = !!v.url && items.some(it => it.url === v.url && it.id !== editing);
+    const en = v.lang !== 'ko';
+    const koT = en && P.HANGUL.test(v.title), koO = en && P.HANGUL.test(v.outlet);
+    F.url.setCustomValidity(badUrl || dup ? 'x' : '');
+    F.headline.setCustomValidity(koT ? 'x' : '');
+    F.outlet.setCustomValidity(koO ? 'x' : '');
+    if (!v.url || !v.outlet || !v.title || !v.date) return 'Fill in the empty fields.';
+    if (badUrl) return 'The article link has to start with https://.';
+    if (dup) return 'This article is already in the list. Edit it there.';
+    if (koT || koO) return 'The English page can’t show Korean. Show it on ‘Korean’, or use the English outlet and headline.';
+    return '';
+  }
+  const hint = document.querySelector('.hint');
+  // the Korean-on-English error repeats the hint under the switch, so the hint steps aside while it shows
+  const showErr = m => { err.textContent = m; err.hidden = !m; hint.hidden = m.startsWith('The English page can') };
+
+  function preview() {
+    const v = val();
+    const li = P.card({ url: v.url, outlet: v.outlet || 'Outlet', title: v.title || 'The headline goes here', date: v.date || '' });
+    if (!v.outlet) li.querySelector('.pr-o').classList.add('ph');
+    if (!v.title) li.querySelector('.pr-a').classList.add('ph');
+    pvBox.dataset.l = v.lang === 'en' || (v.lang === 'both' && !P.HANGUL.test(v.title)) ? 'en' : 'ko';
+    pv.replaceChildren(li);
+  }
+
+  // the outlet fills itself from the link's address, but never over something typed by hand
+  F.url.addEventListener('input', () => {
+    const g = P.guessOutlet(cleanUrl(F.url.value));
+    if (g && (!F.outlet.value.trim() || F.outlet.dataset.auto === '1')) { F.outlet.value = g; F.outlet.dataset.auto = '1' }
+  });
+  F.url.addEventListener('blur', () => { const c = cleanUrl(F.url.value); if (c !== F.url.value) { F.url.value = c; preview() } });
+  F.outlet.addEventListener('input', () => { F.outlet.dataset.auto = '' });
+
+  /* ---- reading the headline and date from the link ----
+     Only where the site's own server answers at <meta name=press-meta> (the real site, or `node server/dev.mjs`):
+     the artifact has no server, so there the probe fails quietly and the fields stay manual.
+     A field the server filled stays "auto" (dataset.auto) until someone types in it; only auto or empty fields are ever filled. */
+  const autoEl = $('#auto');
+  const META = (document.querySelector('meta[name=press-meta]') || {}).content || '';
+  const OK = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5"/></svg>';
+  const IDLE = 'Paste a link and the headline and date are read from the article.';
+  let metaOn = false, metaCtl = null, metaFor = '', metaTimer = 0;
+  // a particle after the last field name (Korean original)
+  const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c <= 11171 && c % 28 ? a : b) };
+  function setAuto(text, state) {
+    autoEl.dataset.s = state || '';
+    autoEl.replaceChildren();
+    if (state === 'busy') { const i = document.createElement('i'); i.className = 'spin'; i.setAttribute('aria-hidden', 'true'); autoEl.append(i) }
+    if (state === 'done') autoEl.insertAdjacentHTML('beforeend', OK);
+    autoEl.append(text || '');
+    autoEl.hidden = !text;
+  }
+  const idle = () => setAuto(metaOn ? IDLE : '');
+  function readSoon() {
+    clearTimeout(metaTimer);
+    if (!metaOn) return;
+    const u = cleanUrl(F.url.value);
+    // an article link has a path; a bare domain is still being typed
+    if (!/^https:\/\/[^\s/]+\.[^\s/]+\/\S/.test(u)) { if (metaCtl) { metaCtl.abort(); metaCtl = null } metaFor = ''; idle(); return }
+    if (u === metaFor) return;
+    metaTimer = setTimeout(() => readMeta(u), 350);
+  }
+  async function readMeta(u) {
+    if (metaCtl) metaCtl.abort();
+    const ctl = metaCtl = new AbortController();
+    metaFor = u;
+    setAuto('Reading the headline and date…', 'busy');
+    let j = null;
+    try {
+      const r = await fetch(META + (META.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(u), { signal: ctl.signal, headers: { accept: 'application/json' } });
+      j = await r.json();
+    } catch (e) { if (e && e.name === 'AbortError') return }
+    if (ctl !== metaCtl) return;
+    metaCtl = null;
+    if (!j || !j.ok) {
+      const e = j && j.error || '';
+      setAuto(/^http_(404|410)$/.test(e) ? 'There’s no article at this link. It may have been taken down, or the link is wrong.'
+        : e === 'timeout' ? 'The article’s site isn’t answering. Fill it in by hand.'
+        : 'Couldn’t read this link. Fill it in by hand.', 'fail');
+      return;
+    }
+    fill(j);
+  }
+  function fill(j) {
+    const title = String(j.title || '').replace(/\s+/g, ' ').trim();
+    const outlet = String(j.outlet || '').replace(/\s+/g, ' ').trim();
+    const date = P.DATE.test(j.date || '') ? j.date : '';
+    const got = [], kept = [];
+    const put = (el, v, name) => {
+      if (!v) return;
+      if (!el.value.trim() || el.dataset.auto === '1') { el.value = v; el.dataset.auto = '1'; got.push(name) } else if (el.value.trim() !== v) kept.push(name);
+    };
+    // the curated name from the link's address (press.js OUTLETS) beats the page's own site name
+    if (!P.guessOutlet(cleanUrl(F.url.value))) put(F.outlet, outlet, 'Outlet');
+    put(F.headline, title, 'Headline');
+    put(F.date, date, 'Date');
+    if (f.dataset.langAuto === '1' && (j.lang === 'ko' || j.lang === 'en')) f.querySelector(`input[name=show][value="${j.lang}"]`).checked = true;
+    preview();
+    if (f.classList.contains('tried')) showErr(check(val()));
+    const miss = [title ? '' : 'Headline', date ? '' : 'Date'].filter(Boolean);
+    let m = got.length ? got.join(' and ') + ' read from the article.' : (kept.length ? '' : 'Couldn’t find a headline or date in the article. Fill them in by hand.');
+    if (kept.length) m += (m ? ' ' : '') + kept.join(' and ') + ' kept as you wrote it.';
+    if (got.length && miss.length) m += ' ' + miss.join(' and ') + ' not found.';
+    setAuto(m, got.length ? 'done' : 'fail');
+  }
+  F.url.addEventListener('input', readSoon);
+  F.url.addEventListener('blur', readSoon);
+  F.headline.addEventListener('input', () => { F.headline.dataset.auto = '' });
+  F.date.addEventListener('input', () => { F.date.dataset.auto = '' });
+  f.querySelectorAll('input[name=show]').forEach(r => r.addEventListener('change', () => { f.dataset.langAuto = '' }));
+  if (META) fetch(META, { headers: { accept: 'application/json' } })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && j.service === 'press-meta') { metaOn = true; if (!editing && canWrite) { idle(); readSoon() } } })
+    .catch(() => {});
+  f.addEventListener('input', () => { preview(); if (f.classList.contains('tried')) showErr(check(val())) });
+  f.addEventListener('change', () => { preview(); if (f.classList.contains('tried')) showErr(check(val())) });
+  f.addEventListener('keydown', e => { if (e.key === 'Escape' && editing) { e.preventDefault(); reset() } });
+
+  function setBusy(on) { busy = on; save.disabled = on || !canWrite; save.setAttribute('aria-busy', on); save.textContent = on ? 'Saving…' : !unlocked() ? (editing ? 'Unlock to save' : 'Unlock to add') : editing ? 'Save' : 'Add' }
+
+  function writeFailed(e) {
+    const code = e && e.code;
+    if (code === 'invalid_argument') { lock('Couldn’t save: only editors can add and edit articles.'); return }
+    if (code === 'quota_exceeded') { showErr('Storage is full. Delete older articles and try again.'); return }
+    showErr('Couldn’t save. Try again in a moment.');
+  }
+
+  const PW_H = '0000000000000000000000000000000000000000000000000000000000000000'; /* blanked in the portfolio copy */
+  // (2026-12-17 "a password on adding" -> "on every button: order, edit, delete") one unlock for every change, once per browser session.
+  // A light gate, not real security (the page can be read); who may write is still decided by the artifact (owners/editors only)
+  const unlocked = () => sessionStorage.getItem('aniai-press-ok') === '1';
+  const ub = document.getElementById('unlock'), pwI = document.getElementById('pw'), ue = document.getElementById('ul-e');
+  const rl = document.getElementById('relock');
+  // locked: the bar shows, the page is marked (save and list actions look locked), the save label says what is needed
+  const showUnlock = () => { const u = unlocked(); ub.hidden = u; const g = document.querySelector('.aw .grid'); if (g) g.inert = !u; rl.hidden = !u; document.body.classList.toggle('pw-locked', !u); if (!busy) setBusy(false) };
+  rl.addEventListener('click', () => { sessionStorage.removeItem('aniai-press-ok'); showUnlock(); pwI.focus() });
+  function needPw() { ue.textContent = 'Unlock with the password first.'; ub.classList.remove('shake'); void ub.offsetWidth; ub.classList.add('shake'); pwI.focus() }
+  ub.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = new TextEncoder().encode('aniai-press:' + pwI.value.trim());
+    const hx = [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hx !== PW_H) { ue.textContent = pwI.value ? 'That isn’t the password.' : 'Enter the password.'; pwI.select(); return }
+    sessionStorage.setItem('aniai-press-ok', '1'); pwI.value = ''; ue.textContent = ''; showUnlock(); toast('Unlocked until you close this tab.');
+  });
+  showUnlock(); if (!unlocked()) setTimeout(() => pwI.focus({ preventScroll: true }), 300);
+  const grid = document.querySelector('.aw .grid'); if (grid) grid.inert = !unlocked();
+  // list buttons (edit, delete, move...) wait for the unlock too: caught before the list's own handler
+  document.getElementById('rows').addEventListener('click', e => { if (!unlocked() && e.target.closest('button[data-act]')) { e.preventDefault(); e.stopImmediatePropagation(); needPw() } }, true);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy || !canWrite) return;
+    f.classList.add('tried');
+    const v = val(), m = check(v);
+    showErr(m);
+    if (m) { const bad = f.querySelector(':invalid'); (bad || F.url).focus(); return }
+    if (!col) { showErr('Can’t save right now.'); return }
+    if (!unlocked()) { needPw(); return }
+
+    const now = new Date().toISOString();
+    const was = editing;
+    const body = { ...v, created: (was && raw[was] && raw[was].created) || now, updated: now };
+    setBusy(true);
+    try {
+      await (was ? col.doc(was) : col.doc()).set(body);
+      reset();
+      toast(was ? 'Saved' : 'Added. It’s on the company page now.');
+    } catch (e2) { writeFailed(e2) }
+    setBusy(false);
+  });
+
+  function reset() {
+    editing = null;
+    f.reset(); f.classList.remove('tried'); F.outlet.dataset.auto = ''; F.headline.dataset.auto = ''; F.date.dataset.auto = '1'; f.dataset.langAuto = '1';
+    clearTimeout(metaTimer); if (metaCtl) { metaCtl.abort(); metaCtl = null } metaFor = ''; idle();
+    [F.url, F.outlet, F.headline].forEach(x => x.setCustomValidity(''));
+    F.date.value = today();
+    head.textContent = 'Add an article'; cancel.hidden = true; showErr('');
+    setBusy(false); preview(); renderList();
+  }
+  cancel.addEventListener('click', reset);
+
+  function edit(id) {
+    const it = items.find(x => x.id === id); if (!it) return;
+    editing = id;
+    F.url.value = it.url; F.outlet.value = it.outlet; F.outlet.dataset.auto = ''; F.headline.value = it.title; F.date.value = it.date;
+    F.headline.dataset.auto = ''; F.date.dataset.auto = ''; f.dataset.langAuto = '';
+    clearTimeout(metaTimer); if (metaCtl) { metaCtl.abort(); metaCtl = null } metaFor = it.url; idle();
+    f.querySelector(`input[name=show][value="${it.lang || 'ko'}"]`).checked = true;
+    head.textContent = 'Edit article'; cancel.hidden = false; f.classList.remove('tried'); showErr('');
+    setBusy(false); preview(); renderList();
+    if (matchMedia('(max-width:960px)').matches) head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    F.headline.focus({ preventScroll: true });
+  }
+
+  async function remove(id) {
+    if (!col || !canWrite) return;
+    const body = raw[id]; if (!body) return;
+    try {
+      await col.doc(id).delete();
+      if (editing === id) reset();
+      toast('Deleted', async () => { await col.doc(id).set(body) });
+    } catch (e) { writeFailed(e) }
+  }
+
+  /* ---- list ---- */
+  function why(it) {
+    if (!it.url.startsWith('https://')) return 'No https:// link:';
+    if (!it.outlet || !it.title || !P.DATE.test(it.date) || !it.lang) return 'Empty fields:';
+    return 'Korean on the English page:';
+  }
+  function row(it) {
+    const li = document.createElement('li'); li.className = 'row' + (it.id === editing ? ' on' : ''); li.dataset.id = it.id;
+    const d = document.createElement('span'); d.className = 'r-d'; d.textContent = P.dateText(it.date) || 'No date';
+    const m = document.createElement('div'); m.className = 'r-m';
+    const o = document.createElement('div'); o.className = 'r-o';
+    const on = document.createElement('span'); on.textContent = it.outlet || 'No outlet';
+    const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = SHOW[it.lang] || 'No page';
+    o.append(d, on, tg);
+    const t = document.createElement('p'); t.className = 'r-t';
+    if (it.url.startsWith('https://')) {
+      const a = document.createElement('a'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+      // the last word and the ↗ stay on one line, so the icon never wraps alone
+      const words = (it.title || it.url).split(' '), last = document.createElement('span');
+      last.className = 'nw'; last.textContent = words.pop();
+      a.append(words.length ? words.join(' ') + ' ' : '', last);
+      last.insertAdjacentHTML('beforeend', EXT); a.insertAdjacentHTML('beforeend', '<span class="sr"> (opens in a new tab)</span>'); t.append(a);
+    } else t.textContent = it.title || 'No headline';
+    m.append(o, t);
+    if (!it.ok) { const x = document.createElement('p'); x.className = 'r-x'; x.textContent = why(it) + ' not on the company page.'; m.append(x) }
+    const a = document.createElement('div'); a.className = 'r-a';
+    for (const [act, label] of [['edit', 'Edit'], ['del', 'Delete']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.act = act; b.textContent = label; b.disabled = !canWrite;
+      b.setAttribute('aria-label', `${it.title || 'Articles'} ${label}`); a.append(b);
+    }
+    li.append(m, a);
+    return li;
+  }
+  function renderList() {
+    const ko = P.forLang(items, 'ko'), en = P.forLang(items, 'en');
+    const c = { all: items.length, ko: ko.length, en: en.length };
+    document.querySelectorAll('[data-c]').forEach(b => { b.textContent = loaded ? c[b.dataset.c] : '' });
+    const view = filter === 'ko' ? ko : filter === 'en' ? en : items;
+    // keep keyboard focus on the same button across a redraw
+    const fe = document.activeElement, fid = fe && fe.closest && fe.closest('.row') && fe.closest('.row').dataset.id, fact = fe && fe.dataset && fe.dataset.act;
+    const out = [];
+    view.forEach((it, i) => {
+      out.push(row(it));
+      if (filter !== 'all' && i === 2 && view.length > 3) { const fo = document.createElement('li'); fo.className = 'fold'; fo.textContent = 'Shown first down to here · the rest under ‘More’'; out.push(fo) }
+    });
+    rowsEl.replaceChildren(...out);
+    if (fid && fact) { const b = rowsEl.querySelector(`.row[data-id="${CSS.escape(fid)}"] [data-act="${fact}"]`); if (b) b.focus({ preventScroll: true }) }
+    empty.hidden = loaded ? view.length > 0 : false;
+    if (loaded && !view.length) empty.textContent = items.length
+      ? (filter === 'en' ? 'Nothing on the English page yet: it shows placeholder cards for now.' : 'Nothing on the Korean page yet: it shows placeholder cards for now.')
+      : 'No articles yet: the company page shows placeholder cards for now.';
+  }
+  rowsEl.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const id = b.closest('.row').dataset.id;
+    b.dataset.act === 'edit' ? edit(id) : remove(id);
+  });
+  document.querySelectorAll('input[name=flt]').forEach(r => r.addEventListener('change', () => { filter = r.value; renderList() }));
+
+  /* ---- toast with undo ---- */
+  const tEl = $('#toast'), tTxt = $('#toast-t'), undo = $('#undo');
+  let tTimer = 0, undoFn = null;
+  function hideToast() {
+    clearTimeout(tTimer); undoFn = null;
+    if (tEl.hidden) return;
+    tEl.classList.add('out');
+    setTimeout(() => { tEl.hidden = true; tEl.classList.remove('out') }, 160);
+  }
+  function toast(text, fn) {
+    clearTimeout(tTimer);
+    tTxt.textContent = text; undoFn = fn || null; undo.hidden = !fn;
+    tEl.classList.remove('out'); tEl.hidden = false;
+    tTimer = setTimeout(hideToast, fn ? 8000 : 2800);
+  }
+  undo.addEventListener('click', async () => {
+    const fn = undoFn; hideToast(); if (!fn) return;
+    try { await fn(); setTimeout(() => toast('Undone'), 180) } catch (e) { setTimeout(() => toast('Couldn’t undo'), 180) }
+  });
+
+  /* ---- connect ---- */
+  function lock(msg) {
+    canWrite = false; fs.disabled = true; save.disabled = true;
+    metaOn = false; setAuto('');
+    if (msg) say(msg, 'warn');
+    renderList();
+  }
+  preview(); renderList();
+  const slow = setTimeout(() => { if (!loaded) say('Couldn’t load the articles yet. Check your connection.', 'warn') }, 10000);
+  P.openDb().then(async db => {
+    if (!db) {
+      clearTimeout(slow); loaded = true;
+      lock('Sign in to see and add articles.');
+      empty.textContent = 'Can’t open the articles.'; empty.hidden = false;
+      return;
+    }
+    col = db.collection('press');
+    if (db.local) say('Preview: articles added here are kept in this browser only.');
+    const user = await P.openUser();
+    if (user) { try { if (await user.canEdit() === false) lock('View only: only editors can add and edit articles.') } catch (e) {} }
+    col.onSnapshot(qs => {
+      raw = {}; qs.docs.forEach(d => { raw[d.id] = d.data() });
+      items = P.rows(qs);
+      if (!qs.metadata.fromCache && !loaded) { loaded = true; clearTimeout(slow); if (st.dataset.tone === 'warn' && canWrite) say('') }
+      if (qs.docs.length) loaded = true;
+      // the article being edited was deleted somewhere else
+      if (editing && !raw[editing]) { reset(); toast('The article you were editing was deleted elsewhere') }
+      renderList();
+    }, () => { clearTimeout(slow); loaded = true; say('Couldn’t load the articles. Reload the page.', 'warn'); renderList() });
+  });
+}
+</script>
+</body>
+</html>

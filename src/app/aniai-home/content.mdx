@@ -1,0 +1,52 @@
+import LabelIndicatorCarousel from '@/components/ui/label_indicator_carousel'
+import InlineLinkPreview from '@/components/ui/inline-link-preview'
+import AniaiSiteDemo from '@/components/ui/aniai-site-demo'
+
+{/*
+  DRAFT, before the site ships. Visual first: the cards carry it, the text only points at them. All the text up top, two
+  paragraphs with no divider, and only the cards below it: the pages, then the contact form.
+  - Live cards frame the site itself (public/prototypes/aniai-site.html and aniai-responsive.html over the copy in
+    public/prototypes/aniai-home, refreshed with scripts/sync-aniai-site.sh).
+  - Left out on purpose: the home page's footage grid (another company's test clips until Aniai's own are shot) and the
+    company page's press and offices (placeholders).
+  - After launch: the launch date, and what changed for the company. The CONTACT caption names the effect it was
+    designed for; swap in a measured one (inquiries, time to first reply) once there is one.
+*/}
+
+<div className="max-w-[var(--content-w)] mx-auto">
+
+<InlineLinkPreview href="https://www.aniai.ai/" explanation="Aniai; a startup specialized in kitchen automation" smallViewportDescriptionPosition="top"><em>Aniai</em></InlineLinkPreview> builds robots for commercial kitchens in New York and Seoul. I redesigned its website to say where the brand is headed, toward kitchens where people and robots cook side by side, rather than only what it sells today.
+
+The home page leads with that vision, the product page renders Alpha Grill from its engineering CAD, and the details keep to the same restraint. I built it directly in code, which made every direction cheap to try; most of the design was deciding what to cut.
+
+<div className="w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] my-16 sm:my-20">
+  <LabelIndicatorCarousel
+    showIndicators={false}
+    items={[
+      {
+        label: "HOME",
+        caption: "A kitchen modeled in code and drawn as ASCII, brightening faintly under the pointer",
+        content: <AniaiSiteDemo scene="hero" />
+      },
+      {
+        label: "RESPONSIVE",
+        caption: "One page, laid out for a desktop and for a phone",
+        content: <AniaiSiteDemo scene="responsive" />
+      },
+      {
+        label: "CONTACT",
+        caption: "Booking a demo is one short form, and the sender knows at once that it went through",
+        content: <AniaiSiteDemo scene="contact" />
+      },
+      {
+        label: "PRESS",
+        caption: "Paste a link and the article is on the company page, with no developer in between",
+        content: <AniaiSiteDemo scene="press" />
+      },
+    ]}
+  />
+</div>
+
+{/* TODO after launch: when it shipped, and what changed. */}
+
+</div>

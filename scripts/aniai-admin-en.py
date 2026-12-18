@@ -1,0 +1,131 @@
+"""The press admin (admin.html) in English, for the portfolio's copy only: the tool itself is Korean-only.
+
+Called by sync-aniai-site.sh on the copied file. Every Korean string the page has is listed here, longest first, so a
+short one never cuts into a longer one; the sentences built around Korean particles (the article reader's notes) are
+rewritten whole. Fails if a string is missing (the admin changed: update the list) or if any Korean is left after.
+
+usage: python3 aniai-admin-en.py <copied admin.html>
+"""
+import re
+import sys
+
+# Built from Korean particles (을/를, 은/는): whole lines.
+LINES = [
+    ("let m = got.length ? jo(got.join('·'), '을', '를') + ' 기사에서 가져왔어요.' : (kept.length ? '' : '기사에서 제목과 날짜를 찾지 못했어요. 직접 채워 주세요.');",
+     "let m = got.length ? got.join(' and ') + ' read from the article.' : (kept.length ? '' : 'Couldn’t find a headline or date in the article. Fill them in by hand.');"),
+    ("if (kept.length) m += (m ? ' ' : '') + jo(kept.join('·'), '은', '는') + ' 직접 쓴 내용을 그대로 뒀어요.';",
+     "if (kept.length) m += (m ? ' ' : '') + kept.join(' and ') + ' kept as you wrote it.';"),
+    ("if (got.length && miss.length) m += ' ' + jo(miss.join('·'), '은', '는') + ' 찾지 못했어요.';",
+     "if (got.length && miss.length) m += ' ' + miss.join(' and ') + ' not found.';"),
+    ("// 을/를, 은/는 after the last field name", "// a particle after the last field name (Korean original)"),
+    ('<html lang="ko" data-lang="ko"', '<html lang="en" data-lang="en"'),
+]
+
+STRINGS = {
+    # notes in the code
+    '잠겨 있는 거 아래에 더 확실히 보이게, 페이드 등': 'the locked state clearer below it, with a fade',
+    '비밀번호 인풋 박스 형태 혼자 이상해': 'the password field matching the other fields',
+    '추가하기에 비밀번호 1187': 'a password on adding',
+    '순서/수정/삭제 등등 모두에 해당되는 버튼으로': 'on every button: order, edit, delete',
+    # page
+    'Aniai — 미디어 관리': 'Aniai — Press',
+    'Aniai 홈': 'Aniai home',
+    '미디어 관리': 'Press',
+    '다시 잠그기': 'Lock',
+    '회사 페이지에서 보기': 'View on company page',
+    '추가·수정·삭제·순서 바꾸기는 비밀번호를 넣어야 할 수 있어요.': 'Enter the password to add, edit, delete or reorder articles.',
+    '비밀번호': 'Password',
+    '잠금 해제': 'Unlock',
+    '기사 추가': 'Add an article',
+    '기사 링크': 'Article link',
+    '매체명': 'Outlet',
+    '예: 한국경제, TechCrunch': 'e.g. TechCrunch',
+    '제목': 'Headline',
+    '기사 제목 그대로': 'As it appears in the article',
+    '날짜': 'Date',
+    '보여 줄 화면': 'Show on',
+    '한국어': 'Korean',
+    '영어': 'English',
+    '둘 다': 'Both',
+    '한글이 들어간 기사는 영어 화면에 올릴 수 없어요.': 'Articles in Korean can’t go on the English page.',
+    '추가하기': 'Add',
+    '취소': 'Cancel',
+    '회사 페이지 미리보기': 'On the company page',
+    '기사': 'Articles',
+    '보기': 'View',
+    '전체': 'All',
+    '한국어 화면': 'Korean page',
+    '영어 화면': 'English page',
+    '회사 페이지에는 날짜가 최신인 순서로 3개가 먼저 보이고, 나머지는 ‘더 보기’로 펼쳐져요.': 'The company page shows the three newest first; the rest open under ‘More’.',
+    '불러오는 중…': 'Loading…',
+    '되돌리기': 'Undo',
+    # form messages
+    '비어 있는 칸을 채워 주세요.': 'Fill in the empty fields.',
+    '기사 링크는 https:// 로 시작하는 주소여야 해요.': 'The article link has to start with https://.',
+    '이미 추가한 기사예요. 목록에서 수정해 주세요.': 'This article is already in the list. Edit it there.',
+    # showErr() tells this one apart by how it starts: keep the two in step
+    '영어 화면에는 한글이 보이면 안 돼요. 보여 줄 화면을 ‘한국어’로 바꾸거나, 영문 매체명·제목을 넣어 주세요.': 'The English page can’t show Korean. Show it on ‘Korean’, or use the English outlet and headline.',
+    '영어 화면에는': 'The English page can',
+    '기사 제목이 여기에 들어가요': 'The headline goes here',
+    '링크를 넣으면 기사에서 제목과 날짜를 읽어 와요.': 'Paste a link and the headline and date are read from the article.',
+    '기사에서 제목과 날짜를 읽는 중…': 'Reading the headline and date…',
+    '이 주소에는 기사가 없어요. 지워졌거나 주소가 틀렸을 수 있어요.': 'There’s no article at this link. It may have been taken down, or the link is wrong.',
+    '기사 사이트가 응답하지 않아요. 직접 채워 주세요.': 'The article’s site isn’t answering. Fill it in by hand.',
+    '이 링크에서는 기사 정보를 읽지 못했어요. 직접 채워 주세요.': 'Couldn’t read this link. Fill it in by hand.',
+    '저장 중…': 'Saving…',
+    '잠금을 풀면 저장할 수 있어요': 'Unlock to save',
+    '잠금을 풀면 추가할 수 있어요': 'Unlock to add',
+    '저장': 'Save',
+    '편집 권한이 없어서 저장하지 못했어요. 편집자만 기사를 추가하고 고칠 수 있어요.': 'Couldn’t save: only editors can add and edit articles.',
+    '저장 공간이 가득 찼어요. 오래된 기사를 지운 뒤 다시 시도해 주세요.': 'Storage is full. Delete older articles and try again.',
+    '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.': 'Couldn’t save. Try again in a moment.',
+    '먼저 비밀번호로 잠금을 풀어 주세요.': 'Unlock with the password first.',
+    '비밀번호가 맞지 않아요.': 'That isn’t the password.',
+    '비밀번호를 입력해 주세요.': 'Enter the password.',
+    '잠금을 풀었어요. 이 탭을 닫기 전까지 유지돼요.': 'Unlocked until you close this tab.',
+    '지금은 저장할 수 없어요.': 'Can’t save right now.',
+    '저장했어요': 'Saved',
+    '추가했어요. 회사 페이지에 바로 보여요.': 'Added. It’s on the company page now.',
+    '기사 수정': 'Edit article',
+    '삭제했어요': 'Deleted',
+    # why an article isn't shown: "<reason> not on the company page."
+    'https:// 링크가 없어서': 'No https:// link:',
+    '비어 있는 칸이 있어서': 'Empty fields:',
+    '영어 화면에 한글이 들어가서': 'Korean on the English page:',
+    '회사 페이지에 안 보여요.': 'not on the company page.',
+    '날짜 없음': 'No date',
+    '매체명 없음': 'No outlet',
+    '화면 없음': 'No page',
+    '(새 탭에서 열림)': '(opens in a new tab)',
+    '제목 없음': 'No headline',
+    '수정': 'Edit',
+    '삭제': 'Delete',
+    '여기까지 처음에 보여요 · 아래는 ‘더 보기’를 눌러야 보여요': 'Shown first down to here · the rest under ‘More’',
+    '영어 화면에 보이는 기사가 없어요. 회사 페이지(영어)엔 지금 플레이스홀더 카드가 보여요.': 'Nothing on the English page yet: it shows placeholder cards for now.',
+    '한국어 화면에 보이는 기사가 없어요. 회사 페이지(한국어)엔 지금 플레이스홀더 카드가 보여요.': 'Nothing on the Korean page yet: it shows placeholder cards for now.',
+    '아직 추가한 기사가 없어요. 회사 페이지엔 지금 플레이스홀더 카드가 보여요.': 'No articles yet: the company page shows placeholder cards for now.',
+    '되돌렸어요': 'Undone',
+    '되돌리지 못했어요': 'Couldn’t undo',
+    '기사 목록을 아직 불러오지 못했어요. 인터넷 연결을 확인해 주세요.': 'Couldn’t load the articles yet. Check your connection.',
+    'claude.ai에 로그인한 상태에서 아티팩트 링크로 열어야 기사를 보고 추가할 수 있어요.': 'Sign in to see and add articles.',
+    '기사 목록을 열 수 없어요.': 'Can’t open the articles.',
+    '로컬 미리보기예요. 여기서 추가한 기사는 이 브라우저에만 저장되고, 실제 저장은 아티팩트에서 돼요.': 'Preview: articles added here are kept in this browser only.',
+    '보기 권한만 있어요. 편집자만 기사를 추가하고 고칠 수 있어요.': 'View only: only editors can add and edit articles.',
+    '수정하던 기사가 다른 곳에서 삭제됐어요': 'The article you were editing was deleted elsewhere',
+    '기사 목록을 불러오지 못했어요. 페이지를 새로 열어 주세요.': 'Couldn’t load the articles. Reload the page.',
+}
+
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+for ko, en in LINES:
+    if ko not in s:
+        sys.exit(f'aniai-admin-en: line not found in {p}: {ko[:60]}')
+    s = s.replace(ko, en)
+for ko in sorted(STRINGS, key=len, reverse=True):
+    if ko not in s:
+        sys.exit(f'aniai-admin-en: string not found in {p}: {ko}')
+    s = s.replace(ko, STRINGS[ko])
+left = sorted(set(re.findall(r'[^\s\'"`<>]*[가-힣][^\s\'"`<>]*', s)))
+if left:
+    sys.exit(f'aniai-admin-en: Korean left in {p}: {left[:12]}')
+open(p, 'w', encoding='utf-8').write(s)
