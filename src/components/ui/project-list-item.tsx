@@ -48,9 +48,10 @@ const datesClassName = "text-[calc(15*var(--text-px))] !font-[460] leading-[160%
 // matching the inline `transition: scale ...` the social links use.
 const externalIconClassName = "transition-[color,translate] motion-safe:group-hover:translate-x-px motion-safe:group-hover:-translate-y-px";
 
-// 6px above and below a row on phones, where it is a single line of title, and 8px from 640px:
-// with the list's 2px gap, titles 14px apart on phones and 18px from 640px.
-const linkClassName = "group block w-full cursor-pointer rounded py-1.5 sm:py-2";
+// 6px above and below a row, a single line of title at every width: with the list's 2px gap, titles
+// 14px apart, about twice their size apart. It was 8px from 640px, where the 19.7px titles sat 18px
+// apart, 2.2 times their size, and read as a looser list than the same rows on a phone.
+const linkClassName = "group block w-full cursor-pointer rounded py-1.5";
 
 // Pressing a row presses its words. On phones that is the centred title, pulling in about its
 // middle. From 640px it is the title alone, anchored at its left edge as the rail's labels are, so

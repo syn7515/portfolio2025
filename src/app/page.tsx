@@ -371,7 +371,7 @@ export default function Home() {
               measure did around the dinkus this replaced.
 
               The two widths need different numbers because the rows around the rule change size.
-              On desktop each row is one 40px line and rows sit 2px apart, so 16px a side (a 33px
+              On desktop each row is one 38px line and rows sit 2px apart, so 16px a side (a 33px
               block) is the smallest gap that still separates. On a phone each row is a single
               centred title, 37px with its padding, and 12px a side (25px) keeps the break in
               proportion: it opens 37px between the titles on either side of it, against the 14px
@@ -399,7 +399,7 @@ export default function Home() {
 
               Carries the same `gap-0.5` as the case-study list above even though it holds a single
               row today, so a second personal project would get the same spacing as every other pair:
-              titles 14px apart on phones and 18px from 640px, the gap and the rows' own padding
+              titles 14px apart at every width, the gap and the rows' own padding
               (project-list-item.tsx). */}
           <div className="flex flex-col gap-0.5">
             <ProjectListItem
