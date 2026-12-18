@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=b1efc4f5">
+<link rel="stylesheet" href="css/site.css?v=01075659">
 <script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
 <script>/* Wide trial (2026-12-15): products.html?wide = no grid lines, slim side padding (end of site.css). The dark red trial (?red) has no product version; site.js still carries it in the links so it comes back on the home and company pages. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('wide'))document.documentElement.dataset.wide='';if(q.has('red'))document.documentElement.dataset.ink='wine'/* red trial on this (light) page: type in wine instead of black */}</script>
 <script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
@@ -339,7 +339,7 @@ new IntersectionObserver(function(e){vis=e[0].isIntersecting;sync()},{threshold:
   </div>
 </footer>
 
-<script src="js/site.js?v=5b26c446"></script>
+<script src="js/site.js?v=62001d81"></script>
 <i id="ready" hidden></i>
 <!-- Product hero 3D (draft, local only: 3d/build is not published). Settings come from 3d/preview.html (localStorage grill3d-v5). -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
