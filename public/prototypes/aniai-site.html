@@ -188,9 +188,10 @@ addEventListener('resize', fit); fit();
 // The site keeps its language in localStorage, which this origin shares with the reader's own visits: always English here.
 const english = () => { try { localStorage.setItem('aniai-lang', 'en') } catch {} };
 let win = null, doc = null, pendingLoad = null;
-// cover: false = without the home page's loading cover, for a page reloaded only to hold the take's start while the
-// card is off screen: coming back in view, the card shows the kitchen, not a wine panel that then lifts.
-function load(cover = true) {
+// (2026-12-18 "와인색 깜박", "다른 화면도 약간 튀는") The site's loading cover (the home and product pages have one) is its
+// arrival: the card shows it when it first loads, and not again; each reload put it back over the page, wine or white.
+// A reload in view happens under a veil (dip) that lifts as the cover would have, when the page is ready (html.booting off).
+function load(cover = false) {
   english();
   if (pendingLoad) pendingLoad();
   if (!cover) {
@@ -358,7 +359,7 @@ function arrival(d, sel, isNew, tint) {
 /* ---------- the takes ---------- */
 const SET = {
   // Where each take holds before its cue, and starts from.
-  async hero(first) { if (!first) await load(cue !== null); },
+  async hero(first) { if (!first) await load(); },
   // The page again from the start, so the take opens on the grill's intro (the hero's rendered turn) each time round.
   async contact(first) { if (!first) await load(); },
   async press(first) { if (!first) { seedPress(); await load(); } },
@@ -480,13 +481,43 @@ const TAKES = {
 let cue = CUE ? null : Date.now();
 // fresh: the page is at the take's start and nothing has played on it since (held for a cue, or just loaded)
 let fresh = false;
+// (2026-12-18 "다른 화면도 약간 튀는") a take that starts over in view (each round, and after real input in the lightbox)
+// fades its window(s) into the page's own colour, has the page reloaded under that, and fades back, rather than cutting
+// from the end of the take to a page drawing itself again (press: and the company page's new article going with the reseed)
+let veils = [];
+const bgOf = f => {
+  try { const w = f.contentWindow; for (const el of [w.document.documentElement, w.document.body]) { const c = w.getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c)) return c; } } catch {}
+  return '#fff';
+};
+function clearVeils() { veils.forEach(v => v.remove()); veils = []; }
+async function dip(reset) {
+  showCursor(false);
+  clearVeils();
+  veils = [frame, ...(SIDE ? [side] : [])].map(f => {
+    const v = document.createElement('div');
+    v.style.cssText = `position:absolute;inset:0;z-index:2;pointer-events:none;background:${bgOf(f)};opacity:0`;
+    f.insertAdjacentElement('afterend', v);
+    return v;
+  });
+  // (on the veils' own finish, not a timer: a busy frame can hold an animation's start back)
+  const shut = veils.map(v => v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-in', fill: 'forwards' }));
+  await until(() => shut.every(a => a.playState === 'finished'), 1500);
+  shut.forEach(a => a.finish());
+  await reset();
+  await until(() => !doc.documentElement.classList.contains('booting'), 6000);
+  await wait(SCENE === 'hero' ? 100 : 300);
+  const out = veils;
+  out.forEach(v => v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }));
+  await wait(540);
+  out.forEach(v => v.remove()); veils = veils.filter(v => !out.includes(v));
+}
 async function loop(reset) {
   try {
-    if (reset) await SET[SCENE](false);
+    if (reset) await (cue !== null && !live ? dip(() => SET[SCENE](false)) : SET[SCENE](false));
     check();
     if (cue === null || live) { showCursor(false); fresh = true; return; }
     fresh = false;
-    while (true) { await TAKES[SCENE](); await SET[SCENE](false); }
+    while (true) { await TAKES[SCENE](); await dip(() => SET[SCENE](false)); }
   } catch (e) { if (e !== 'abort') console.error(e); }
 }
 // Stops the take that's playing (it throws at its next wait) and, unless told not to, starts again.
@@ -494,7 +525,7 @@ async function restart(reset, start = true) {
   stopping = true;
   if (current) await current;
   stopping = false;
-  focus(null); setHover(null); showCursor(false);
+  focus(null); setHover(null); showCursor(false); clearVeils();
   if (SIDE) { cam(null, false); arrivals.forEach(a => a.reset()); arrivals = []; }
   current = start ? loop(reset) : null;
 }
@@ -505,9 +536,10 @@ addEventListener('message', e => {
   const start = typeof e.data.start === 'number' ? e.data.start : null;
   if (start === cue) return;
   cue = start;
-  // (2026-12-18 "스크롤 빠르게하면 와인색 깜박거리는게") the home page starts its take on the page already held at the start,
-  // rather than reloading it as its card comes into view: the reload put the wine loading cover over the kitchen again
-  if (ready) restart(!(SCENE === 'hero' && fresh && start !== null));
+  // (2026-12-18 "스크롤 빠르게하면 와인색 깜박거리는게", "다른 화면도") a take starts on the page already held at its start,
+  // rather than reloading it as its card comes into view: the reload put the loading cover back over the page (the home's
+  // wine, the product page's white) or redrew the admin, in view
+  if (ready) restart(!(fresh && start !== null));
 });
 
 /* ---------- real input (the lightbox): a real pointer over the site takes over ---------- */
@@ -549,7 +581,7 @@ const sideReady = SIDE ? new Promise(resolve => {
   };
   side.src = SITE + 'company.html';
 }) : Promise.resolve();
-Promise.all([load(), sideReady]).then(async () => {
+Promise.all([load(true), sideReady]).then(async () => {
   // the page's own entrance (loading cover, fonts) before the take's first frame
   await new Promise(r => setTimeout(r, SCENE === 'hero' ? 300 : 1400));
   await SET[SCENE](true);
