@@ -39,10 +39,11 @@ const DELAY = {
   projectFirst: 400,
   projectSecond: 440,
   projectThird: 480,
-  chapterBreak: 520,
-  projectPersonal: 560,
-  endMark: 600,
-  footer: 640,
+  projectFourth: 520,
+  chapterBreak: 560,
+  projectPersonal: 600,
+  endMark: 640,
+  footer: 680,
 } as const;
 
 // When the last-delayed block has finished its 500ms rise, the whole entrance is over. From then on
@@ -327,18 +328,25 @@ export default function Home() {
               style={riseDelay(DELAY.projectFirst)}
             />
             <ProjectListItem
+              title="Introducing Kitchen Robots to the World"
+              dates="2026"
+              href="/aniai-home"
+              className={riseClass.trim() || undefined}
+              style={riseDelay(DELAY.projectSecond)}
+            />
+            <ProjectListItem
               title="Building the Tools Behind Smarter Robots"
               dates="2025"
               href="/aniai"
               className={riseClass.trim() || undefined}
-              style={riseDelay(DELAY.projectSecond)}
+              style={riseDelay(DELAY.projectThird)}
             />
             <ProjectListItem
               title="Encouraging Prompt Bill Payment"
               dates="2023"
               href="/athenahealth"
               className={riseClass.trim() || undefined}
-              style={riseDelay(DELAY.projectThird)}
+              style={riseDelay(DELAY.projectFourth)}
             />
           </div>
 

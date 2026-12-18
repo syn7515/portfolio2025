@@ -365,10 +365,10 @@ const TAKES = {
     // the grill turns into place and its copy comes in; then the pointer
     let heroDone = false; win.__heroDone?.then(() => { heroDone = true; });
     await until(() => heroDone, 9000);
-    await wait(1600);
+    await wait(350);
     showCursor(true); px = W * 0.45; py = H * 0.75; place(px, py);
-    await wait(700);
-    await moveTo(open, 900); await wait(300); await press(open);
+    await wait(300);
+    await moveTo(open, 750); await wait(150); await press(open);
     await until(() => d.open);
     await wait(650);
     const fs = d.querySelector('fieldset[data-lang=en]') || d.querySelector('form');
@@ -392,7 +392,11 @@ const TAKES = {
     await until(() => { const done = d.querySelector('.done'); return done && !done.hidden; });
     await wait(6500);
     const x = d.querySelector('.done [data-close], .dlg-x');
+    // closing hands focus back to Contact sales, which no keyboard reached here: no focus ring on it
+    open.addEventListener('focus', () => open.blur(), { once: true });
     if (x && x.offsetParent) { await moveTo(x, 700); await press(x); } else d.close();
+    await until(() => !d.open, 1500);
+    if (doc.activeElement === open) open.blur();
     await wait(1200);
     // the site keeps what was sent; start the next take from an empty form
     d.querySelector('form').reset();
