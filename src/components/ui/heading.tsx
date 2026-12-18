@@ -17,10 +17,11 @@ interface HeadingProps {
 
 export function Heading({ title, year, tocLabel, className }: HeadingProps) {
   const id = slugify(title);
-  const titleClassName = 'text-[18px] sm:text-[calc(19*var(--text-px))] [text-wrap:wrap] text-stone-800 dark:text-zinc-200';
+  // Weight 470 in light mode and 450 in dark, as the TOC and Home's project titles: on the class,
+  // not the inline style, so the dark variant can reach it.
+  const titleClassName = 'font-[470] dark:font-[450] text-[18px] sm:text-[calc(19*var(--text-px))] [text-wrap:wrap] text-stone-800 dark:text-zinc-200';
   const titleStyle = {
     fontFamily: 'var(--font-crimson-pro), serif',
-    fontWeight: 450,
     lineHeight: '160%',
     letterSpacing: '-0.02em',
     fontStyle: 'normal',
