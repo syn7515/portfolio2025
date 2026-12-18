@@ -113,7 +113,7 @@ const load = f => new Promise(r => {
     const st = f.contentDocument.createElement('style');
     // the phone: the page as a site drawn edge to edge, its fixed header carrying the status bar's 54 on top and
     // everything else 54 lower (the carousel's pins too, which allow for a 60px header)
-    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_RINGS + (f === frames[1]
+    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}@view-transition{navigation:none}' + NO_RINGS + (f === frames[1]
       ? '.nav{padding-top:54px}body{margin-top:54px}.story-pin{top:114px;height:calc(100svh - 114px)}'
         + '.points.films>.car{top:calc(var(--pin-c,60px) + 54px)}.points.films>.car-head{top:calc(var(--pin-h,60px) + 54px)}'
       : '');

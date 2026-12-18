@@ -198,7 +198,7 @@ function load() {
       win = frame.contentWindow; doc = frame.contentDocument;
       const st = doc.createElement('style');
       // (the press admin's line about being a local preview is about the draft, not the tool: not on the card)
-      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_RINGS + (SCENE === 'press' ? '#st{display:none!important}' : '');
+      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_FADE + NO_RINGS + (SCENE === 'press' ? '#st{display:none!important}' : '');
       doc.head.appendChild(st);
       emulatePseudo();
       watchRealPointer();
@@ -426,15 +426,23 @@ const TAKES = {
     await wait(650);
     const fs = d.querySelector('fieldset[data-lang=en]') || d.querySelector('form');
     const q = n => fs.querySelector(`[name=${n}]`);
+    // (2026-12-18 "모달 하나하나 다 키보드로 다 채우는데 너무 오래걸리는") the details come as a browser's autofill gives them:
+    // the first letters of the first name typed, then every field at once, each tinted for a moment as autofill tints it
     const fill = [['first_name', 'Jamie'], ['last_name', 'Rivera'], ['email', 'jamie@burgerco.com'], ['phone', '(212) 555-0147'], ['company', 'Burger Co.'], ['job_title', 'Director of Operations'], ['city', 'New York'], ['state', 'NY']];
+    fill.forEach(([n]) => { const el = q(n); if (el) el.value = ''; });
+    const first = q('first_name');
+    await reveal(first, d);
+    await moveTo(first, 420, -boxOf(first).r.width * 0.25); await press(first);
+    await type(first, 'Ja', 14);
+    await wait(280);
     for (const [n, v] of fill) {
       const el = q(n); if (!el) continue;
-      if (el.value) el.value = '';
-      await reveal(el, d);
-      await moveTo(el, 420, -boxOf(el).r.width * 0.25); await press(el);
-      await type(el, v);
-      await wait(120);
+      el.value = v;
+      el.dispatchEvent(new win.Event('input', { bubbles: true })); el.dispatchEvent(new win.Event('change', { bubbles: true }));
+      const bg = win.getComputedStyle(el).backgroundColor, tint = 'rgb(232, 240, 254)';
+      el.animate([{ backgroundColor: tint }, { backgroundColor: tint, offset: 0.55 }, { backgroundColor: bg }], { duration: 2200, easing: 'ease-out' });
     }
+    await wait(800);
     const chip = fs.querySelector('.chips .chip');
     if (chip) { await reveal(chip, d); await moveTo(chip, 500); await press(chip); await wait(300); }
     focus(null);
@@ -505,6 +513,9 @@ function watchRealPointer() {
 }
 
 /* ---------- embedding ---------- */
+// The take reloads its page (at its start and each time round): no cross-fade between the two, which the site plays from
+// page to page (@view-transition): half of each, over this frame's white, read as a frame of lighter picture on the dark home
+const NO_FADE = '@view-transition{navigation:none}';
 // the cards are played and clicked with a pointer, so the site's keyboard focus rings never show here (a link opened
 // in a new tab, LinkedIn's in the footer, is handed focus back as if by a key when you return); fields keep their focus
 const NO_RINGS = ':focus-visible,.pr:has(.pr-a:focus-visible),:is(.inq .chip,.seg) input:focus-visible+span{outline:none!important}'
