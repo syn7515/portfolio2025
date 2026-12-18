@@ -194,9 +194,9 @@ export default function BlogPostMobileMenu() {
                   {item.year}
                 </span>
                 {/* Two lines at every width the menu is shown at (up to the sheet breakpoint), not one on a wider
-                    phone or tablet: the titles run 365-394px on one line, so a 17em (340px) measure breaks each,
+                    phone or tablet: the titles run 354-385px on one line, so a 16em (320px) measure breaks each,
                     and balance evens the two lines out */}
-                <span className="mx-auto block max-w-[17em] text-balance">{item.label}</span>
+                <span className="mx-auto block max-w-[16em] text-balance">{item.label}</span>
               </Link>
             )
           })}

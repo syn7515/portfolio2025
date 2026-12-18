@@ -7,7 +7,7 @@ export default function AlphaGrillPost() {
   return (
     <BlogPostLayout
       slug="alphagrill"
-      title={"Robot Interface for\nCollaboration in Kitchen"}
+      title={"Robot interface for\ncollaboration in kitchen"}
       subtitle="Aniai · 2026 – Ongoing"
     >
       <MDXContent />

@@ -6,25 +6,25 @@ export const PROJECTS = [
   {
     slug: 'alphagrill',
     title: 'AlphaGrill',
-    description: 'Robot Interface for Collaboration in Kitchen',
+    description: 'Robot interface for collaboration in kitchen',
     year: '2026',
   },
   {
     slug: 'aniai-home',
     title: 'Aniai Website',
-    description: 'Introducing Kitchen Robots to the World',
+    description: 'Introducing kitchen robots to the world',
     year: '2026',
   },
   {
     slug: 'aniai',
     title: 'Aniai',
-    description: 'Building the Tools Behind Smarter Robots',
+    description: 'Building the tools behind smarter robots',
     year: '2025',
   },
   {
     slug: 'athenahealth',
     title: 'AthenaHealth',
-    description: 'Encouraging Prompt Medical Bill Payment',
+    description: 'Encouraging prompt medical bill payment',
     year: '2023',
   },
 ] as const

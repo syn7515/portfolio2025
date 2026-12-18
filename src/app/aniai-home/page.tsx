@@ -5,7 +5,7 @@ import MDXContent from './content.mdx'
 
 export default function AniaiHomePost() {
   return (
-    <BlogPostLayout slug="aniai-home" title={"Introducing Kitchen\nRobots to the World"} subtitle="Aniai · 2026">
+    <BlogPostLayout slug="aniai-home" title={"Introducing kitchen\nrobots to the world"} subtitle="Aniai · 2026">
       <MDXContent />
     </BlogPostLayout>
   )

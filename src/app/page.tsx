@@ -321,28 +321,28 @@ export default function Home() {
         <div className="max-w-[var(--content-w)] mx-auto w-full mt-10 sm:mt-12 lg:mt-14">
           <div className="flex flex-col gap-0.5">
             <ProjectListItem
-              title="Robot Interface for Collaboration in Kitchen"
+              title="Robot interface for collaboration in kitchen"
               dates="2026"
               href="/alphagrill"
               className={riseClass.trim() || undefined}
               style={riseDelay(DELAY.projectFirst)}
             />
             <ProjectListItem
-              title="Introducing Kitchen Robots to the World"
+              title="Introducing kitchen robots to the world"
               dates="2026"
               href="/aniai-home"
               className={riseClass.trim() || undefined}
               style={riseDelay(DELAY.projectSecond)}
             />
             <ProjectListItem
-              title="Building the Tools Behind Smarter Robots"
+              title="Building the tools behind smarter robots"
               dates="2025"
               href="/aniai"
               className={riseClass.trim() || undefined}
               style={riseDelay(DELAY.projectThird)}
             />
             <ProjectListItem
-              title="Encouraging Prompt Bill Payment"
+              title="Encouraging prompt bill payment"
               dates="2023"
               href="/athenahealth"
               className={riseClass.trim() || undefined}
@@ -392,7 +392,7 @@ export default function Home() {
               (project-list-item.tsx). */}
           <div className="flex flex-col gap-0.5">
             <ProjectListItem
-              title="Been There — Every Place, Stitched"
+              title="Been There — every place, stitched"
               dates="Personal, 2026"
               datesMobile="2026"
               href="https://been-there.suepark.xyz"
