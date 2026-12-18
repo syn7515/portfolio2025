@@ -12,8 +12,9 @@
   section for section (its sections are other heights, so it's matched at each section's top, linearly between), then
   both go back to the top and it starts again.
 
-  The composition is a 1600×900 canvas, scaled whole into the box it gets (never cropped, letterboxed if the box isn't
-  16:9). Handshake (live-prototype.tsx), as aniai-site.html: ?embed&cue; "proto:ready" with the scene ("responsive")
+  The composition is laid out for the card's shape, then scaled whole into it (never cropped): side by side on a 16:9
+  card (a 1600×900 canvas), the phone in front of the desktop window's corner on a 4:3 one (1200×900) and on a square
+  one (900×900), as the card is under 1024px and 480px (mobileAspect="1/1"; the lightbox is always 16:9). Handshake (live-prototype.tsx), as aniai-site.html: ?embed&cue; "proto:ready" with the scene ("responsive")
   once both pages show; "proto:cue" with the moment the take started (or null: hold), "proto:ping" asks again. In the
   lightbox the pages take real input: scrolling either one stops the take and the other follows it, and the take comes
   back a few seconds after the last scroll.
@@ -22,28 +23,28 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
   #canvas { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
   .win, .phone { position: absolute; box-sizing: border-box; }
-  .win { left: 77px; top: 97px; width: 1080px; height: 707px; border-radius: 12px; overflow: hidden; background: #fff;
+  .win { border-radius: 12px; overflow: hidden; background: #fff;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .10), 0 2px 4px rgba(0, 0, 0, .05), 0 18px 40px -12px rgba(0, 0, 0, .18); }
   .bar { height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #f4f4f5; border-bottom: 1px solid rgba(0, 0, 0, .07); }
   .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d4d4d8; }
   .bar b { margin: 0 auto; width: 300px; height: 18px; border-radius: 5px; background: #e7e7ea; transform: translateX(-24px); }
-  .win .screen { position: relative; width: 1080px; height: 675px; overflow: hidden; }
-  .win iframe { width: 1440px; height: 900px; transform: scale(.75); }
-  .phone { left: 1213px; top: 124px; width: 311px; height: 651px; padding: 9px; border-radius: 47px; background: #18181b;
+  .win .screen { position: relative; overflow: hidden; }
+  .win iframe { width: 1440px; height: 900px; }
+  .phone { padding: 9px; border-radius: 47px; background: #18181b;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .06), 0 18px 40px -12px rgba(0, 0, 0, .22); }
-  .phone .screen { position: relative; width: 293px; height: 633px; border-radius: 38px; overflow: hidden; background: #fff; }
-  .phone iframe { width: 390px; height: 844px; transform: scale(.75); }
+  .phone .screen { position: relative; border-radius: 38px; overflow: hidden; background: #fff; }
+  .phone iframe { width: 390px; height: 844px; }
   iframe { position: absolute; left: 0; top: 0; border: 0; display: block; transform-origin: 0 0; background: #fff; }
 </style>
 </head>
 <body>
 <div id="canvas">
-  <div class="win" aria-label="Desktop">
+  <div class="win" id="win" aria-label="Desktop">
     <div class="bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
-    <div class="screen"><iframe id="desk" title="Aniai product page on a desktop" tabindex="-1"></iframe></div>
+    <div class="screen" id="win-s"><iframe id="desk" title="Aniai product page on a desktop" tabindex="-1"></iframe></div>
   </div>
-  <div class="phone" aria-label="Phone">
-    <div class="screen"><iframe id="mob" title="Aniai product page on a phone" tabindex="-1"></iframe></div>
+  <div class="phone" id="phone" aria-label="Phone">
+    <div class="screen" id="phone-s"><iframe id="mob" title="Aniai product page on a phone" tabindex="-1"></iframe></div>
   </div>
 </div>
 
@@ -52,12 +53,28 @@ const params = new URLSearchParams(location.search);
 const SCENE = 'responsive';
 const CUE = params.has('cue');
 const PAGE = 'aniai-home/products.html';
-const CW = 1600, CH = 900;
 const canvas = document.getElementById('canvas');
 const frames = [document.getElementById('desk'), document.getElementById('mob')];
 
-/* ---------- framing: the whole canvas, as large as the box allows ---------- */
+/* ---------- framing: laid out for the box's shape, then the whole canvas as large as the box allows ---------- */
+// per shape: the canvas; the desktop window's left, top and screen width (1440×900 scaled to it, a 32px bar above);
+// the phone's left, top and screen width (390×844 scaled to it, a 9px bezel round it)
+const LAYOUT = {
+  wide: { canvas: [1600, 900], desk: [77, 97, 1080], phone: [1213, 124, 293] },
+  four: { canvas: [1200, 900], desk: [40, 60, 960], phone: [849, 209, 293] },
+  square: { canvas: [900, 900], desk: [30, 50, 760], phone: [592, 279, 260] },
+};
+const shapeOf = (w, h) => { const a = w / h; return a >= 1.5 ? 'wide' : a >= 1.12 ? 'four' : 'square'; };
+function place(id, x, y, w, h) { Object.assign(document.getElementById(id).style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
 function fit() {
+  const L = LAYOUT[shapeOf(innerWidth, innerHeight)], [CW, CH] = L.canvas;
+  canvas.style.width = CW + 'px'; canvas.style.height = CH + 'px';
+  const [dx, dy, dw] = L.desk, dk = dw / 1440, dh = Math.round(900 * dk);
+  place('win', dx, dy, dw, dh + 32); place('win-s', 0, 0, dw, dh);
+  frames[0].style.transform = `scale(${dk})`;
+  const [px, py, pw] = L.phone, pk = pw / 390, ph = Math.round(844 * pk);
+  place('phone', px, py, pw + 18, ph + 18); place('phone-s', 0, 0, pw, ph);
+  frames[1].style.transform = `scale(${pk})`;
   const s = Math.min(innerWidth / CW, innerHeight / CH);
   canvas.style.transform = `translate(${Math.round((innerWidth - CW * s) / 2)}px, ${Math.round((innerHeight - CH * s) / 2)}px) scale(${s})`;
 }

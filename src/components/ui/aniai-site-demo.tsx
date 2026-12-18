@@ -1,13 +1,17 @@
 import LivePrototype from "./live-prototype";
 
 /* The Aniai website, live on the card, always in English, from its copy in public/prototypes/aniai-home
-   (scripts/sync-aniai-site.sh). Each page scales its composition whole into the card's 16:9 and draws no frame around it.
+   (scripts/sync-aniai-site.sh). Each page lays itself out again for the card's shape (16:9, 4:3 or square, as
+   mobileAspect="1/1" makes it) and scales that whole into the card, with no frame drawn around it.
 
-   hero        aniai-site.html: the home page's ASCII kitchen (1440×810), the glyphs brightening under the pointer
-   contact     aniai-site.html: the product page (1024×576), the grill turning into place, then Contact sales filled in
-               and sent, and the kitchen ticket printed for it
-   responsive  aniai-responsive.html: the product page in a desktop window and on a phone, scrolled together
-   press       aniai-site.html: the press admin (1280×720), an article added and previewed as the company page's card */
+   hero        aniai-site.html: the home page's ASCII kitchen at a viewport of the card's shape, the glyphs brightening
+               under the pointer
+   contact     aniai-site.html: the product page at a laptop viewport of the card's shape (1312×738 at 16:9), the grill
+               turning into place, then Contact sales filled in and sent, and the kitchen ticket printed for it
+   responsive  aniai-responsive.html: the product page in a desktop window and on a phone, scrolled together; side by
+               side at 16:9, the phone in front of the window's corner when narrower
+   press       aniai-site.html: the press admin (1120×690) and the company page's Press, side by side at 16:9 and
+               overlapping when narrower; an article added in one lands at the top of the other */
 
 export type AniaiSiteScene = "hero" | "contact" | "responsive" | "press";
 

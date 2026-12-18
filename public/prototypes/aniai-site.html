@@ -7,10 +7,13 @@
 <!--
   The Aniai website, live on a carousel card (/aniai-home). The site itself is copied into ./aniai-home/ by
   scripts/sync-aniai-site.sh and is not changed for this: this page frames one of its pages at a desktop viewport
-  (1440×810, or 1024×576 for the dialog: the card's 16:9), scales it to fit whole in the box it gets (never cropped, letterboxed if the box isn't 16:9), and plays a take over it with a pointer, as the other
+  of the card's shape (below), scales it to fit whole in the box it gets (never cropped), and plays a take over it with a pointer, as the other
   prototypes do.
 
   ?scene= picks the take:
+  Each is laid out for the card's shape (16:9, 4:3, square): hero and contact are played at a viewport of that shape,
+  so the site's own layout fills the card; press moves its two windows from side by side to overlapping.
+
     hero     the home page: the loading cover and the kitchen's pull-back, then the pointer drawn across the kitchen,
              the glyphs brightening under it (the site's own lens, fed pointer moves).
     contact  the product page at a smaller desktop viewport (1312×738, so the dialog reads larger on the card while its
@@ -69,8 +72,19 @@
 const params = new URLSearchParams(location.search);
 const SCENE = params.get('scene') || 'hero';
 const CUE = params.has('cue');
-// The viewport the take is played at, 16:9 like the card: a laptop's for the dialog, so it's larger on the card.
-const [W, H] = { contact: [1312, 738], press: [1120, 690] }[SCENE] || [1440, 810];
+// The card is 16:9 on a wide screen, 4:3 under 1024px and square under 480 (mobileAspect="1/1"; the lightbox is
+// always 16:9), and the page is laid out again for each: the site is played at a viewport of the card's shape, so it
+// fills the card with its own layout for that shape rather than shrinking into a band.
+const shapeOf = (w, h) => { const a = w / h; return a >= 1.5 ? 'wide' : a >= 1.12 ? 'four' : 'square'; };
+const VIEWS = {
+  hero: { wide: [1440, 810], four: [1200, 900], square: [960, 960] },
+  // a laptop's, so the dialog reads larger on the card, each tall enough for its form whole (685px in 100dvh − 48px)
+  contact: { wide: [1312, 738], four: [1040, 780], square: [900, 900] },
+  // the admin keeps its two columns at every shape; it's the windows around it that move (below)
+  press: { wide: [1120, 690], four: [1120, 690], square: [1120, 690] },
+};
+let SHAPE = shapeOf(innerWidth, innerHeight);
+let [W, H] = VIEWS[SCENE][SHAPE];
 const PAGES = { hero: 'index.html', contact: 'products.html', press: 'admin.html' };
 
 /* ---------- the press admin's articles: real coverage of Aniai, put back before each take ---------- */
@@ -90,36 +104,52 @@ if (SCENE === 'press') seedPress();
 const SITE = 'aniai-home/';
 const root = document.documentElement, stage = document.getElementById('stage'), frame = document.getElementById('site'), cursor = document.getElementById('cursor');
 
-/* ---------- framing: the viewport, scaled to the box (the box is the card's 16:9) ---------- */
-// The whole viewport, as large as the box allows: nothing is cut off at any box shape.
-stage.style.width = W + 'px'; stage.style.height = H + 'px';
-// press: the stage (the admin, with the pointer) goes into the left window, the company page into the right one, and
-// the canvas holding both is what's fitted.
+/* ---------- framing: the viewport, scaled whole into the box (nothing is cut off at any box shape) ---------- */
+// press: the stage (the admin, with the pointer) goes into one window and the company page into another, side by side
+// on a wide card and overlapping on a narrower one, and the canvas holding both is what's fitted.
 const SIDE = SCENE === 'press';
 const SIDE_W = 600, SIDE_H = 760;               // the company page's viewport (its narrow layout)
-let fitted = stage, FW = W, FH = H, side = null;
+// per shape: the canvas, then each window's left, top and width (its height follows from its viewport and 30px bar)
+const SIDE_LAYOUT = {
+  wide: { canvas: [1600, 900], admin: [50, null, 1010], side: [1080, null, 470] },
+  four: { canvas: [1200, 900], admin: [40, 40, 1000], side: [780, 'end', 380] },
+  square: { canvas: [900, 900], admin: [30, 40, 800], side: [510, 'end', 360] },
+};
+let side = null, canvas = null;
 if (SIDE) {
-  const canvas = document.createElement('div');
+  canvas = document.createElement('div');
   canvas.id = 'canvas';
-  // admin: 1010 wide, at 50; company: 470 wide, at 1080; 30px bars
-  const aS = 1010 / W, cS = 470 / SIDE_W;
   canvas.innerHTML = `
-    <div class="win" style="left:50px;top:${Math.round((900 - (H * aS + 30)) / 2) + 18}px;width:1010px;height:${Math.round(H * aS) + 30}px">
-      <div class="bar" aria-hidden="true"><i></i><i></i><i></i><b>aniai.ai/admin</b></div>
-      <div class="screen" id="s-admin" style="width:1010px;height:${Math.round(H * aS)}px"></div></div>
-    <div class="win" style="left:1080px;top:${Math.round((900 - (SIDE_H * cS + 30)) / 2) - 18}px;width:470px;height:${Math.round(SIDE_H * cS) + 30}px">
-      <div class="bar" aria-hidden="true"><i></i><i></i><b>aniai.ai/company</b></div>
-      <div class="screen" style="width:470px;height:${Math.round(SIDE_H * cS)}px">
-        <iframe id="side" title="Aniai company page, its press section" tabindex="-1" style="width:${SIDE_W}px;height:${SIDE_H}px;transform:scale(${cS})"></iframe></div></div>`;
+    <div class="win" id="w-admin"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><b>aniai.ai/admin</b></div>
+      <div class="screen" id="s-admin"></div></div>
+    <div class="win" id="w-side"><div class="bar" aria-hidden="true"><i></i><i></i><b>aniai.ai/company</b></div>
+      <div class="screen" id="s-side"><iframe id="side" title="Aniai company page, its press section" tabindex="-1"></iframe></div></div>`;
   document.getElementById('box').appendChild(canvas);
   document.getElementById('s-admin').appendChild(stage);
-  stage.style.transform = `scale(${aS})`;
-  fitted = canvas; FW = 1600; FH = 900;
   side = document.getElementById('side');
+  side.style.width = SIDE_W + 'px'; side.style.height = SIDE_H + 'px';
+}
+function placeWindows() {
+  const L = SIDE_LAYOUT[SHAPE], [CW, CH] = L.canvas;
+  canvas.style.width = CW + 'px'; canvas.style.height = CH + 'px';
+  const put = (id, screenId, [x, y, w], vw, vh, nudge) => {
+    const k = w / vw, sh = Math.round(vh * k), wh = sh + 30;
+    const top = y === null ? Math.round((CH - wh) / 2) + nudge : y === 'end' ? CH - 40 - wh : y;
+    Object.assign(document.getElementById(id).style, { left: x + 'px', top: top + 'px', width: w + 'px', height: wh + 'px' });
+    Object.assign(document.getElementById(screenId).style, { width: w + 'px', height: sh + 'px' });
+    return k;
+  };
+  stage.style.transform = `scale(${put('w-admin', 's-admin', L.admin, W, H, 18)})`;
+  side.style.transform = `scale(${put('w-side', 's-side', L.side, SIDE_W, SIDE_H, -18)})`;
 }
 function fit() {
+  const shape = shapeOf(innerWidth, innerHeight);
+  if (shape !== SHAPE) { SHAPE = shape; [W, H] = VIEWS[SCENE][SHAPE]; }
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  let el = stage, FW = W, FH = H;
+  if (SIDE) { placeWindows(); el = canvas; [FW, FH] = SIDE_LAYOUT[SHAPE].canvas; }
   const s = Math.min(innerWidth / FW, innerHeight / FH);
-  fitted.style.transform = `translate(${Math.round((innerWidth - FW * s) / 2)}px, ${Math.round((innerHeight - FH * s) / 2)}px) scale(${s})`;
+  el.style.transform = `translate(${Math.round((innerWidth - FW * s) / 2)}px, ${Math.round((innerHeight - FH * s) / 2)}px) scale(${s})`;
 }
 addEventListener('resize', fit); fit();
 
