@@ -103,25 +103,27 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .lh{margin-bottom:20px}
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 /* a row (2026-12-19 "the rows’ hierarchy is hard to read"): the headline first, the row's buttons beside it, and under it
-   one quiet line, the outlet and date with the page it's on as a soft tag. The date was in the ink and the tag
-   outlined, so the line above the headline read as loud as it */
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "o o" "x x";gap:6px 16px;align-items:start;padding:16px 0 14px;border-bottom:1px solid var(--line);transition:background-color .2s,box-shadow .2s}
+   one quiet line, the outlet and date with the page it's on. The date was in the ink and the tag outlined, so the line
+   above the headline read as loud as it. Spacing ("the rows’ spacing"): the headline and its line held together (2px
+   between a 22px and a 20px line), 16px above and below; the buttons, 30px, kept from stretching the headline's line
+   (4px out top and bottom), which had set the two lines as far apart as the rows */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "o o" "x x";gap:2px 16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line);transition:background-color .2s,box-shadow .2s}
 /* the text starts on the heading's line (2026-12-19 "the rows starting on the heading’s line"), so a row being edited is
    lit 12px past it on either side */
 .row.on{background:var(--ph);box-shadow:-12px 0 var(--ph),12px 0 var(--ph)}
 .row .r-m{display:contents}
 .r-d{font-variant-numeric:tabular-nums;white-space:nowrap}
 .r-d::before,.r-p::before{content:"·";margin-right:6px;color:var(--faint)}
-.r-o{grid-area:o;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-size:13px;color:var(--mute);line-height:24px}
+.r-o{grid-area:o;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px;min-width:0;font-size:13px;color:var(--mute);line-height:20px}
 .r-p{white-space:nowrap}
 /* the headline on one line, cut with an ellipsis (2026-12-19 "the headlines cut with an ellipsis"), the ↗ after the cut */
-.r-t{grid-area:t;min-width:0;margin:0;font-size:15px;font-weight:500;line-height:1.5;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-t{grid-area:t;min-width:0;margin:0;font-size:15px;font-weight:500;line-height:22px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r-t a{display:flex;align-items:center;width:fit-content;max-width:100%;color:inherit;text-decoration:none}
 .r-t .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .r-t a .ext-i{flex:none;margin-left:6px;color:var(--faint);transition:color .15s}
 @media(hover:hover) and (pointer:fine){.r-t a:hover{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}.r-t a:hover .ext-i{color:var(--ink)}}
-.r-x{grid-area:x;margin:0;font-size:13px;color:#FF5349}
-.r-a{grid-area:a;display:flex;gap:2px;margin:-3px -6px 0 0}
+.r-x{grid-area:x;margin:4px 0 0;font-size:13px;line-height:20px;color:#FF5349}
+.r-a{grid-area:a;display:flex;gap:2px;margin:-4px -6px -4px 0}
 .r-a button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 10px;border-radius:6px;font-size:13.5px;color:var(--mute);transition:background-color .15s,color .15s,scale .16s var(--ease-out)}
 .r-a button:active{scale:.94}
 .r-a button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}

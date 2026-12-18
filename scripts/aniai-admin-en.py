@@ -34,6 +34,7 @@ STRINGS = {
     '아티클 시작선 하단 텍스트 시작선이랑 같게': 'the rows starting on the heading’s line',
     'English 3 옆에 공간 부족해 보여': 'too little room beside English 3',
     'B 좋고': 'B, good',
+    '기사 아이템 스페이싱': 'the rows’ spacing',
     '기사 제목 일립시스 처리하자': 'the headlines cut with an ellipsis',
     # page
     'Aniai — 미디어 관리': 'Aniai — Press',
