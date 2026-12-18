@@ -8,7 +8,7 @@
 <!--
   The Aniai product page at two sizes at once, on one carousel card (/aniai-home): a desktop window (1440×900, or
   1120×940 on a square card) and a
-  phone (390×844, iOS's status bar over its top 54 and the page below it), each framing the site's own page (the copy in ./aniai-home/, scripts/sync-aniai-site.sh), always in
+  phone (390×844, the page edge to edge under iOS's status bar), each framing the site's own page (the copy in ./aniai-home/, scripts/sync-aniai-site.sh), always in
   English. The take scrolls them together: the desktop page moves down through its sections and the phone follows
   section for section (its sections are other heights, so it's matched at each section's top, linearly between), then
   both go back to the top and it starts again.
@@ -35,13 +35,13 @@
   .phone { padding: 9px; border-radius: 47px; background: #18181b;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .06), 0 18px 40px -12px rgba(0, 0, 0, .22); }
   .phone .screen { position: relative; border-radius: 38px; overflow: hidden; }
-  /* the phone's screen, 390×844 scaled as one: iOS's status bar over the top 54, in the colour of the page's top
-     edge as Safari draws it, and the page below it */
+  /* the phone's screen, 390×844 scaled as one: the page runs edge to edge, under iOS's status bar (its top 54), which
+     has no fill of its own; the page's header is lowered by that much (see load) so the bar sits on the header */
   #phone-ui { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; }
-  .phone #mob { top: 54px; width: 390px; height: 790px; }
-  .sb { position: absolute; left: 0; top: 0; width: 390px; height: 54px; background: #fff; color: #000;
+  .phone iframe { width: 390px; height: 844px; }
+  .sb { position: absolute; left: 0; top: 0; z-index: 1; width: 390px; height: 54px; color: #000; pointer-events: none;
     font: 600 17px/22px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-    letter-spacing: -.02em; transition: background-color .3s ease, color .3s ease; }
+    letter-spacing: -.02em; transition: color .3s ease; }
   .sb-t { position: absolute; left: 0; top: 17px; width: 133px; text-align: center; font-variant-numeric: tabular-nums; }
   .sb-island { position: absolute; left: 133px; top: 11px; width: 124px; height: 36px; border-radius: 18px; background: #000; }
   .sb-i { position: absolute; right: 0; top: 17px; width: 133px; height: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; }
@@ -107,7 +107,12 @@ try { localStorage.setItem('aniai-lang', 'en') } catch {}
 const load = f => new Promise(r => {
   f.addEventListener('load', () => {
     const st = f.contentDocument.createElement('style');
-    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+    // the phone: the page as a site drawn edge to edge, its fixed header carrying the status bar's 54 on top and
+    // everything else 54 lower (the carousel's pins too, which allow for a 60px header)
+    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + (f === frames[1]
+      ? '.nav{padding-top:54px}body{margin-top:54px}.story-pin{top:114px;height:calc(100svh - 114px)}'
+        + '.points.films>.car{top:calc(var(--pin-c,60px) + 54px)}.points.films>.car-head{top:calc(var(--pin-h,60px) + 54px)}'
+      : '');
     f.contentDocument.head.appendChild(st);
     r();
   }, { once: true });
@@ -217,7 +222,7 @@ function watchRealInput() {
   });
 }
 
-/* ---------- the phone's status bar: the colour of whatever is at the page's top edge ---------- */
+/* ---------- the phone's status bar: dark or light over whatever is at the page's top edge (the header) ---------- */
 const sb = document.getElementById('sb');
 function tintStatusBar() {
   const d = win(1).document;
@@ -227,7 +232,6 @@ function tintStatusBar() {
     if (m && (m[3] === undefined || +m[3] >= .5)) bg = m.slice(0, 3).map(Number);
   }
   bg = bg || [255, 255, 255];
-  sb.style.backgroundColor = `rgb(${bg.join(',')})`;
   sb.style.color = (bg[0] * .299 + bg[1] * .587 + bg[2] * .114) > 150 ? '#000' : '#fff';
 }
 
