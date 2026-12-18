@@ -64,7 +64,7 @@ const crimsonPro = Crimson_Pro({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: light)', color: '#fbfbfa' },
     { media: '(prefers-color-scheme: dark)', color: '#18181b' },
   ],
   colorScheme: 'light dark',
@@ -192,7 +192,7 @@ requestAnimationFrame(restore);
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){function setTC(){var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var m=document.querySelector('meta[name="theme-color"][data-d]');if(!m){m=document.createElement('meta');m.name='theme-color';m.setAttribute('data-d','');document.head.appendChild(m);}m.content=d?'#18181b':'#ffffff';}setTC();window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setTC);})();`,
+            __html: `(function(){function setTC(){var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var m=document.querySelector('meta[name="theme-color"][data-d]');if(!m){m=document.createElement('meta');m.name='theme-color';m.setAttribute('data-d','');document.head.appendChild(m);}m.content=d?'#18181b':'#fbfbfa';}setTC();window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setTC);})();`,
           }}
         />
         <BlogPostMobileMenu />

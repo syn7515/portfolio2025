@@ -7,7 +7,9 @@
 
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
+  /* The desk, a hair under the white paper (--paper-bg) so the sheet just parts from it, as the
+     dark desk sits 4 steps under its paper. */
+  --background: #fbfbfa;
   --foreground: #171717;
   --intro-trigger-decoration: rgb(168 162 158);
   /* stone-300 - underline color for intro/link preview triggers */
@@ -27,7 +29,7 @@
   /* stone-400 */
   --scrollbar-thumb-hover: rgb(120 113 108 / 0.8);
   /* stone-500 */
-  --gradient-bg: #ffffff;
+  --gradient-bg: var(--background);
   --gradient-transparent: transparent;
   --toc-text-shadow: none;
   --top-fade-from: color-mix(in srgb, var(--background) 80%, transparent);
