@@ -290,10 +290,10 @@ svg:has(> use[href="#i-recipe-change"]), svg:has(> use[href="#i-unload"]), svg:h
    (fw-app-tauri-AlphaGrill main: cook-clean-mode.tsx and friends), kept as is — sizes,
    positions, colours, ring logic — except the type, which follows v0-2: Pretendard Variable
    at v0-2's lighter weights.
-   portfolio: on black, as recipe-proto v20's 마감 청소 (shared/js/clean-mode.js, from v19) — the app's zinc-800 (#27272a)
-   then. So the switch is v20's on black (cook.js headerCleanSwitchColor): track white 10 %, knob white 15 %, Grill at
-   70 % beside Clean. */
-#cook-container.is-clean { background: #000; }
+   portfolio: the ground stays the app's zinc-800 (#27272a) from then, though recipe-proto v20's 마감 청소 and the app
+   now are black — the zinc kept on purpose. The switch is v20's on black (cook.js headerCleanSwitchColor): track white
+   10 %, knob white 15 %, Grill at 70 % beside Clean. */
+#cook-container.is-clean { background: #27272a; }   /* Tailwind zinc-800 */
 #cook-container.is-clean :is(#status-wrap, #select-guidance, #action-panel) { visibility: hidden; }
 #clean-view { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
 #clean-view .clean-warning { pointer-events: auto; }
@@ -331,8 +331,9 @@ svg:has(> use[href="#i-recipe-change"]), svg:has(> use[href="#i-unload"]), svg:h
    no-recipe screen it comes from, with fewer words, on the same lines:
    · "I'm cleaning" where "Select a recipe" sits (443; type-body1's 28, at v0-2's lighter weight), straight on the black.
    · A three-cell segment, Side · Grills · Bottom, where the recipe button sits (549), made as the quick buttons: the track
-     544 × 100 in their fill as it reads on black but solid (#121212 = white 7 % over black, no edge — see-through, the
-     ring's ticks showed behind it), the knob a selected quick button (radius 20, white 20 %) with the lit inset edge, 10
+     544 × 100 in their fill as it reads on the ground but solid (no edge — see-through, the ring's ticks showed behind
+     it): white 7 % over the zinc here, #363639 (v20's #121212 is that over black, and read as a dark well on the zinc,
+     unlike the header switch's lighter track), the knob a selected quick button (radius 20, white 20 %) with the lit inset edge, 10
      inside the track, which keeps the corners concentric (radius 30). Names 27px, the chosen one white, the others 60 %.
      Picked with a tap, not dragged (v19 handoff E1): pressed, only the name lights; the knob slides to it (250ms, as the
      header switch's). While the grill moves only where it's going stays lit. Their touch areas: 14 past the track above and
@@ -343,7 +344,7 @@ svg:has(> use[href="#i-recipe-change"]), svg:has(> use[href="#i-unload"]), svg:h
 .cc { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 .cc-title { position: absolute; left: 0; right: 0; top: 443px; text-align: center; font-size: 28px; line-height: 42px; font-weight: 400; color: #fff; }
 .cc-seg { position: absolute; left: 28px; right: 28px; top: 549px; height: 100px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 10px; border-radius: 30px; background: #121212; pointer-events: auto; }
+  padding: 10px; border-radius: 30px; background: #363639; pointer-events: auto; }
 .cc-knob { position: absolute; top: 10px; bottom: 10px; left: 10px; width: calc((100% - 20px) / 3); border-radius: 20px; background: rgb(255 255 255 / 20%);
   box-shadow: var(--v20-lit-edge); transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1); }
 .cc-marker { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; white-space: nowrap;
@@ -496,11 +497,11 @@ svg:has(> use[href="#i-recipe-change"]), svg:has(> use[href="#i-unload"]), svg:h
     ),
     #000;
 }
-/* portfolio: v20's 그릴 → 마감 청소 (recipe-proto v20 clean-mode.js). The clean screen's black fades in over the grill's
+/* portfolio: v20's 그릴 → 마감 청소 (recipe-proto v20 clean-mode.js). The clean screen's zinc fades in over the grill's
    ground (600ms) rather than replacing it at once — the ground stays under it (cook.js data-ground) — and back out in
    150ms; the grill's own content steps aside at once, the ring's ticks morph (cook.js morphRing), and the cool-down's
    label and warning card fade in (400ms, strong ease-out). */
-.screen > div::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 150ms ease-out; }
+.screen > div::before { content: ""; position: absolute; inset: 0; background: #27272a; opacity: 0; pointer-events: none; transition: opacity 150ms ease-out; }
 .screen > div:has(> #cook-container.is-clean)::before { opacity: 1; transition: opacity 600ms ease; }
 #clean-view:not(.hidden) :is(.clean-center, .clean-warning) { animation: clean-in 400ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 @keyframes clean-in { from { opacity: 0; } }
