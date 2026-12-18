@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useScrollCue } from "./scroll-cue";
 
 /* A live HTML prototype (a page under public/prototypes) framed into a carousel card in place of the
    screenshot or recording it replaces. The page is framed rather than ported so the card plays the
@@ -25,7 +26,13 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
    A page with lists the reader can scroll (in the lightbox) posts "proto:scroll" with the list's
    name as one moves. The other copies of that page follow it, and a copy that loads later starts
    where each list was left, so the card a lightbox copy closes onto, or opens from, shows the same
-   rows. */
+   rows.
+
+   The page plays its take once the card has been scrolled to where it's read, from the start, and holds the take's
+   first moment until then and again once the card has left the screen (scroll-cue.ts): it's framed with ?cue and told
+   the moment the take started ("proto:cue", null while it holds), as soon as it has loaded, so a lightbox copy finds its
+   place before it shows. A card that places its own screen (grill-lift-demo.tsx) passes that moment as `start`
+   instead. A page taking turns with another (?turns) is started by the pair's card (prototype-turns.tsx), not here. */
 
 // Where each page's lists were last scrolled to, by src and then by list name.
 const scrollTops = new Map<string, Record<string, number>>();
@@ -60,9 +67,10 @@ export type LivePrototypeProps = {
   squareFrame?: CSSProperties;
   squareZoomedOutFrame?: CSSProperties;
   bare?: boolean;
+  start?: number | null;
 };
 
-export default function LivePrototype({ src, scene, title, frame, frameClassName = "", squareFrame, squareZoomedOutFrame, bare = false }: LivePrototypeProps) {
+export default function LivePrototype({ src, scene, title, frame, frameClassName = "", squareFrame, squareZoomedOutFrame, bare = false, start }: LivePrototypeProps) {
   const frameId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -73,6 +81,21 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
   // Whether the page has zoomed the square card's frame out, and whether that was a step it passed
   // while catching up (proto:zoom).
   const [zoom, setZoom] = useState({ out: false, instant: true });
+  // The page as framed: waiting for its cue, unless it takes turns.
+  const turns = /[?&]turns(&|$)/.test(src);
+  const frameSrc = turns ? src : `${src}${src.includes("?") ? "&" : "?"}cue`;
+  const ownStart = useScrollCue(rootRef, frameSrc, ready && !turns && start === undefined);
+  const cue = start === undefined ? ownStart : start;
+  const cueRef = useRef(cue);
+  const postCue = () => {
+    if (!turns) iframeRef.current?.contentWindow?.postMessage({ type: "proto:cue", start: cueRef.current }, window.location.origin);
+  };
+  useEffect(() => {
+    cueRef.current = cue;
+    postCue();
+    // postCue only reads refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cue, frameSrc]);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -82,7 +105,7 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
         const { list, top } = e.data;
         scrollTops.set(src, { ...scrollTops.get(src), [list]: top });
         for (const other of document.querySelectorAll("iframe")) {
-          if (other !== iframe && other.getAttribute("src") === src) {
+          if (other !== iframe && other.getAttribute("src") === frameSrc) {
             other.contentWindow?.postMessage({ type: "proto:scroll", list, top }, window.location.origin);
           }
         }
@@ -94,6 +117,7 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
       }
       if (e.data.type !== "proto:ready") return;
       // Posted ahead of the render that reveals this copy, so they land first.
+      postCue();
       for (const [list, top] of Object.entries(scrollTops.get(src) ?? {})) {
         iframe.contentWindow?.postMessage({ type: "proto:scroll", list, top }, window.location.origin);
       }
@@ -105,7 +129,9 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
     // loading from the server HTML, before hydration), so ask again; one that is showing replies.
     iframeRef.current?.contentWindow?.postMessage("proto:ping", window.location.origin);
     return () => window.removeEventListener("message", onMessage);
-  }, [src, scene]);
+    // postCue reads the cue through a ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src, frameSrc, scene]);
 
   return (
     // Clipped rather than hidden, so nothing (find in page, scrollIntoView) can scroll a frame that
@@ -146,7 +172,8 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
         >
           <iframe
             ref={iframeRef}
-            src={src}
+            src={frameSrc}
+            onLoad={postCue}
             title={title}
             loading="lazy"
             tabIndex={-1}

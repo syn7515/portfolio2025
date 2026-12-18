@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { useNearViewport } from "./carousel/hooks";
 import { GRILL_PUSH_FPS, GRILL_PUSH_FRAMES, GRILL_PUSH_QUADS, GRILL_PUSH_VIEW } from "./grill-push-track";
 import { alphaVideoUrl, glareShift, playsMotion, screenTransform, videoBlob } from "./grill-render";
+import { inPlayBand, PLAY_BAND } from "./scroll-cue";
 import styles from "./grill-push-demo.module.css";
 
 /* AlphaGrill's first GRILL card: the grill itself, waist up and three-quarter on, its display dark. Once the card has
@@ -32,12 +33,7 @@ const LAST = GRILL_PUSH_FRAMES - 1;
 // The move's length, and when in it the display powers on: about halfway in, as the push slows, so it lands lit.
 const DURATION_MS = (LAST / GRILL_PUSH_FPS) * 1000;
 const POWER_ON_MS = 1300;
-// Where the card has to be for the move to play: 60% of it on screen above the bottom 35% of the viewport — its middle
-// a little below the middle of the screen, where it's being looked at rather than scrolled past. (Or that band nearly
-// full of it, for a card taller than 60% fits in.)
-const PLAY_BAND = { rootMargin: "0px 0px -35% 0px", threshold: [0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 1] };
-const inPlayBand = (e: IntersectionObserverEntry) =>
-  e.intersectionRatio >= 0.6 || (!!e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * 0.9);
+// Where the card has to be for the move to play is where the other cards' screens start (PLAY_BAND, scroll-cue.ts).
 
 /* ---------- the move, shared ---------- */
 
@@ -194,6 +190,12 @@ export default function GrillPushDemo() {
     );
     return () => { cancelled = true; };
   }, [wantsVideo]);
+
+  // Its frames read in as soon as it has a source: iOS Safari stops a video that's only been given one at its metadata
+  // (no loadeddata, so it would never be ready) until it's asked to load or play.
+  useEffect(() => {
+    if (videoSrc) videoRef.current?.load();
+  }, [videoSrc]);
 
   // The cook screen says when it's showing.
   useEffect(() => {

@@ -36,7 +36,7 @@ const SQUARE_SCENES: Partial<Record<keyof typeof SCENES, CSSProperties>> = {
 
 // On a card it shares (prototype-turns.tsx), `frame` and `squareFrame` place the screen elsewhere
 // and `turns` has its take wait for its turn.
-export default function CookScreenDemo({ scene, frame, squareFrame, turns = false }: { scene: keyof typeof SCENES; frame?: CSSProperties; squareFrame?: CSSProperties; turns?: boolean }) {
+export default function CookScreenDemo({ scene, frame, squareFrame, turns = false, start }: { scene: keyof typeof SCENES; frame?: CSSProperties; squareFrame?: CSSProperties; turns?: boolean; start?: number | null }) {
   return (
     <LivePrototype
       src={`/prototypes/alphagrill-cook.html?embed&scene=${scene}${turns ? "&turns" : ""}`}
@@ -44,6 +44,7 @@ export default function CookScreenDemo({ scene, frame, squareFrame, turns = fals
       title="AlphaGrill cook screen prototype"
       frame={frame ?? SCENES[scene]}
       squareFrame={frame ? squareFrame : SQUARE_SCENES[scene]}
+      start={start}
     />
   );
 }

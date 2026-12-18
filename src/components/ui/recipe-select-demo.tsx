@@ -65,7 +65,7 @@ export default function RecipeSelectDemo() {
   return (
     <div className="relative w-full h-full [container-type:size]">
       <div className={styles.layout}>
-        <PrototypeTurns>
+        <PrototypeTurns name="recipe-select">
           <Screen label="Recipe sheet" taps={2} side="left">
             <CookScreenDemo
               scene="tap"

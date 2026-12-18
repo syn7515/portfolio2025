@@ -294,9 +294,10 @@ addEventListener('message', e => {
 });
 // Sharing its card with another page (?turns, prototype-turns.tsx), the two take turns. The page
 // tells the card its take's length ("proto:length", again if pinged), and the card answers with its
-// turn, {type: 'proto:turn', period, offset}: the pair's whole cycle and where in it this take
-// starts. The take then plays once a cycle from there and holds its last frame through the other's
-// turn. Until it has a turn it doesn't play, so it isn't shown either.
+// turn, {type: 'proto:turn', period, offset, start}: the pair's whole cycle, where in it this take
+// starts, and when the cycle began (Date.now()), or null while the card holds the pair still, when
+// it holds the take's first frame. The take then plays once a cycle from there and holds its last
+// frame through the other's turn. Until it has a turn it doesn't play, so it isn't shown either.
 const TURNS = params.has('turns');
 let turn = null;
 // The taps that change the recipe (tap()'s count), for a card that counts them as the finger lands
@@ -309,23 +310,26 @@ const tellLength = () => { if (TURNS && length && parent !== window) parent.post
 addEventListener('message', e => {
   if (e.origin !== location.origin) return;
   if (e.data === 'proto:ping') { tellLength(); tellTaps(); }
-  else if (e.data?.type === 'proto:turn' && (e.data.period !== turn?.period || e.data.offset !== turn?.offset)) {
-    turn = { period: e.data.period, offset: e.data.offset };
-    behind = true; root.classList.add('no-anim'); loop();
+  else if (e.data?.type === 'proto:turn') {
+    const next = { period: e.data.period, offset: e.data.offset, start: typeof e.data.start === 'number' ? e.data.start : null };
+    if (next.period === turn?.period && next.offset === turn?.offset && next.start === turn?.start) return;
+    turn = next;
+    if (setUpDone) { behind = true; root.classList.add('no-anim'); loop(); }
   }
 });
-// Lit by its card (?cue, grill-push-demo.tsx: the 3D grill's display powering on), the take starts when the card says so
-// rather than on the wall clock's own beat: {type: 'proto:cue', start} names the moment (Date.now()) its first loop
-// began, and later loops follow on from it, so a lightbox copy told the same moment shows the same frame. Until then,
-// and again after {start: null}, it holds the take's first frame, which is what the display shows as it comes on.
+// Started by its card (?cue: live-prototype.tsx once the card is scrolled to where it's read, grill-push-demo.tsx as the
+// 3D grill's display powers on), the take starts when the card says so rather than on the wall clock's own beat:
+// {type: 'proto:cue', start} names the moment (Date.now()) its first loop began, and later loops follow on from it, so a
+// lightbox copy told the same moment shows the same frame. Until then, and again after {start: null} (the card has left
+// the screen), it holds the take's first frame. A cue that comes while the page is still setting up waits for it.
 const CUE = params.has('cue');
-let cue = null;
+let cue = null, setUpDone = false;
 addEventListener('message', e => {
   if (e.origin !== location.origin || e.data?.type !== 'proto:cue') return;
   const start = typeof e.data.start === 'number' ? e.data.start : null;
   if (start === cue) return;
   cue = start;
-  behind = true; root.classList.add('no-anim'); loop();
+  if (setUpDone) { behind = true; root.classList.add('no-anim'); loop(); }
 });
 const finishMotion = () => doc.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* an endless one */ } });
 async function catchUp() {
@@ -393,10 +397,12 @@ async function loop() {
     dry = true; vt = 0; taps.total = 0; await playTake(id); dry = false;
     length = vt;
     if (TURNS && !turn) { tellLength(); return; }          // its turn starts it
-    if (CUE && cue === null) { await holdFirst(); return; } // its card starts it
+    if (turn ? turn.start === null : CUE && cue === null) { await holdFirst(); return; } // its card starts it
     while (true) {
       const now = Date.now();
-      loopStart = turn ? now - ((now - turn.offset) % turn.period)
+      // In turns, a take whose first turn is still to come waits for it on its first frame.
+      const since = turn && now - turn.start - turn.offset;
+      loopStart = turn ? (since < 0 ? now - since : now - (since % turn.period))
         : CUE ? now - (Math.max(0, now - cue) % length)
         : EMBED ? now - (now % length) : now;
       vt = 0;
@@ -421,7 +427,7 @@ addEventListener('keydown', e => {
     parent.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, code: e.code, bubbles: true, cancelable: true }));
   }
 });
-setUp().then(loop);
+setUp().then(() => { setUpDone = true; loop(); });
 </script>
 </body>
 </html>

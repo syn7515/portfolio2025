@@ -323,15 +323,31 @@ async function wait(ms, id) {
     await sleep(Math.min(left, 30));
   }
 }
+// Started by its card (?cue, live-prototype.tsx): the loop starts once the card has been scrolled to where it's read,
+// {type: 'proto:cue', start} naming the moment (Date.now()) its first take began; later takes follow on from it, so a
+// lightbox copy told the same moment shows the same frame. Until then, and again after {start: null} (the card has left
+// the screen), it holds the take's first moment: its first wait is HOLD_MS off. A cue that comes before the loop has
+// started (fonts still loading) waits for it.
+const CUE = new URLSearchParams(location.search).has('cue');
+const HOLD_MS = 1e10;
+let cue = null, looping = false;
+addEventListener('message', e => {
+  if (e.origin !== location.origin || e.data?.type !== 'proto:cue') return;
+  const start = typeof e.data.start === 'number' ? e.data.start : null;
+  if (start === cue) return;
+  cue = start;
+  if (looping) { document.documentElement.classList.add('no-anim'); caughtUp = false; loop(); }
+});
 async function loop() {
   const id = ++runId;
+  looping = true;
   try {
     // Measure the loop with a dry run (every wait returns at once), so a synced copy can find its place in it.
     dry = true; vt = 0; await play(id); dry = false;
     const length = vt;
     while (true) {
       const now = Date.now();
-      loopStart = root.classList.contains('embed') ? now - (now % length) : now;
+      loopStart = CUE ? (cue === null ? now + HOLD_MS : now - (Math.max(0, now - cue) % length)) : root.classList.contains('embed') ? now - (now % length) : now;
       vt = 0;
       await play(id);
     }
