@@ -4,8 +4,8 @@ import AniaiSiteDemo from '@/components/ui/aniai-site-demo'
 
 {/*
   DRAFT, before the site ships. Visual first: the cards carry it, the text only points at them. All the text up top, two
-  paragraphs with no divider, and only the cards below it. The second paragraph walks the cards in order: the kitchen
-  (HOME), any screen (RESPONSIVE), a demo (CONTACT), the press (PRESS).
+  paragraphs with no divider, and only the cards below it. The text says what the renewal is for the company (where
+  it's headed, sales, a small team keeping it current) and leaves what's on screen to the cards and their captions.
   - Live cards frame the site itself (public/prototypes/aniai-site.html and aniai-responsive.html over the copy in
     public/prototypes/aniai-home, refreshed with scripts/sync-aniai-site.sh).
   - Left out on purpose: the home page's footage grid (another company's test clips until Aniai's own are shot) and the
@@ -16,9 +16,9 @@ import AniaiSiteDemo from '@/components/ui/aniai-site-demo'
 
 <div className="max-w-[var(--content-w)] mx-auto">
 
-<InlineLinkPreview href="https://www.aniai.ai/" explanation="Aniai; a startup specialized in kitchen automation" smallViewportDescriptionPosition="top"><em>Aniai</em></InlineLinkPreview> builds robots for commercial kitchens in New York and Seoul. I redesigned its website to show where the company is headed, toward kitchens where people and robots cook side by side, and not only the grill it sells today.
+<InlineLinkPreview href="https://www.aniai.ai/" explanation="Aniai; a startup specialized in kitchen automation" smallViewportDescriptionPosition="top"><em>Aniai</em></InlineLinkPreview> builds robots for commercial kitchens in New York and Seoul. I redesigned its website to show where the company is headed, toward kitchens where people and robots cook side by side, so that it reads as more than the grill it sells today.
 
-The home page opens on that kitchen. Past it, the site stays practical: the product holds up on a phone as well as on a desktop, a demo is easy to ask for, and the team keeps its own press current. I built it directly in code, which made every direction cheap to try; most of the design was deciding what to cut.
+For a startup, the site has quieter work to do as well: turning a visitor's interest into a conversation with sales, and staying current with only a small team to run it. I built it directly in code, which made every direction cheap to try; most of the design was deciding what to cut.
 
 <div className="w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] my-16 sm:my-20">
   <LabelIndicatorCarousel
