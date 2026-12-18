@@ -35,6 +35,7 @@ STRINGS = {
     'English 3 옆에 공간 부족해 보여': 'too little room beside English 3',
     'B 좋고': 'B, good',
     '기사 아이템 스페이싱': 'the rows’ spacing',
+    '라디오 버튼 마커 시각적으로 어색해 보여': 'the radio markers look off',
     '기사 제목 일립시스 처리하자': 'the headlines cut with an ellipsis',
     # page
     'Aniai — 미디어 관리': 'Aniai — Press',
