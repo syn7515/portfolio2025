@@ -48,7 +48,8 @@
   .live .cursor { opacity: 0 !important; }
   /* press: two windows on a canvas of the card's shape, scaled whole into the box */
   #canvas { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
-  .win { position: absolute; box-sizing: border-box; border-radius: 12px; overflow: hidden; background: #fff;
+  /* no fill behind the clipped pages: one would show as a light hairline round the dark company page's edges */
+  .win { position: absolute; box-sizing: border-box; border-radius: 12px; overflow: hidden;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .10), 0 2px 4px rgba(0, 0, 0, .05), 0 18px 40px -12px rgba(0, 0, 0, .18); }
   .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #f4f4f5; border-bottom: 1px solid rgba(0, 0, 0, .07); }
   .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d4d4d8; }
