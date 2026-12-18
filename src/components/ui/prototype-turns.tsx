@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
-import { useScrollCue } from "./scroll-cue";
+import { RESTING_CLASS, useScrollCue } from "./scroll-cue";
 
 /* Live prototypes sharing one card (recipe-select-demo.tsx). Each page is
    framed into the whole card, one over the other, so all measure against the card; no layer takes
@@ -10,9 +10,9 @@ import { useScrollCue } from "./scroll-cue";
    Their pages (?turns) take turns rather than playing at once: each posts its take's length, and
    once all are in, each is told its turn in a cycle as long as them all, in the order they're given
    here, and when the cycle started. It starts as the card's own screens do (scroll-cue.ts, under
-   `name`): once the card has been scrolled to where it's read, from the first page's turn, and it's
-   held there, each page on its first frame, until then and again once the card has left the
-   screen. The lightbox's copy of the card shares the moment, so it plays the same turn as the card.
+   `name`): while the card is the one being looked at, from the first page's turn, and it rests
+   there, each page on its first frame and the card dimmed, while another card plays or this one is
+   off screen. The lightbox's copy of the card shares the moment, so it plays the same turn as the card.
    A page waiting for its turn is marked data-turn-waiting, which dims its screen a little
    (live-prototype.tsx) and anything else in its box that reads the mark (recipe-select-demo.tsx's
    labels); it comes back as its turn comes. */
@@ -80,7 +80,7 @@ export default function PrototypeTurns({ name, children }: { name: string; child
   }, [cycle, start]);
 
   return (
-    <div ref={ref} className="relative w-full h-full">
+    <div ref={ref} className={`relative w-full h-full ${RESTING_CLASS}`} data-resting={ready && start === null ? "" : undefined}>
       {Children.map(children, (child, j) => (
         <div
           className="absolute inset-0 pointer-events-none"

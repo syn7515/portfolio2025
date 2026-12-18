@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { useNearViewport } from "./carousel/hooks";
 import { GRILL_PUSH_FPS, GRILL_PUSH_FRAMES, GRILL_PUSH_QUADS, GRILL_PUSH_VIEW } from "./grill-push-track";
 import { alphaVideoUrl, glareShift, playsMotion, screenTransform, videoBlob } from "./grill-render";
-import { inPlayBand, PLAY_BAND } from "./scroll-cue";
+import { RESTING_CLASS, usePlayer } from "./scroll-cue";
 import styles from "./grill-push-demo.module.css";
 
 /* AlphaGrill's first GRILL card: the grill itself, waist up and three-quarter on, its display dark. Once the card has
@@ -21,10 +21,11 @@ import styles from "./grill-push-demo.module.css";
    glass, and a sheen on the cover glass, lit or not, slides across it as the camera comes round.
 
    The card and its lightbox copy share one move, on the wall clock, as the prototypes share their takes: the copy
-   opens on whatever the card shows (and starts the move itself if the card hadn't). The card sets the grill back at
-   the start once it has left the screen entirely, so coming back to it plays the move again. With reduced motion (or
-   Save-Data) there is no move and no video: the card is at its end, the screen lit, as soon as it's here (before it's in
-   view), and stays there. */
+   opens on whatever the card shows (and starts the move itself if the card hadn't). The move plays as the other cards'
+   screens do (scroll-cue.ts), while the card is the one being looked at; the card sets the grill back at the start,
+   dark and dimmed, while another card plays or this one is off screen, so coming back to it plays the move again. With
+   reduced motion (or Save-Data) there is no move and no video: the card is at its end, the screen lit, as soon as it's
+   here (before it's in view), and stays there. */
 
 const VERSION = "44ebdc25";
 const MEDIA = "/media/alphagrill/grill-push";
@@ -33,7 +34,6 @@ const LAST = GRILL_PUSH_FRAMES - 1;
 // The move's length, and when in it the display powers on: about halfway in, as the push slows, so it lands lit.
 const DURATION_MS = (LAST / GRILL_PUSH_FPS) * 1000;
 const POWER_ON_MS = 1300;
-// Where the card has to be for the move to play is where the other cards' screens start (PLAY_BAND, scroll-cue.ts).
 
 /* ---------- the move, shared ---------- */
 
@@ -278,32 +278,17 @@ export default function GrillPushDemo() {
     };
   }, [phase, startedAt, videoReady, place]);
 
-  // The card plays the move once it's in the band and everything is here, and sets it back once it's off screen.
-  // (With no move to play, it goes to the end wherever it is, and it's never set back.)
+  // The card plays the move when it's its turn (scroll-cue.ts) and everything is here, and sets it back when it isn't.
+  // With no move to play, it goes to the end as soon as everything's here, wherever it is, and it's never set back.
   const hereButVideo = stillsReady && screenReady;
+  usePlayer(rootRef, "grill-push", hereButVideo && videoReady, (on) => {
+    if (!on) resetMove();
+    else if (getMove().phase === "idle") startMove(false);
+  });
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el || inLightboxRef.current || !hereButVideo) return;
-    const plays = playsMotion();
-    if (plays && !videoReady) return;
-    let inBand = false;
-    const tryStart = () => {
-      if (getMove().phase === "idle" && (inBand || !plays)) startMove(!plays);
-    };
-    const band = new IntersectionObserver(([e]) => {
-      inBand = inPlayBand(e);
-      tryStart();
-    }, PLAY_BAND);
-    const away = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting && plays) resetMove();
-    });
-    band.observe(el);
-    away.observe(el);
-    return () => {
-      band.disconnect();
-      away.disconnect();
-    };
-  }, [hereButVideo, videoReady]);
+    if (inLightboxRef.current || !hereButVideo || playsMotion()) return;
+    if (getMove().phase === "idle") startMove(true);
+  }, [hereButVideo]);
 
   // The lightbox's copy, opened before the card had played: it plays the move itself, once it's here.
   useEffect(() => {
@@ -351,8 +336,9 @@ export default function GrillPushDemo() {
         // Kept through unmount (the ref is called with null before the effects' cleanup reads it).
         if (el) inLightboxRef.current = !!el.closest("[data-lightbox-live]");
       }}
-      className="relative w-full h-full overflow-clip [container-type:size]"
+      className={`relative w-full h-full overflow-clip [container-type:size] ${RESTING_CLASS}`}
       data-content-pending={pending ? "" : undefined}
+      data-resting={!pending && phase === "idle" ? "" : undefined}
       aria-hidden
     >
       <div

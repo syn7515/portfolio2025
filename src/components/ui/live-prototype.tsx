@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { useScrollCue } from "./scroll-cue";
+import { RESTING_CLASS, useScrollCue } from "./scroll-cue";
 
 /* A live HTML prototype (a page under public/prototypes) framed into a carousel card in place of the
    screenshot or recording it replaces. The page is framed rather than ported so the card plays the
@@ -28,11 +28,12 @@ import { useScrollCue } from "./scroll-cue";
    where each list was left, so the card a lightbox copy closes onto, or opens from, shows the same
    rows.
 
-   The page plays its take once the card has been scrolled to where it's read, from the start, and holds the take's
-   first moment until then and again once the card has left the screen (scroll-cue.ts): it's framed with ?cue and told
-   the moment the take started ("proto:cue", null while it holds), as soon as it has loaded, so a lightbox copy finds its
-   place before it shows. A card that places its own screen (grill-lift-demo.tsx) passes that moment as `start`
-   instead. A page taking turns with another (?turns) is started by the pair's card (prototype-turns.tsx), not here. */
+   The page plays its take while its card is the one being looked at, from the start, and rests on the take's first
+   moment, dimmed, while another card plays or this one is off screen (scroll-cue.ts): it's framed with ?cue and told
+   the moment the take started ("proto:cue", null while it rests), as soon as it has loaded, so a lightbox copy finds
+   its place before it shows. A card that places its own screen (grill-lift-demo.tsx) passes that moment as `start`
+   instead, and rests itself. A page taking turns with another (?turns) is started by the pair's card
+   (prototype-turns.tsx), not here. */
 
 // Where each page's lists were last scrolled to, by src and then by list name.
 const scrollTops = new Map<string, Record<string, number>>();
@@ -86,6 +87,7 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
   const frameSrc = turns ? src : `${src}${src.includes("?") ? "&" : "?"}cue`;
   const ownStart = useScrollCue(rootRef, frameSrc, ready && !turns && start === undefined);
   const cue = start === undefined ? ownStart : start;
+  const resting = ready && !turns && start === undefined && cue === null;
   const cueRef = useRef(cue);
   const postCue = () => {
     if (!turns) iframeRef.current?.contentWindow?.postMessage({ type: "proto:cue", start: cueRef.current }, window.location.origin);
@@ -138,8 +140,9 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
     // runs past the card's edge back into view.
     <div
       ref={rootRef}
-      className="relative w-full h-full overflow-clip [container-type:size]"
+      className={`relative w-full h-full overflow-clip [container-type:size] ${RESTING_CLASS}`}
       data-live-prototype=""
+      data-resting={resting ? "" : undefined}
       data-content-pending={ready ? undefined : ""}
       data-zoomed-out={zoom.out ? "" : undefined}
       data-zoom-instant={zoom.instant ? "" : undefined}

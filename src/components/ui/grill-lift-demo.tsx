@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNearViewport } from "./carousel/hooks";
-import { useScrollCue } from "./scroll-cue";
+import { RESTING_CLASS, useScrollCue } from "./scroll-cue";
 import CookScreenDemo from "./cook-screen-demo";
 import { GRILL_LIFT } from "./grill-lift-track";
 import { alphaVideoUrl, glareShift, playsMotion, screenTransform, videoBlob } from "./grill-render";
@@ -15,8 +15,8 @@ import styles from "./grill-lift-demo.module.css";
 
    The grill is a render, not the model: its CAD isn't published, so the take was rendered offline from the aniai-home 3D
    view, one still camera, to an alpha video the length of the take (grill-lift-track.ts), and to stills of the griddle
-   down and up. The take starts as the other cards' screens do (scroll-cue.ts): once the card has been scrolled to where
-   it's read, from the start, held there until then and again once the card has left the screen. The card keeps that
+   down and up. The take plays as the other cards' screens do (scroll-cue.ts): while the card is the one being looked
+   at, from the start, resting there, dimmed, while another card plays or this one is off screen. The card keeps that
    moment and hands it to the screen beside the grill and the faint one on its glass (each a cook screen waiting for its
    cue, alphagrill-cook.html), and the video loops on it too, so all three, and the lightbox's copy, show the same moment.
    The video plays while the card is on screen, held to the take by running a little fast or slow, or by a jump when
@@ -224,8 +224,9 @@ export default function GrillLiftDemo() {
   return (
     <div
       ref={rootRef}
-      className="relative w-full h-full overflow-clip [container-type:size]"
+      className={`relative w-full h-full overflow-clip [container-type:size] ${RESTING_CLASS}`}
       data-content-pending={pending ? "" : undefined}
+      data-resting={!pending && start === null ? "" : undefined}
       aria-hidden
     >
       <div className={styles.layout}>
