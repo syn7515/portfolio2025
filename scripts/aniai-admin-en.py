@@ -36,6 +36,7 @@ STRINGS = {
     'B 좋고': 'B, good',
     '기사 아이템 스페이싱': 'the rows’ spacing',
     '라디오 버튼 마커 시각적으로 어색해 보여': 'the radio markers look off',
+    '드래그할 때 양쪽 동시에 드래그되는 게 아니라 필요 영역만': 'a drag selecting only where it’s needed, not both halves at once',
     '기사 제목 일립시스 처리하자': 'the headlines cut with an ellipsis',
     # page
     'Aniai — 미디어 관리': 'Aniai — Press',

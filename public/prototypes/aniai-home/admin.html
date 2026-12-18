@@ -38,6 +38,9 @@ body.adm{--gap:clamp(48px,7vw,104px)}
    of the gap and from the header down, softly tinted, its edge a line that meets the header's; no box round the form.
    The width is .aw's left margin and padding, the form's 400 and half the gap. One column: a line across instead */
 .side{position:sticky;top:92px}
+/* a drag selects inside the half it began in (2026-12-19 "a drag selecting only where it’s needed, not both halves at once"): the
+   other half and the bars above are left out until the next press there (the script below sets these) */
+.sel-one :is(.top,.st,.unlock),.sel-off{-webkit-user-select:none;user-select:none}
 @media(min-width:961px){body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:fixed;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--ink) 2.5%,var(--bg));border-right:1px solid var(--line)}}
 h1,h2{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:34px;margin:0}
 /* form */
@@ -525,6 +528,13 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     b.dataset.act === 'edit' ? edit(id) : remove(id);
   });
   document.querySelectorAll('input[name=flt]').forEach(r => r.addEventListener('change', () => { filter = r.value; renderList() }));
+  // a drag's selection kept to the half it began in: the press decides, before any selection starts
+  const halves = [...document.querySelectorAll('.grid > section')];
+  document.addEventListener('pointerdown', e => {
+    const h = halves.find(x => x.contains(e.target));
+    document.body.classList.toggle('sel-one', !!h);
+    halves.forEach(x => x.classList.toggle('sel-off', !!h && x !== h));
+  }, true);
 
   /* ---- toast with undo ---- */
   const tEl = $('#toast'), tTxt = $('#toast-t'), undo = $('#undo');
