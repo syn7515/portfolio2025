@@ -236,13 +236,16 @@ document.querySelectorAll('dialog.dlg').forEach(dlg => {
     btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
     const fs = form.querySelector('fieldset:not([disabled])'), em = fs.querySelector('[name=email]').value.trim(), mail = em || fs.querySelector('[name=phone]').value.trim();
     setTimeout(() => {
-      const box = dlg.querySelector('.dlg-in'), h0 = box.offsetHeight;
+      const box = dlg.querySelector('.dlg-in'), h0 = box.offsetHeight, w0 = dlg.offsetWidth;
       dlg.querySelectorAll('.done-mail').forEach(b => { b.textContent = ''; mail.split(/(?=@)/).forEach((part, k) => { if (k) b.append(document.createElement('wbr')); b.append(part) }) }); /* a long address breaks before the @, not mid-word */ dlg.querySelectorAll('.done-u').forEach(u => u.textContent = em ? '주소로' : '번호로');
       form.hidden = true; done.hidden = false; dlg.scrollTop = 0;
       btn.classList.remove('busy'); btn.removeAttribute('aria-busy');
       done.focus({ preventScroll: true }); printTicket(dlg.querySelector('.done-art'), fs, dlg);
       if (calm.matches || !box.animate) { done.classList.add('in'); return }
-      const h1 = box.offsetHeight;
+      // the card's height at the width the dialog is widening to (its .36s width transition), not at the form's: measured
+      // at the form's, it came out taller and snapped down when the height animation ended
+      dlg.style.transition = 'none'; const h1 = box.offsetHeight;
+      dlg.style.width = w0 + 'px'; void dlg.offsetWidth; dlg.style.transition = ''; dlg.style.width = '';
       box.style.overflow = 'hidden';
       box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 360, easing: 'cubic-bezier(.23,1,.32,1)' })
         .finished.finally(() => { box.style.overflow = '' });

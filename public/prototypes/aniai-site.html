@@ -301,6 +301,48 @@ function check() { if (stopping) throw 'abort'; }
 async function wait(ms) { const end = performance.now() + ms; while (performance.now() < end) { check(); await new Promise(r => setTimeout(r, Math.min(50, end - performance.now()))); } check(); }
 async function until(test, ms = 8000) { const end = performance.now() + ms; while (!test() && performance.now() < end) await wait(60); }
 
+/* ---------- press: an article's arrival in a list, held back until it's played ---------- */
+// The list redraws with the new row in it; until play() the rows already there are drawn where they were (by their
+// text) and the new one not at all. play() slides them down to their places and brings the new one in, tinted a moment.
+let arrivals = [];
+function arrival(d, sel, isNew, tint) {
+  const list = d.querySelector(sel), key = li => li.textContent.replace(/\s+/g, ' ').trim();
+  const shown = () => [...list.children].filter(li => !li.hidden);
+  const was = new Map(shown().map(li => [key(li), li.getBoundingClientRect().top]));
+  let held = true;
+  const hold = () => {
+    if (!held) return;
+    for (const li of shown()) {
+      if (isNew(li)) { li.style.opacity = '0'; continue; }
+      li.style.transform = '';
+      const y = was.get(key(li));
+      if (y != null) li.style.transform = `translateY(${y - li.getBoundingClientRect().top}px)`;
+    }
+  };
+  const mo = new MutationObserver(hold);
+  mo.observe(list, { childList: true });
+  const a = {
+    entry: () => shown().find(isNew),
+    play() {
+      held = false; mo.disconnect();
+      const ease = 'cubic-bezier(.23, 1, .32, 1)';
+      for (const li of shown()) {
+        if (isNew(li)) {
+          li.style.opacity = '';
+          li.animate([{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 140, easing: ease, fill: 'backwards' });
+          li.animate([{ boxShadow: `inset 0 0 0 999px ${tint}` }, { boxShadow: `inset 0 0 0 999px ${tint}`, offset: .55 }, { boxShadow: 'inset 0 0 0 999px transparent' }], { duration: 3200, delay: 140, easing: 'ease-in-out', fill: 'backwards' });
+        } else if (li.style.transform) {
+          const from = li.style.transform; li.style.transform = '';
+          li.animate([{ transform: from }, { transform: 'none' }], { duration: 560, easing: ease });
+        }
+      }
+    },
+    reset() { held = false; mo.disconnect(); for (const li of list.children) { li.style.opacity = ''; li.style.transform = ''; } },
+  };
+  arrivals.push(a);
+  return a;
+}
+
 /* ---------- the takes ---------- */
 const SET = {
   // Where each take holds before its cue, and starts from.
@@ -345,19 +387,26 @@ const TAKES = {
     focus(null);
     await wait(1600);
     const save = doc.getElementById('save');
-    await moveTo(save, 700); await wait(250); await press(save);
+    await moveTo(save, 700); await wait(250);
+    // where it went: the admin's list, and the company page beside it. Both lists redraw with it on top the moment it's
+    // added; here they're held as they were while the toast says so, the camera eases in on both (as the toast goes,
+    // 2.8s, so it isn't left cut off at the frame's edge), and only then does it arrive: the rows slide down and the
+    // article comes in at the top of the admin's list and, a beat later, of the company page's Press, tinted a moment.
+    const isNew = li => li.textContent.includes('$12M');
+    arrivals.forEach(a => a.reset()); arrivals = [];
+    const A = arrival(doc, '#rows', isNew, 'rgba(250, 204, 21, .2)');
+    const C = arrival(side.contentDocument, '#pr-list', isNew, 'rgba(255, 226, 180, .13)');
+    await press(save);
     const added = performance.now();
-    // where it went: the admin's list, and the company page beside it. The pointer goes to the new row while the
-    // admin's toast says so, then the camera eases in on both new entries as the toast goes (2.8s, so it isn't left
-    // cut off at the frame's edge), holds, and eases back out.
-    const row = () => [...doc.querySelectorAll('#rows > li')].find(li => li.textContent.includes('$12M'));
-    const card = () => [...side.contentDocument.querySelectorAll('#pr-list > li')].find(li => li.textContent.includes('$12M'));
-    await until(() => row() && card(), 3000);
-    const r = row(), c = card();
-    if (r) await moveTo(r, 1000, -boxOf(r).r.width * 0.2);
+    await until(() => A.entry() && C.entry(), 3000);
     await wait(Math.max(0, 1750 - (performance.now() - added)));
+    const r = A.entry(), c = C.entry();
     if (r && c) cam(around([onCanvas(r, 'w-admin'), onCanvas(c, 'w-side')], 36));
-    await wait(3300);
+    await wait(1250);
+    A.play(); await wait(320); C.play();
+    await wait(900);
+    if (r) await moveTo(r, 900, -boxOf(r).r.width * 0.2);
+    await wait(2200);
     cam(null);
     await move(W * 1.04, H * 0.55, 1000);
     showCursor(false);
@@ -423,7 +472,7 @@ async function restart(reset, start = true) {
   if (current) await current;
   stopping = false;
   focus(null); setHover(null); showCursor(false);
-  if (SIDE) cam(null, false);
+  if (SIDE) { cam(null, false); arrivals.forEach(a => a.reset()); arrivals = []; }
   current = start ? loop(reset) : null;
 }
 addEventListener('message', e => {
