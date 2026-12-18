@@ -7,8 +7,11 @@ import { cn, prefersReducedMotion } from '@/lib/utils'
 import { PROJECTS } from '@/lib/projects'
 import { markPaperBackNav } from '@/lib/paper-exit-transition'
 
-// The bars take the site's rose on hover and a step deeper while pressed, as the links do.
-const BAR_CLASS = 'absolute left-[8px] right-[8px] h-[1.5px] rounded-none bg-stone-500 dark:bg-zinc-400 group-hover:bg-rose-700 group-active:bg-rose-800 dark:group-hover:bg-rose-400 dark:group-active:bg-rose-500 transition-[background-color] duration-150 motion-safe:transition-[translate,rotate,opacity,filter,background-color] motion-safe:duration-250 motion-safe:ease-out'
+// The bars are in the page's ink (the menu's current post, stone-700 / zinc-200), not the quieter stone-500 the links rest
+// in: on a phone the bar is tucked away while the reader reads, so when it's back it should be found at a glance
+// (2026-12-19 "메뉴 아이콘 이제 항상 보이는 거 아니니까 색깔 좀 더 눈에 띄게"). They take the site's rose on hover and a
+// step deeper while pressed, as the links do.
+const BAR_CLASS = 'absolute left-[8px] right-[8px] h-[1.5px] rounded-none bg-stone-700 dark:bg-zinc-200 group-hover:bg-rose-700 group-active:bg-rose-800 dark:group-hover:bg-rose-400 dark:group-active:bg-rose-500 transition-[background-color] duration-150 motion-safe:transition-[translate,rotate,opacity,filter,background-color] motion-safe:duration-250 motion-safe:ease-out'
 
 // How long the overlay takes to settle into a solid paper sheet before the route swap happens
 const LEAVE_FADE_MS = 300
