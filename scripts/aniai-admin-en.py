@@ -25,7 +25,7 @@ STRINGS = {
     # notes in the code
     '잠겨 있는 거 아래에 더 확실히 보이게, 페이드 등': 'the locked state clearer below it, with a fade',
     '비밀번호 인풋 박스 형태 혼자 이상해': 'the password field matching the other fields',
-    '추가하기에 비밀번호 1187': 'a password on adding',
+    '추가하기에 비밀번호': 'a password on adding',
     '순서/수정/삭제 등등 모두에 해당되는 버튼으로': 'on every button: order, edit, delete',
     # page
     'Aniai — 미디어 관리': 'Aniai — Press',

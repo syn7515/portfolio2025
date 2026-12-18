@@ -198,7 +198,7 @@ function load() {
       win = frame.contentWindow; doc = frame.contentDocument;
       const st = doc.createElement('style');
       // (the press admin's line about being a local preview is about the draft, not the tool: not on the card)
-      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + (SCENE === 'press' ? '#st{display:none!important}' : '');
+      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_RINGS + (SCENE === 'press' ? '#st{display:none!important}' : '');
       doc.head.appendChild(st);
       emulatePseudo();
       watchRealPointer();
@@ -505,13 +505,17 @@ function watchRealPointer() {
 }
 
 /* ---------- embedding ---------- */
+// the cards are played and clicked with a pointer, so the site's keyboard focus rings never show here (a link opened
+// in a new tab, LinkedIn's in the footer, is handed focus back as if by a key when you return); fields keep their focus
+const NO_RINGS = ':focus-visible,.pr:has(.pr-a:focus-visible),:is(.inq .chip,.seg) input:focus-visible+span{outline:none!important}'
+  + 'footer :is(nav,.f-contact) a:focus-visible:not(:hover){color:inherit;text-decoration-color:transparent}';
 let ready = false, shown = false;
 const announce = () => { if (parent !== window) parent.postMessage({ type: 'proto:ready', scene: SCENE }, location.origin); };
 // press: the company page beside the admin, held on its press section
 const sideReady = SIDE ? new Promise(resolve => {
   side.onload = () => {
     const d = side.contentDocument, st = d.createElement('style');
-    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_RINGS;
     d.head.appendChild(st);
     const sec = d.getElementById('press');
     setTimeout(() => { if (sec) side.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + side.contentWindow.scrollY - 64); resolve(); }, 900);

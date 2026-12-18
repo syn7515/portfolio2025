@@ -1860,6 +1860,9 @@ html.dusk .dlg{--art-ink:#e2b3ab}
 }
 /* (2026-12-17 "확인 글씨 영역(오른쪽) 너비 조금만 줄여") the message column is narrower: the done card 620 -> 568px, the ticket panel unchanged */
 @media(min-width:601px){.dlg:has(.done:not([hidden])){width:min(568px,calc(100vw - 32px))}.dlg .done>.done-msg{padding-left:clamp(16px,2.4vw,24px)}}
+/* (2026-12-18 "여기 글 너비가 너무 좁다") English runs longer than Korean: at 568 its message wrapped to a 134px column ("Thanks for /
+   reaching out"), so the English card is wider and the message gets the difference; Korean keeps 568 */
+@media(min-width:601px){html[data-lang=en] .dlg:has(.done:not([hidden])){width:min(660px,calc(100vw - 32px))}}
 /* (2026-12-17 "클로즈 버튼 면적이 너무 넓어") the done view's Close is a small pill, like the header's Contact sales */
 .dlg .done-msg>.btn{height:34px;padding:0 16px;font-size:14px;margin-top:18px}
 /* (2026-12-17 "Thanks for reaching out이랑 그 전 모달 텍스트에 와인") the dialog titles (form and done view) in the ticket's wine */
