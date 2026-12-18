@@ -33,10 +33,43 @@ import { RESTING_CLASS, useScrollCue } from "./scroll-cue";
    the moment the take started ("proto:cue", null while it rests), as soon as it has loaded, so a lightbox copy finds
    its place before it shows. A card that places its own screen (grill-lift-demo.tsx) passes that moment as `start`
    instead, and rests itself. A page taking turns with another (?turns) is started by the pair's card
-   (prototype-turns.tsx), not here. */
+   (prototype-turns.tsx), not here.
+
+   `loadAhead` holds the page back until the card comes within that margin of the screen (an IntersectionObserver
+   rootMargin, "100% 0px" for a screen ahead), for a post whose pages are whole sites: the iframe's own loading="lazy"
+   reaches thousands of px ahead, so without it every card's page loads with the post, all at once. Once the reader
+   scrolls, the cards still held load one at a time behind those, in the order they come, each once no other is
+   loading (its iframe has loaded: what a page waits through after that, before it's ready, is its own timing) and the
+   browser is idle, so a card read down to is ready when it's reached instead of showing its skeleton; a reader who
+   doesn't scroll loads only the cards in reach. A lightbox copy is on screen from the start and loads at once. */
 
 // Where each page's lists were last scrolled to, by src and then by list name.
 const scrollTops = new Map<string, Record<string, number>>();
+
+// loadAhead: the cards still held, in the order they mounted (the post's order), how many held pages are loading, and
+// whether the reader has scrolled since the first was held.
+const held: { start: () => void }[] = [];
+let loadingHeld = 0;
+let nextTimer = 0;
+let scrolled = false;
+function holdUntilScroll() {
+  scrolled = false;
+  const onScroll = () => {
+    scrolled = true;
+    loadNextHeld();
+  };
+  addEventListener("scroll", onScroll, { once: true, passive: true });
+}
+// Starts the first held card once the reader has scrolled, none is loading and the browser is idle (Safari has no
+// requestIdleCallback).
+function loadNextHeld() {
+  if (!scrolled || loadingHeld || !held.length || nextTimer) return;
+  const go = () => {
+    nextTimer = 0;
+    if (!loadingHeld) held.shift()?.start();
+  };
+  nextTimer = typeof requestIdleCallback === "function" ? requestIdleCallback(go, { timeout: 2000 }) : window.setTimeout(go, 500);
+}
 
 // How the square card's frame zooms between squareFrame and squareZoomedOutFrame.
 const ZOOM_TRANSITION = "opacity 300ms ease-out, transform 1000ms cubic-bezier(0.65, 0, 0.35, 1)";
@@ -69,9 +102,10 @@ export type LivePrototypeProps = {
   squareZoomedOutFrame?: CSSProperties;
   bare?: boolean;
   start?: number | null;
+  loadAhead?: string;
 };
 
-export default function LivePrototype({ src, scene, title, frame, frameClassName = "", squareFrame, squareZoomedOutFrame, bare = false, start }: LivePrototypeProps) {
+export default function LivePrototype({ src, scene, title, frame, frameClassName = "", squareFrame, squareZoomedOutFrame, bare = false, start, loadAhead }: LivePrototypeProps) {
   const frameId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -82,6 +116,52 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
   // Whether the page has zoomed the square card's frame out, and whether that was a step it passed
   // while catching up (proto:zoom).
   const [zoom, setZoom] = useState({ out: false, instant: true });
+  // Whether the page may load yet (loadAhead): the iframe has no src until then.
+  const [near, setNear] = useState(loadAhead === undefined);
+  const [loaded, setLoaded] = useState(false);
+  const heldRef = useRef(false);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (near || !root) return;
+    if (root.closest("[data-lightbox-live]")) {
+      setNear(true);
+      return;
+    }
+    heldRef.current = true;
+    const entry = { start: () => setNear(true) };
+    if (!held.length && !loadingHeld) holdUntilScroll();
+    held.push(entry);
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true);
+      },
+      { rootMargin: loadAhead },
+    );
+    io.observe(root);
+    loadNextHeld();
+    return () => {
+      io.disconnect();
+      const i = held.indexOf(entry);
+      if (i >= 0) held.splice(i, 1);
+    };
+  }, [near, loadAhead]);
+  // A held page counts as loading until its iframe has loaded (or 10s, should it never), and the next one waits on it.
+  useEffect(() => {
+    if (!heldRef.current || !near || loaded || ready) return;
+    let counted = true;
+    loadingHeld++;
+    const release = () => {
+      if (!counted) return;
+      counted = false;
+      loadingHeld--;
+      loadNextHeld();
+    };
+    const timer = window.setTimeout(release, 10000);
+    return () => {
+      clearTimeout(timer);
+      release();
+    };
+  }, [near, loaded, ready]);
   // The page as framed: waiting for its cue, unless it takes turns.
   const turns = /[?&]turns(&|$)/.test(src);
   const frameSrc = turns ? src : `${src}${src.includes("?") ? "&" : "?"}cue`;
@@ -175,10 +255,15 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
         >
           <iframe
             ref={iframeRef}
-            src={frameSrc}
-            onLoad={postCue}
+            src={near ? frameSrc : undefined}
+            onLoad={() => {
+              postCue();
+              if (iframeRef.current?.getAttribute("src")) setLoaded(true);
+            }}
             title={title}
-            loading="lazy"
+            // With loadAhead this copy has settled when to load, so the browser's own lazy loading would only hold a
+            // card queued from further down back until it's near, and the queue with it.
+            loading={loadAhead === undefined ? "lazy" : "eager"}
             tabIndex={-1}
             // Inert on the carousel card (a click there opens the lightbox); in the lightbox it takes
             // real hover and press, which the page shows but doesn't act on.

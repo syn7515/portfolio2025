@@ -11,7 +11,11 @@ import LivePrototype from "./live-prototype";
    responsive  aniai-responsive.html: the product page in a desktop window and on a phone, scrolled together; side by
                side at 16:9, the phone in front of the window's corner when narrower
    press       aniai-site.html: the press admin (1120×690) with the company page's Press in front of its corner; an
-               article added in one lands at the top of the other, and the view eases in on both */
+               article added in one lands at the top of the other, and the view eases in on both
+
+   The cards' pages load with the cards in reach and, once the reader scrolls, one card at a time (loadAhead), not all
+   with the post: that came to 11 frames and some 4.6MB at once (three product pages, the admin and the company page),
+   with the product page's film at times fetched twice over, before any but the first card was in sight. */
 
 export type AniaiSiteScene = "hero" | "contact" | "responsive" | "press";
 
@@ -31,6 +35,7 @@ export default function AniaiSiteDemo({ scene }: { scene: AniaiSiteScene }) {
       title={title}
       frame={{ top: 0, left: 0, width: "100%", height: "100%" }}
       bare
+      loadAhead="100% 0px"
     />
   );
 }

@@ -49,6 +49,8 @@ def edit(p, pairs):
 edit(sys.argv[1], [
     (r"const PW_H = '[0-9a-f]{64}';", "const PW_H = '" + '0' * 64 + "'; /* blanked in the portfolio copy */", 'the lock hash'),
     (r'<meta name="press-meta" content="[^"]*">\n?', '', 'the article reader meta'),
+    # the Korean face (620 KB), preloaded for the Korean-only tool: the copy is in English and never draws it
+    (r'<link rel="preload" href="fonts/SUIT-Variable\.woff2"[^>]*>\n?', '', 'the Korean face preload'),
 ])
 edit(sys.argv[2], [
     (r"const LOCAL = /\^\(localhost[^;]*;", "const LOCAL = true; /* portfolio copy: always the localStorage stand-in */", 'the LOCAL test'),
