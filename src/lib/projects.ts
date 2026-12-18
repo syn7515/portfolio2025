@@ -1,26 +1,31 @@
 import type { Metadata } from 'next'
 import { SITE_NAME, socialCard } from '@/lib/site-metadata'
 
+// `year` is the one the home page list shows beside each project; the mobile menu puts it over the project's line.
 export const PROJECTS = [
   {
     slug: 'alphagrill',
     title: 'AlphaGrill',
     description: 'Robot Interface for Collaboration in Kitchen',
+    year: '2026',
   },
   {
     slug: 'aniai-home',
     title: 'Aniai Website',
     description: 'Introducing Kitchen Robots to the World',
+    year: '2026',
   },
   {
     slug: 'aniai',
     title: 'Aniai',
     description: 'Building the Tools Behind Smarter Robots',
+    year: '2025',
   },
   {
     slug: 'athenahealth',
     title: 'AthenaHealth',
     description: 'Encouraging Prompt Medical Bill Payment',
+    year: '2023',
   },
 ] as const
 

@@ -118,9 +118,13 @@ export default function BlogPostMobileMenu() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [menuOpen, leaving])
 
-  const items = PROJECTS.map(p => ({
+  // Each project by what it is, not by the company or product name, which a reader hasn't heard of: the line the home page
+  // list and the case studies' footer navigation give it, with its year as a small caption over it, given once for
+  // projects in a row that share it (over the first).
+  const items = PROJECTS.map((p, i) => ({
     href: `/${p.slug}`,
-    label: p.title,
+    label: p.description,
+    year: i > 0 && PROJECTS[i - 1].year === p.year ? undefined : p.year,
     slug: p.slug as string | undefined,
   }))
 
@@ -170,7 +174,7 @@ export default function BlogPostMobileMenu() {
                 // sits exactly where it did. The grey tap flash is off because across a full-width
                 // row it reads as a slab; the label's colour change is the press feedback.
                 className={cn(
-                  'block w-full py-[14px] text-[20px] font-[460] tracking-[-0.01em] !not-italic motion-safe:active:scale-[0.97] motion-reduce:!transform-none motion-reduce:!filter-none [-webkit-tap-highlight-color:transparent]',
+                  'block w-full px-8 py-[14px] text-[20px] leading-[1.3] font-[460] tracking-[-0.01em] !not-italic motion-safe:active:scale-[0.97] motion-reduce:!transform-none motion-reduce:!filter-none [-webkit-tap-highlight-color:transparent]',
                   isCurrent
                     ? '!text-stone-700 dark:!text-zinc-200'
                     : '!text-stone-500 dark:!text-zinc-400 !no-underline hover:!text-rose-700 active:!text-rose-800 dark:hover:!text-rose-400 dark:active:!text-rose-500'
@@ -186,7 +190,13 @@ export default function BlogPostMobileMenu() {
                     : `color 300ms ease-out, opacity 200ms ease-out, filter 200ms ease-out, transform 0ms linear 250ms, ${PRESS_SCALE_TRANSITION}`,
                 }}
               >
-                {item.label}
+                {/* inline-block: the current page's underline is the title's, not carried onto its year */}
+                {item.year && (
+                  <span className="inline-block mb-1 text-[13px] leading-[18px] font-[400] tracking-normal tabular-nums !text-stone-400 dark:!text-zinc-500">
+                    {item.year}
+                  </span>
+                )}
+                <span className="block text-balance">{item.label}</span>
               </Link>
             )
           })}
