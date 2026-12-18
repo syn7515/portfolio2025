@@ -4,20 +4,21 @@ import AniaiSiteDemo from '@/components/ui/aniai-site-demo'
 
 {/*
   DRAFT, before the site ships. Visual first: the cards carry it, the text only points at them. All the text up top, two
-  paragraphs with no divider, and only the cards below it: the pages, then the contact form.
+  paragraphs with no divider, and only the cards below it. The second paragraph walks the cards in order: the kitchen
+  (HOME), any screen (RESPONSIVE), a demo (CONTACT), the press (PRESS).
   - Live cards frame the site itself (public/prototypes/aniai-site.html and aniai-responsive.html over the copy in
     public/prototypes/aniai-home, refreshed with scripts/sync-aniai-site.sh).
   - Left out on purpose: the home page's footage grid (another company's test clips until Aniai's own are shot) and the
-    company page's press and offices (placeholders).
+    company page's offices (placeholders). Its Press shows only real coverage, seeded by aniai-site.html.
   - After launch: the launch date, and what changed for the company. The CONTACT caption names the effect it was
     designed for; swap in a measured one (inquiries, time to first reply) once there is one.
 */}
 
 <div className="max-w-[var(--content-w)] mx-auto">
 
-<InlineLinkPreview href="https://www.aniai.ai/" explanation="Aniai; a startup specialized in kitchen automation" smallViewportDescriptionPosition="top"><em>Aniai</em></InlineLinkPreview> builds robots for commercial kitchens in New York and Seoul. I redesigned its website to say where the brand is headed, toward kitchens where people and robots cook side by side, rather than only what it sells today.
+<InlineLinkPreview href="https://www.aniai.ai/" explanation="Aniai; a startup specialized in kitchen automation" smallViewportDescriptionPosition="top"><em>Aniai</em></InlineLinkPreview> builds robots for commercial kitchens in New York and Seoul. I redesigned its website to show where the company is headed, toward kitchens where people and robots cook side by side, and not only the grill it sells today.
 
-The home page leads with that vision, the product page renders Alpha Grill from its engineering CAD, and the details keep to the same restraint. I built it directly in code, which made every direction cheap to try; most of the design was deciding what to cut.
+The home page opens on that kitchen. Past it, the site stays practical: the product holds up on a phone as well as on a desktop, a demo is easy to ask for, and the team keeps its own press current. I built it directly in code, which made every direction cheap to try; most of the design was deciding what to cut.
 
 <div className="w-screen relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] my-16 sm:my-20">
   <LabelIndicatorCarousel
