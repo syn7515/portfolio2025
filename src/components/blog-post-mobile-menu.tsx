@@ -119,12 +119,11 @@ export default function BlogPostMobileMenu() {
   }, [menuOpen, leaving])
 
   // Each project by what it is, not by the company or product name, which a reader hasn't heard of: the line the home page
-  // list and the case studies' footer navigation give it, with its year as a small caption over it, given once for
-  // projects in a row that share it (over the first).
-  const items = PROJECTS.map((p, i) => ({
+  // list and the case studies' footer navigation give it, with its year as a small caption over it.
+  const items = PROJECTS.map(p => ({
     href: `/${p.slug}`,
     label: p.description,
-    year: i > 0 && PROJECTS[i - 1].year === p.year ? undefined : p.year,
+    year: p.year,
     slug: p.slug as string | undefined,
   }))
 
@@ -191,12 +190,13 @@ export default function BlogPostMobileMenu() {
                 }}
               >
                 {/* inline-block: the current page's underline is the title's, not carried onto its year */}
-                {item.year && (
-                  <span className="inline-block mb-1 text-[13px] leading-[18px] font-[400] tracking-normal tabular-nums !text-stone-400 dark:!text-zinc-500">
-                    {item.year}
-                  </span>
-                )}
-                <span className="block text-balance">{item.label}</span>
+                <span className="inline-block mb-1 text-[13px] leading-[18px] font-[400] tracking-normal tabular-nums !text-stone-400 dark:!text-zinc-500">
+                  {item.year}
+                </span>
+                {/* Two lines at every width the menu is shown at (up to the sheet breakpoint), not one on a wider
+                    phone or tablet: the titles run 365-394px on one line, so a 17em (340px) measure breaks each,
+                    and balance evens the two lines out */}
+                <span className="mx-auto block max-w-[17em] text-balance">{item.label}</span>
               </Link>
             )
           })}
