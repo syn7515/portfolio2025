@@ -485,22 +485,33 @@ let fresh = false;
 // fades its window(s) into the page's own colour, has the page reloaded under that, and fades back, rather than cutting
 // from the end of the take to a page drawing itself again (press: and the company page's new article going with the reseed)
 let veils = [];
+// the home page's own colour (its wine): its frame's, under the page, and a veil's if the page hasn't painted one yet
+const HERO_BG = 'rgb(34, 9, 8)';
+if (SCENE === 'hero') frame.style.background = HERO_BG;
+const HOLD_AFTER = 600;
+let holdTimer = 0;
 const bgOf = f => {
   try { const w = f.contentWindow; for (const el of [w.document.documentElement, w.document.body]) { const c = w.getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c)) return c; } } catch {}
-  return '#fff';
+  return f === frame && SCENE === 'hero' ? HERO_BG : '#fff';
 };
 function clearVeils() { veils.forEach(v => v.remove()); veils = []; }
-async function dip(reset) {
+// instant: shut at once, for a page reset while its card is off screen (2026-12-18 "리사이즈할때 ... 뒷 빈 zinc 프레임"): if the
+// card is back before the page has loaded again, it shows the veil, not a page half drawn over a clear background. Veils
+// a stopped dip left are taken over where they are rather than drawn again.
+async function dip(reset, instant = false) {
   showCursor(false);
-  clearVeils();
-  veils = [frame, ...(SIDE ? [side] : [])].map(f => {
+  if (!veils.length) veils = [frame, ...(SIDE ? [side] : [])].map(f => {
     const v = document.createElement('div');
     v.style.cssText = `position:absolute;inset:0;z-index:2;pointer-events:none;background:${bgOf(f)};opacity:0`;
     f.insertAdjacentElement('afterend', v);
     return v;
   });
   // (on the veils' own finish, not a timer: a busy frame can hold an animation's start back)
-  const shut = veils.map(v => v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-in', fill: 'forwards' }));
+  const shut = veils.map(v => {
+    const from = instant ? 1 : +getComputedStyle(v).opacity;
+    v.getAnimations().forEach(a => a.cancel()); v.style.opacity = 1;
+    return from < 1 ? v.animate([{ opacity: from }, { opacity: 1 }], { duration: 320 * (1 - from), easing: 'ease-in' }) : null;
+  }).filter(Boolean);
   await until(() => shut.every(a => a.playState === 'finished'), 1500);
   shut.forEach(a => a.finish());
   await reset();
@@ -513,7 +524,8 @@ async function dip(reset) {
 }
 async function loop(reset) {
   try {
-    if (reset) await (cue !== null && !live ? dip(() => SET[SCENE](false)) : SET[SCENE](false));
+    if (reset && live) { clearVeils(); await SET[SCENE](false); }
+    else if (reset) await dip(() => SET[SCENE](false), cue === null);
     check();
     if (cue === null || live) { showCursor(false); fresh = true; return; }
     fresh = false;
@@ -525,7 +537,8 @@ async function restart(reset, start = true) {
   stopping = true;
   if (current) await current;
   stopping = false;
-  focus(null); setHover(null); showCursor(false); clearVeils();
+  focus(null); setHover(null); showCursor(false);
+  if (!start) clearVeils(); // (a new loop's dip takes over any veil still up)
   if (SIDE) { cam(null, false); arrivals.forEach(a => a.reset()); arrivals = []; }
   current = start ? loop(reset) : null;
 }
@@ -536,10 +549,19 @@ addEventListener('message', e => {
   const start = typeof e.data.start === 'number' ? e.data.start : null;
   if (start === cue) return;
   cue = start;
+  if (!ready) return;
+  // (2026-12-18 "리사이즈할때 ... 중간중간에 뒷 빈 zinc 프레임") the take goes back to its start only once the card has been
+  // off screen a moment: a resize or a quick scroll can take it off for a frame or two, and back before that it plays on
+  const pending = holdTimer; clearTimeout(holdTimer); holdTimer = 0;
+  if (start === null) {
+    if (!fresh) holdTimer = setTimeout(() => { holdTimer = 0; restart(true); }, HOLD_AFTER);
+    return;
+  }
+  if (pending && !fresh) return;
   // (2026-12-18 "스크롤 빠르게하면 와인색 깜박거리는게", "다른 화면도") a take starts on the page already held at its start,
   // rather than reloading it as its card comes into view: the reload put the loading cover back over the page (the home's
   // wine, the product page's white) or redrew the admin, in view
-  if (ready) restart(!(fresh && start !== null));
+  restart(!fresh);
 });
 
 /* ---------- real input (the lightbox): a real pointer over the site takes over ---------- */

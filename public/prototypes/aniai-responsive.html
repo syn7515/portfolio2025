@@ -190,6 +190,7 @@ async function loop() {
     while (true) await take();
   } catch (e) { if (e !== 'abort') console.error(e); }
 }
+let holdTimer = 0;
 async function restart(start = true) {
   stopping = true;
   if (current) await current;
@@ -204,7 +205,12 @@ addEventListener('message', e => {
   if (start === cue) return;
   cue = start;
   if (!ready) return;
-  if (cue === null) { restart(false).then(() => scrollBoth(0)); } else restart(true);
+  // (2026-12-18, as on the site's cards) back to the top only once the card has been off screen a moment: a resize or a
+  // quick scroll can take it off for a frame or two, and back before that it plays on
+  const pending = holdTimer; clearTimeout(holdTimer); holdTimer = 0;
+  if (cue === null) { holdTimer = setTimeout(() => { holdTimer = 0; restart(false).then(() => scrollBoth(0)); }, 600); return; }
+  if (pending && current) return;
+  restart(true);
 });
 
 /* ---------- real input (the lightbox): scrolling either page takes over, the other follows ---------- */
