@@ -26,6 +26,14 @@ const ITEM_STAGGER_MS = 40
 // standalone `scale` property, so on the links it composes with the rise's inline `transform`.
 const PRESS_SCALE_TRANSITION = 'scale 150ms cubic-bezier(0.23, 1, 0.32, 1)'
 
+// On a phone the bar steps out of the way while the reader reads, as a phone browser's own toolbar
+// does: scrolling down past it tucks it up off the screen, and it comes back on a scroll up, at the
+// top of the page, or when it takes keyboard focus. Each needs a little travel in one direction, so
+// a finger's jitter or momentum's last pixels don't flick it in and out.
+const TUCK_MEDIA = '(max-width: 639.98px)'
+const TUCK_AFTER_PX = 6
+const SHOW_AFTER_PX = 10
+
 const riseTransition = (delayMs: number) =>
   ['opacity', 'transform', 'filter']
     .map(prop => `${prop} ${ITEM_RISE_MS}ms ${ITEM_RISE_EASE} ${delayMs}ms`)
@@ -97,6 +105,54 @@ export default function BlogPostMobileMenu() {
     setLeaving(true)
     leaveTimerRef.current = setTimeout(() => router.push(href), LEAVE_FADE_MS)
   }
+
+  // Tucked while reading on a phone (TUCK_MEDIA). The scroll is clamped to the page's range, so
+  // iOS's rubber band past either end doesn't read as a change of direction. Within the bar's own
+  // height of the top it always shows, as there is nothing under it to read yet.
+  const [tucked, setTucked] = useState(false)
+  const tuckedRef = useRef(false)
+  const navRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const phone = window.matchMedia(TUCK_MEDIA)
+    const tuck = (next: boolean) => {
+      if (tuckedRef.current === next) return
+      tuckedRef.current = next
+      setTucked(next)
+    }
+    let lastY = window.scrollY
+    // Distance scrolled in the current direction: positive down, negative up.
+    let travel = 0
+    const onScroll = () => {
+      const maxY = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0)
+      const y = Math.min(Math.max(window.scrollY, 0), maxY)
+      const dy = y - lastY
+      lastY = y
+      const barHeight = navRef.current?.offsetHeight ?? 48
+      if (!phone.matches || !isProjectRoute || y <= barHeight) {
+        travel = 0
+        tuck(false)
+        return
+      }
+      if (dy === 0) return
+      travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy
+      if (travel > TUCK_AFTER_PX) tuck(true)
+      else if (travel < -SHOW_AFTER_PX) tuck(false)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    phone.addEventListener('change', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      phone.removeEventListener('change', onScroll)
+      // A new page opens at its top, with the bar out.
+      tuckedRef.current = false
+      setTucked(false)
+    }
+  }, [isProjectRoute, pathname])
+
+  // The menu brings the bar back with it, its toggle being the way out. The top-edge fade under
+  // the bar (blog-post-layout.tsx) stays put: text still runs out softly under the top of the
+  // screen with the bar gone.
+  const barTucked = tucked && !menuOpen && !leaving
 
   // Lock body scroll while the overlay is open
   useEffect(() => {
@@ -211,14 +267,21 @@ export default function BlogPostMobileMenu() {
           title (blog-post-layout.tsx), which stays twice it: 48px on a phone, held from 384px down,
           to 64px at the sheet (16px over 640px = 2.5vw; intercept 48px - 9.6px = 2.4rem). The
           icons keep their size and inset, so the logo stays in line with the rail below it from
-          820px; only the air around them grows. The TOC's jumps read its bottom edge (use-toc). */}
+          820px; only the air around them grows. The TOC's jumps read its bottom edge (use-toc).
+          On a phone it tucks up out of the way while the reader scrolls down (`tucked` above);
+          focus brings it back, so a keyboard reader tabbing to it finds it on screen. */}
       <nav
+        ref={navRef}
         aria-label="Primary"
         aria-hidden={!isProjectRoute}
         data-top-navbar
+        onFocus={() => {
+          tuckedRef.current = false
+          setTucked(false)
+        }}
         className={cn(
           'fixed inset-x-0 top-0 z-[70] flex h-[clamp(3rem,calc(2.5vw_+_2.4rem),4rem)] transform-gpu items-stretch justify-between pointer-events-none motion-safe:transition-transform motion-safe:duration-[400ms] motion-safe:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
-          isProjectRoute ? 'translate-y-0' : '-translate-y-full'
+          isProjectRoute && !barTucked ? 'translate-y-0' : '-translate-y-full'
         )}
       >
         {/* The link pads the mark 24px on both sides, so the target runs from the viewport edge to
