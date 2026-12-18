@@ -27,6 +27,7 @@ STRINGS = {
     '비밀번호 인풋 박스 형태 혼자 이상해': 'the password field matching the other fields',
     '추가하기에 비밀번호': 'a password on adding',
     '순서/수정/삭제 등등 모두에 해당되는 버튼으로': 'on every button: order, edit, delete',
+    '폼에는 세그먼트 컨트롤 안 어울려': 'a segmented control doesn’t suit the form',
     # page
     'Aniai — 미디어 관리': 'Aniai — Press',
     'Aniai 홈': 'Aniai home',
@@ -54,9 +55,6 @@ STRINGS = {
     '기사': 'Articles',
     '보기': 'View',
     '전체': 'All',
-    '한국어 화면': 'Korean page',
-    '영어 화면': 'English page',
-    '회사 페이지에는 날짜가 최신인 순서로 3개가 먼저 보이고, 나머지는 ‘더 보기’로 펼쳐져요.': 'The company page shows the three newest first; the rest open under ‘More’.',
     '불러오는 중…': 'Loading…',
     '되돌리기': 'Undo',
     # form messages
