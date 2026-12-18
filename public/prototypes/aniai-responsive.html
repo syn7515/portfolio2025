@@ -124,6 +124,9 @@ const load = f => new Promise(r => {
 });
 const win = i => frames[i].contentWindow;
 const maxY = i => { const d = win(i).document.documentElement; return Math.max(0, d.scrollHeight - win(i).innerHeight); };
+// The last screen above the footer: the page scrolled until the footer's top meets the bottom edge. The take ends its way
+// down there (2026-12-18 "푸터 보여주는거 보다는 그 위 화면"), and both pages are matched there too, so each shows it.
+const endY = i => { const w = win(i), f = w.document.querySelector('footer'); return f ? Math.max(0, Math.min(maxY(i), f.getBoundingClientRect().top + w.scrollY - w.innerHeight)) : maxY(i); };
 
 // Where each section starts on each page: the desktop page's position is matched to the phone's at each section's top.
 const ANCHORS = ['#alpha-grill', 'section[aria-label=Features]', '.points', '.logos', 'section[aria-label=Specs]'];
@@ -132,7 +135,7 @@ function tops(i) {
   return ANCHORS.map(sel => { const el = d.querySelector(sel); return el ? el.getBoundingClientRect().top + y : null; });
 }
 function mapY(y, from, to) {
-  const a = [0, ...tops(from), maxY(from)], b = [0, ...tops(to), maxY(to)];
+  const a = [0, ...tops(from), endY(from), maxY(from)], b = [0, ...tops(to), endY(to), maxY(to)];
   const pts = a.map((v, k) => [v, b[k]]).filter(([u, w]) => u != null && w != null).sort((p, q) => p[0] - q[0]);
   for (let k = 1; k < pts.length; k++) {
     const [u0, w0] = pts[k - 1], [u1, w1] = pts[k];
@@ -174,7 +177,7 @@ async function take() {
   await glide(pTop, 1500); await wait(900);
   await glide(pTop + (pEnd - pTop) * 0.5, 2400); await wait(1500);
   await glide(pEnd, 2400); await wait(1500);
-  await glide(at('section[aria-label=Specs]') - 40, 1800); await wait(1800);
+  await glide(endY(0), 1800); await wait(1800);
   await glide(0, 2200); await wait(400);
 }
 
