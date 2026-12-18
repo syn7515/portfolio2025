@@ -12,7 +12,7 @@
 
   ?scene= picks the take:
   Each is laid out for the card's shape (16:9, 4:3, square): hero and contact are played at a viewport of that shape,
-  so the site's own layout fills the card; press moves its two windows from side by side to overlapping.
+  so the site's own layout fills the card; press lays its two windows out again for each, one in front of the other.
 
     hero     the home page: the loading cover and the kitchen's pull-back, then the pointer drawn across the kitchen,
              the glyphs brightening under it (the site's own lens, fed pointer moves).
@@ -20,7 +20,7 @@
              form still fits whole, 685px tall, in the dialog's 100dvh − 48px): the
              page loads and the grill turns into place, then Contact sales, the form filled in and sent (the dialog
              scrolling to each field), and the kitchen ticket the site prints for it. The site's form sends nothing.
-    press    two windows side by side: the press admin (admin.html, 1120×690, so its Add button is on screen; its UI in English in the copy) and the
+    press    two windows, the company page's in front of the admin's corner: the press admin (admin.html, 1120×690, so its Add button is on screen; its UI in English in the copy) and the
              company page's press section (company.html, 600 wide). An article link pasted, the outlet read from it, the
              headline and date filled in, the English page picked, Add: the article lands in the admin's list and, at
              the same moment, at the top of the company page's press (both read the copy's localStorage stand-in, which
@@ -46,7 +46,7 @@
   .cursor.hand .c-hand { display: block; }
   .cursor.down svg { transform: scale(.9); }
   .live .cursor { opacity: 0 !important; }
-  /* press: two windows on a 1600×900 canvas, scaled whole into the box */
+  /* press: two windows on a canvas of the card's shape, scaled whole into the box */
   #canvas { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
   .win { position: absolute; box-sizing: border-box; border-radius: 12px; overflow: hidden; background: #fff;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .10), 0 2px 4px rgba(0, 0, 0, .05), 0 18px 40px -12px rgba(0, 0, 0, .18); }
@@ -107,15 +107,17 @@ const SITE = 'aniai-home/';
 const root = document.documentElement, stage = document.getElementById('stage'), frame = document.getElementById('site'), cursor = document.getElementById('cursor');
 
 /* ---------- framing: the viewport, scaled whole into the box (nothing is cut off at any box shape) ---------- */
-// press: the stage (the admin, with the pointer) goes into one window and the company page into another, side by side
-// on a wide card and overlapping on a narrower one, and the canvas holding both is what's fitted.
+// press: the stage (the admin, with the pointer) goes into one window and the company page into another, in front of
+// the admin's lower right corner and clear of its newest rows, and the canvas holding both is what's fitted.
 const SIDE = SCENE === 'press';
-const SIDE_W = 600, SIDE_H = 760;               // the company page's viewport (its narrow layout)
-// per shape: the canvas, then each window's left, top and width (its height follows from its viewport and 30px bar)
+const SIDE_W = 600;                             // the company page's viewport width (its narrow layout)
+// per shape: the canvas; each window's left, top ('end': 40 above the canvas's foot) and width, its height following
+// from its viewport and 30px bar; and the company page's viewport height (shorter on a wide card, so its window
+// starts below the admin's newest rows)
 const SIDE_LAYOUT = {
-  wide: { canvas: [1600, 900], admin: [50, null, 1010], side: [1080, null, 470] },
-  four: { canvas: [1200, 900], admin: [40, 40, 1000], side: [780, 'end', 380] },
-  square: { canvas: [900, 900], admin: [30, 40, 800], side: [510, 'end', 360] },
+  wide: { canvas: [1600, 900], admin: [120, 40, 1080], side: [1000, 'end', 480], sideH: 640 },
+  four: { canvas: [1200, 900], admin: [40, 40, 1000], side: [780, 'end', 380], sideH: 760 },
+  square: { canvas: [900, 900], admin: [30, 40, 800], side: [510, 'end', 360], sideH: 760 },
 };
 let side = null, canvas = null;
 if (SIDE) {
@@ -129,7 +131,7 @@ if (SIDE) {
   document.getElementById('box').appendChild(canvas);
   document.getElementById('s-admin').appendChild(stage);
   side = document.getElementById('side');
-  side.style.width = SIDE_W + 'px'; side.style.height = SIDE_H + 'px';
+  side.style.width = SIDE_W + 'px';
 }
 function placeWindows() {
   const L = SIDE_LAYOUT[SHAPE], [CW, CH] = L.canvas;
@@ -142,7 +144,8 @@ function placeWindows() {
     return k;
   };
   stage.style.transform = `scale(${put('w-admin', 's-admin', L.admin, W, H, 18)})`;
-  side.style.transform = `scale(${put('w-side', 's-side', L.side, SIDE_W, SIDE_H, -18)})`;
+  side.style.height = L.sideH + 'px';
+  side.style.transform = `scale(${put('w-side', 's-side', L.side, SIDE_W, L.sideH, -18)})`;
 }
 // press: the camera. view is the part of the canvas to show, [x, y, w, h], or null for all of it; zoomed in, it's
 // fitted whole into the box at most 1.8× the whole canvas's scale, and the canvas's edges are kept out of the box.

@@ -10,8 +10,8 @@ import LivePrototype from "./live-prototype";
                turning into place, then Contact sales filled in and sent, and the kitchen ticket printed for it
    responsive  aniai-responsive.html: the product page in a desktop window and on a phone, scrolled together; side by
                side at 16:9, the phone in front of the window's corner when narrower
-   press       aniai-site.html: the press admin (1120×690) and the company page's Press, side by side at 16:9 and
-               overlapping when narrower; an article added in one lands at the top of the other */
+   press       aniai-site.html: the press admin (1120×690) with the company page's Press in front of its corner; an
+               article added in one lands at the top of the other, and the view eases in on both */
 
 export type AniaiSiteScene = "hero" | "contact" | "responsive" | "press";
 
