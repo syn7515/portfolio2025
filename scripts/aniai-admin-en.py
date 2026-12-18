@@ -37,6 +37,8 @@ STRINGS = {
     '기사 아이템 스페이싱': 'the rows’ spacing',
     '라디오 버튼 마커 시각적으로 어색해 보여': 'the radio markers look off',
     '드래그할 때 양쪽 동시에 드래그되는 게 아니라 필요 영역만': 'a drag selecting only where it’s needed, not both halves at once',
+    '아티클이랑 에드 타이틀 라벨 위 마진값 조금 넓어 보여': 'the room above the two headings a little wide',
+    '위쪽으로 오버스크롤할 때 위쪽 영역에 그레이 배경이랑 구분선 안 비쳐\n   보이도록': 'no grey or line showing above the page\n   when it’s pulled down past its top',
     '기사 제목 일립시스 처리하자': 'the headlines cut with an ellipsis',
     # page
     'Aniai — 미디어 관리': 'Aniai — Press',

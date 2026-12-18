@@ -27,7 +27,9 @@ body.adm::after{display:none}
 .top .nm{padding-left:14px;border-left:1px solid var(--line);font-size:15px;font-weight:600;line-height:20px;color:var(--ink)}
 .top .go{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);text-decoration:none;transition:color .15s}
 .top .go:hover{color:var(--ink)}
-main{padding-block:clamp(28px,4vw,56px) 120px}
+/* the headings closer under the header (2026-12-19 "the room above the two headings a little wide"): 24px at 1120
+   wide rather than 45, with the headings' own 8px above their letters */
+main{padding-block:clamp(20px,2.2vw,28px) 120px}
 .st{margin:0 0 28px;padding:12px 16px;border-radius:8px;background:var(--ph);font-size:14px;color:var(--mute)}
 .st[data-tone=warn]{color:var(--ink);box-shadow:inset 3px 0 0 #FF5349}
 .st[hidden]{display:none}
@@ -41,7 +43,11 @@ body.adm{--gap:clamp(48px,7vw,104px)}
 /* a drag selects inside the half it began in (2026-12-19 "a drag selecting only where it’s needed, not both halves at once"): the
    other half and the bars above are left out until the next press there (the script below sets these) */
 .sel-one :is(.top,.st,.unlock),.sel-off{-webkit-user-select:none;user-select:none}
-@media(min-width:961px){body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:fixed;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--ink) 2.5%,var(--bg));border-right:1px solid var(--line)}}
+/* drawn on the page, not over the window (2026-12-19 "no grey or line showing above the page
+   when it’s pulled down past its top"): fixed, it stayed put while a pull past the top moved the page down, and showed above the header; on the
+   page it moves with it, under the header (which covers its top) and down to the page's end, the page at least a
+   window tall */
+@media(min-width:961px){body.adm{min-height:100vh}body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--ink) 2.5%,var(--bg));border-right:1px solid var(--line)}}
 h1,h2{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:34px;margin:0}
 /* form */
 form{margin-top:20px}
