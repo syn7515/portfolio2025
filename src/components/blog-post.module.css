@@ -489,6 +489,17 @@
     /* mb-4 */
 }
 
+/* Body text tracking, at every width. At 14-16px Inter switches to its text cut (the opsz axis),
+   spaced for small type, and over a long column that reads airy: drawn in a touch, the words hold
+   together and a paragraph sets as an even grey, as a book's text does. -0.01em on light (0.14px at
+   14px); dark mode below takes half that, as light type on a dark ground reads heavier and spreads,
+   and at -0.01em letters in a word like "grilling" began to touch. The home bio matches
+   (.introParagraph in app/page.module.css). */
+.mdxContent p,
+.mdxContent li {
+    letter-spacing: -0.01em;
+}
+
 .mdxContent div {
     color: rgb(68 64 60) !important;
     /* stone-700 */
@@ -583,7 +594,6 @@
     }
 
     .mdxContent p {
-        letter-spacing: 0rem;
         line-height: 160%;
     }
 }
@@ -702,6 +712,12 @@
         color: rgb(212 212 216 / 0.8) !important;
         /* zinc-300 at 80% visual strength, without dimming children */
         opacity: 1;
+    }
+
+    /* Half the light mode's tracking (see the body text tracking rule above). */
+    .mdxContent p,
+    .mdxContent li {
+        letter-spacing: -0.005em;
     }
 
     .mdxContent h5 {

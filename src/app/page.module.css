@@ -140,11 +140,19 @@
     animation: home-content-rise 500ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
 }
 
+/* Tracked as a case study's body is, -0.01em on light and half that on dark (the reasons are with
+   .mdxContent p in components/blog-post.module.css). */
 .introParagraph {
     font-size: calc(15 * var(--text-px)) !important;
     font-weight: 460 !important;
-    letter-spacing: normal !important;
+    letter-spacing: -0.01em !important;
     line-height: 165% !important;
+}
+
+@media (prefers-color-scheme: dark) {
+    .introParagraph {
+        letter-spacing: -0.005em !important;
+    }
 }
 
 @media (max-width: 639.98px) {
@@ -161,7 +169,6 @@
     .introParagraph {
         font-size: 14px !important;
         font-weight: 400 !important;
-        letter-spacing: 0rem !important;
         line-height: 160% !important;
         text-align: center;
         text-wrap: balance;
