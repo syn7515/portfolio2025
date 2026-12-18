@@ -8,8 +8,8 @@
 :root {
   color-scheme: light dark;
   /* The desk, a hair under the white paper (--paper-bg) so the sheet just parts from it, as the
-     dark desk sits 4 steps under its paper. */
-  --background: #fbfbfa;
+     dark desk sits under its paper (3 steps here, 4 in dark). */
+  --background: #fcfcfb;
   --foreground: #171717;
   --intro-trigger-decoration: rgb(168 162 158);
   /* stone-300 - underline color for intro/link preview triggers */
