@@ -1,0 +1,113 @@
+/* The grill (the render, 4:5, run off the card's foot) and the cook screen beside it, centred across the card as a pair:
+   from the grill's left edge to the screen's right one, the render's empty margins left out (in the frame the grill
+   runs from 5.86% to 96.09% of its width, its top 10% down its height). On the 16:9 card the render takes the card's
+   full height, the screen 80% of it, centred, with 7% between the two; on the 4:3 card 92%, 74% and 5%; in between, on
+   the line through both (a·cqh + b·cqw). The square phone card, where that line runs on too far, sets its own: 80%,
+   58% and 2.5%. */
+.layout {
+  --grill-h: calc(68cqh + 18cqw);
+  --screen-h: calc(56cqh + 13.5cqw);
+  --gap: calc(-1cqh + 4.5cqw);
+  --grill-w: calc(var(--grill-h) * 0.8);
+  --screen-w: calc(var(--screen-h) * 600 / 1024);
+  /* where the grill's left edge lies */
+  --grill-x: calc(50cqw - (var(--grill-w) * 0.9023 + var(--gap) + var(--screen-w)) / 2);
+  --screen-x: calc(var(--grill-x) + var(--grill-w) * 0.9023 + var(--gap));
+  position: absolute;
+  inset: 0;
+}
+
+@container (aspect-ratio < 7 / 6) {
+  .layout {
+    --grill-h: 80cqh;
+    --screen-h: 58cqh;
+    --gap: 2.5cqh;
+  }
+}
+
+.stage {
+  position: absolute;
+  left: calc(var(--grill-x) - var(--grill-w) * 0.0586);
+  bottom: 0;
+  height: var(--grill-h);
+  aspect-ratio: 4 / 5;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The video, once it's playing in step with the cook screen, over the stills; the stills, until then, show the
+   griddle where the take has it. */
+.video {
+  opacity: 0;
+}
+
+.stage[data-video] .video {
+  opacity: 1;
+}
+
+.stage[data-video] .still {
+  opacity: 0 !important;
+}
+
+/* With no video (reduced motion, Save-Data), the raised still fades in and out over each move instead. */
+.fade {
+  transition-property: opacity;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+}
+
+/* The display, 600×1024 as the cook screen is laid out, carried onto the glass (where the render has it, grill-lift-track.ts):
+   the same take as the screen beside it, faint, so the two read as one machine. */
+.screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 600px;
+  height: 1024px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.display {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+}
+
+.screen[data-on] .display {
+  opacity: 0.6;
+}
+
+/* A lit LCD's black is a deep grey, never the black of the glass around it (grill-push-demo.module.css). */
+.backlight {
+  position: absolute;
+  inset: 0;
+  background: #0d0e11;
+  mix-blend-mode: lighten;
+}
+
+/* The cover glass and its sheen, as on the GRILL card (grill-push-demo.module.css), the sheen where this camera puts it. */
+.glass {
+  position: absolute;
+  left: -185.5px;
+  top: -172.7px;
+  width: 971px;
+  height: 1369px;
+  border-radius: 46px;
+  overflow: hidden;
+}
+
+.glare {
+  position: absolute;
+  inset: -30%;
+  background:
+    linear-gradient(118deg, transparent 34%, rgb(255 255 255 / 0.085) 45%, rgb(255 255 255 / 0.03) 53%, transparent 66%),
+    radial-gradient(70% 45% at 32% 24%, rgb(255 255 255 / 0.05), transparent 70%);
+}

@@ -24,7 +24,7 @@ const SCENES = {
   gauge: ZOOMED, // grill-1: the gauge counts down to ready
   tap: WHOLE,    // grill-2: recipes picked from the sheet
   cool: ZOOMED,  // clean-1: a hot grill cooling toward the cleaning limit
-  area: WHOLE,   // clean-2: cleaning areas picked on the controller
+  area: WHOLE,   // clean-2: cleaning areas picked on the controller (beside the 3D grill, grill-lift-demo.tsx, which places it)
 } satisfies Record<string, CSSProperties>;
 
 // The square card shows the zoomed-in ones whole too, as the second card does; the line through

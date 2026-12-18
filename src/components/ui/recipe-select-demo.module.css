@@ -1,0 +1,100 @@
+/* The two screens side by side, each with its label under it. On the 16:9 card the screens are 80% of the card's height
+   from 6% down, on the 4:3 card 82% from 5%; in between, on the line through both (a·cqh + b·cqw). Between them a
+   twelfth of a screen's height on the 16:9 card, about a sixteenth on the 4:3 one (0.75cqh + 3.5625cqw). The square
+   phone card, where that line runs the pair off its sides, holds them to its width: 72% of its height from 7% down, a
+   sixteenth of that between. */
+.layout {
+  --screen-h: calc(88cqh - 4.5cqw);
+  --screen-top: calc(2cqh + 2.25cqw);
+  --gap: calc(0.75cqh + 3.5625cqw);
+  --screen-w: calc(var(--screen-h) * 600 / 1024);
+  position: absolute;
+  inset: 0;
+}
+
+@container (aspect-ratio < 7 / 6) {
+  .layout {
+    --screen-h: 72cqh;
+    --screen-top: 7cqh;
+    --gap: calc(72cqh / 16);
+  }
+}
+
+/* Under its screen, centred on it: what the screen shows and a dot for each tap it takes to change the recipe, filling
+   as the finger lands. Muted while the other screen has the turn, the colour of the card's text while its own plays. */
+.label {
+  position: absolute;
+  top: calc(var(--screen-top) + var(--screen-h) + 2.6cqh);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  white-space: nowrap;
+  font-size: max(11px, 2.7cqh);
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: rgb(41 37 36); /* stone-800 */
+  transition: color 500ms ease-out;
+  pointer-events: none;
+}
+
+[data-turn-waiting] .label {
+  color: rgb(168 162 158); /* stone-400 */
+}
+
+@media (prefers-color-scheme: dark) {
+  .label {
+    color: rgb(228 228 231); /* zinc-200 */
+  }
+
+  [data-turn-waiting] .label {
+    color: rgb(113 113 122); /* zinc-500 */
+  }
+}
+
+.left {
+  left: calc(50% - var(--gap) / 2 - var(--screen-w) / 2);
+}
+
+.right {
+  left: calc(50% + var(--gap) / 2 + var(--screen-w) / 2);
+}
+
+.dots {
+  display: flex;
+  gap: 0.35em;
+}
+
+/* A tap still to come: a ring. Done: filled, with a small pop as it lands. */
+.dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px currentColor;
+  opacity: 0.45;
+  transition: opacity 200ms ease-out, background-color 200ms ease-out;
+}
+
+.dot[data-done] {
+  background-color: currentColor;
+  opacity: 1;
+  animation: tap-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes tap-pop {
+  from {
+    scale: 0.4;
+  }
+}
+
+/* A dot already done when this copy mounted (the lightbox's, opened mid-take): no pop. */
+.dot[data-instant] {
+  animation: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot[data-done] {
+    animation: none;
+  }
+}

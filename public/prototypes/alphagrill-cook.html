@@ -12,9 +12,10 @@
               6oz pork back)
        cool   clean-1: on the grill (6oz pork READY), the switch turned to Clean at 1.6s as v20 does it, then
               the hot-grill guard cooling from 318 toward the 300 °F limit (14.9s; 16.5s in all)
-       area   clean-2: the knob dragged from Grill to Side and confirmed, the grill moving there
-              for 5.8s; then back to Grill the same way (21.4s)
-     As in the quick button storyboard, a faint disc marks each touch (tap and area). The demos'
+       area   clean-2: the knob dragged from Grill to Bottom and confirmed, the grill moving there
+              for 3.6s; then back to Grill the same way (17s)
+     As in the quick button storyboard, a soft disc marks each touch (tap and area), and a ring
+     spreads from it on the press. The demos'
      own timers only run from their start, so the page drives the screen through Cook.take
      (cook.js) and the screen's own taps instead. -->
 <html lang="en" class="no-anim">
@@ -32,28 +33,49 @@
   /* The frame scales its 600×1024 screen to fit itself. It takes no input: a real pointer (in the
      lightbox) would only fight the take. */
   iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
-  /* The finger, as in alphagrill-quick-button.html: a faint disc where a tap lands. Touch has no
-     hover, so it is only there for the tap: it fades in where it lands (no pop), dips a little on
-     the press and fades out in place. Sized in screen px (--s is the screen's scale). */
-  #touch {
-    position: absolute; z-index: 1; left: 0; top: 0; pointer-events: none;
-    width: calc(60px * var(--s, 1)); height: calc(60px * var(--s, 1));
-    margin: calc(-30px * var(--s, 1)) 0 0 calc(-30px * var(--s, 1));
+  /* The finger, as in alphagrill-quick-button.html: a soft disc where a tap lands, with a ring that
+     spreads from it on the press. Touch has no hover, so it is only there for the tap: it settles
+     onto the glass from a touch larger as it fades in, gives a little and brightens on the press, which sends the ring out, and lifts
+     away, growing a touch as it fades. Light, so it stays quiet next to the screen's own pressed
+     looks: white with a hairline and a faint shadow under it, enough to show on the light knob and
+     the white buttons as on the dark screen. Sized in screen px (--s is the screen's scale), but
+     never under 16px, so it still reads on the phone's small card. */
+  :root { --touch: max(16px, calc(48px * var(--s, 1))); --hair: max(0.5px, calc(1px * var(--s, 1))); }
+  #touch, #ring {
+    position: absolute; left: 0; top: 0; pointer-events: none;
+    width: var(--touch); height: var(--touch);
+    margin: calc(var(--touch) / -2) 0 0 calc(var(--touch) / -2);
     border-radius: 50%;
-    /* white over a little black: about the same faint lift on the dark screen, and a light grey
-       that still shows on the light knob and the white buttons, with a hairline outside for those */
-    background: linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16)), rgba(0, 0, 0, 0.2);
-    box-shadow: inset 0 0 0 calc(1.5px * var(--s, 1)) rgba(255, 255, 255, 0.3), 0 0 0 calc(1px * var(--s, 1)) rgba(0, 0, 0, 0.12);
-    opacity: 0;
-    transition: opacity 280ms ease, scale 140ms ease;
   }
-  #touch.on { opacity: 1; transition-duration: 200ms, 140ms; }
-  #touch.down { scale: 0.92; }
-  .no-anim #touch { transition: none !important; }   /* over a drag's own transition, too */
+  #touch {
+    z-index: 2;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.18) 80%, rgba(255, 255, 255, 0.12)), rgba(0, 0, 0, 0.06);
+    box-shadow: inset 0 0 0 var(--hair) rgba(255, 255, 255, 0.38), 0 0 0 var(--hair) rgba(0, 0, 0, 0.07), 0 calc(var(--touch) / 24) calc(var(--touch) / 5) rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    scale: 1.12;
+    transition: opacity 260ms ease-out, scale 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* the press brightens it, as a fingertip flattening on the glass */
+  #touch::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: rgba(255, 255, 255, 0.16);
+    opacity: 0; transition: opacity 160ms ease-out;
+  }
+  #touch.on { opacity: 1; scale: 1; transition-duration: 200ms, 240ms; }
+  #touch.down { scale: 0.9; transition-duration: 200ms, 110ms; }
+  #touch.down::after { opacity: 1; transition-duration: 80ms; }
+  /* The ring: a hairline that leaves the disc's edge on the press and fades as it spreads (ripple()). */
+  #ring {
+    z-index: 1;
+    box-shadow: inset 0 0 0 max(1px, calc(1.5px * var(--s, 1))) rgba(255, 255, 255, 0.55), 0 0 0 var(--hair) rgba(0, 0, 0, 0.06);
+    opacity: 0;
+  }
+  .no-anim #touch, .no-anim #touch::after { transition: none !important; }   /* over a drag's own transition, too */
 </style>
 </head>
 <body>
 <iframe id="screen" src="alphagrill-cook/v0-4/index.html?embed&mode=grill&lang=en" title="AlphaGrill cook screen" tabindex="-1"></iframe>
+<div id="ring"></div>
 <div id="touch"></div>
 <script>
 const root = document.documentElement;
@@ -117,25 +139,40 @@ function spot(el, text) {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 const place = p => { touch.style.translate = `${p.x}px ${p.y}px`; };
+// The press sends a ring out from where the finger is: it leaves the disc's edge and fades as it
+// spreads, about half a second. Not while steps land late (the take catching up shows no motion),
+// nor for a viewer who asked for less motion.
+const ring = document.getElementById('ring');
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function ripple() {
+  if (root.classList.contains('no-anim') || lessMotion.matches) return;
+  ring.style.translate = touch.style.translate;
+  ring.animate(
+    [{ opacity: 1, transform: 'scale(0.9)' }, { opacity: 0, transform: 'scale(2.1)' }],
+    { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+  );
+}
 // A tap: the finger sets down (220ms), holds while `press` shows the pressed look (`hold`), and
 // lifts, which is when `lift` acts. The frame fills this page, so its coordinates are this page's.
-async function tap(id, { at, text = false, hold = 130, press, lift }) {
+// `count`: one of the taps that change the recipe, which the card counts (tapped()).
+async function tap(id, { at, text = false, hold = 130, press, lift, count = false }) {
+  if (count && dry) taps.total++;
   act(() => { place(spot($(at), text)); touch.classList.add('on'); });
   await wait(220, id);
-  act(() => { touch.classList.add('down'); press(); });
+  act(() => { touch.classList.add('down'); ripple(); press(); if (count) tapped(); });
   await wait(hold, id);
   act(() => { touch.classList.remove('down', 'on'); lift(); });
 }
 // Recipe opens the sheet: a plain press, its own :active look, 350ms from set-down to the open.
 const openSheet = id => tap(id, {
-  at: '#qa-recipe',
+  at: '#qa-recipe', count: true,
   press: () => $('#qa-recipe').classList.add('is-pressed'),
   lift: () => { $('#qa-recipe').classList.remove('is-pressed'); $('#qa-recipe').click(); },
 });
 // A recipe row, as the demo taps one: its pressed band from the press for 300ms, then picked; the
 // band stays while the sheet slides away. 520ms from set-down to the pick.
 const tapRow = (id, recipe) => tap(id, {
-  at: `[data-select-recipe="${recipe}"] .truncate`, text: true, hold: 300,
+  at: `[data-select-recipe="${recipe}"] .truncate`, text: true, hold: 300, count: true,
   press: () => take.press(recipe),
   lift: () => pick(recipe),
 });
@@ -148,7 +185,8 @@ async function drag(id, to, ms) {
   act(() => {
     const knob = spot($('#cc-knob')), mark = spot($(`.cc-marker[data-pos="${to}"]`));
     touch.classList.add('down');
-    touch.style.transition = `translate ${ms}ms cubic-bezier(.45,0,.35,1), opacity 200ms ease, scale 140ms ease`;
+    ripple();
+    touch.style.transition = `translate ${ms}ms cubic-bezier(.45,0,.35,1), opacity 200ms ease-out, scale 110ms ease-out`;
     place({ x: mark.x, y: knob.y });
     take.drag(to, ms);
   });
@@ -207,20 +245,24 @@ const SCENES = {
   area: {
     start: () => take.controller(),
     plate: () => {},
-    // startDemoController's moments: the knob moves 1.0–2.1s and 10.4–11.4s, the CTA presses at
-    // 3.4s and 12.2s for 180ms, and the grill moves for 5.8s after each; fingers set down ahead.
+    // startDemoController's moments, with two changes for the cleaning card's 3D grill
+    // (grill-lift-demo.tsx), which this take drives: it goes to Bottom, where the recording went to
+    // Side (the lower griddle rising), and "Positioning" lasts 3.6s, not 5.8s, the time the
+    // render's griddle takes to get there (3s from just after the press) and a moment more. So the
+    // knob moves 1.0–2.1s and 8.2–9.2s, the CTA presses at 3.4s and 10.0s for 180ms, and the
+    // grill moves for 3.6s after each; fingers set down ahead. The take is 17s.
     async steps(id) {
       await wait(780, id);
-      await drag(id, 'side', 1100);                        // Grill → Side, 1.0–2.1s
+      await drag(id, 'bottom', 1100);                      // Grill → Bottom, 1.0–2.1s
       await wait(1080, id);
       await confirm(id);                                   // pressed 3.4s, moving from 3.58s
-      await wait(5800, id);
-      act(() => take.cc({ positioning: false, current: 'side' }));
+      await wait(3600, id);
+      act(() => take.cc({ positioning: false, current: 'bottom' }));
       await wait(800, id);
-      await drag(id, 'grills', 1000);                      // Side → Grill, 10.4–11.4s
+      await drag(id, 'grills', 1000);                      // Bottom → Grill, 8.2–9.2s
       await wait(580, id);
-      await confirm(id);                                   // pressed 12.2s, moving from 12.38s
-      await wait(5800, id);
+      await confirm(id);                                   // pressed 10.0s, moving from 10.18s
+      await wait(3600, id);
       act(() => take.cc({ positioning: false, current: 'grills' }));
       await wait(3220, id);
     },
@@ -257,14 +299,33 @@ addEventListener('message', e => {
 // turn. Until it has a turn it doesn't play, so it isn't shown either.
 const TURNS = params.has('turns');
 let turn = null;
+// The taps that change the recipe (tap()'s count), for a card that counts them as the finger lands
+// (recipe-select-demo.tsx): {type: 'proto:taps', scene, done, total} as each lands, with none done
+// as the take starts, and again if pinged. The dry run counts the total.
+const taps = { done: 0, total: 0 };
+const tellTaps = () => { if (taps.total && parent !== window) parent.postMessage({ type: 'proto:taps', scene: SCENE, ...taps }, location.origin); };
+const tapped = () => { taps.done++; tellTaps(); };
 const tellLength = () => { if (TURNS && length && parent !== window) parent.postMessage({ type: 'proto:length', scene: SCENE, length }, location.origin); };
 addEventListener('message', e => {
   if (e.origin !== location.origin) return;
-  if (e.data === 'proto:ping') tellLength();
+  if (e.data === 'proto:ping') { tellLength(); tellTaps(); }
   else if (e.data?.type === 'proto:turn' && (e.data.period !== turn?.period || e.data.offset !== turn?.offset)) {
     turn = { period: e.data.period, offset: e.data.offset };
     behind = true; root.classList.add('no-anim'); loop();
   }
+});
+// Lit by its card (?cue, grill-push-demo.tsx: the 3D grill's display powering on), the take starts when the card says so
+// rather than on the wall clock's own beat: {type: 'proto:cue', start} names the moment (Date.now()) its first loop
+// began, and later loops follow on from it, so a lightbox copy told the same moment shows the same frame. Until then,
+// and again after {start: null}, it holds the take's first frame, which is what the display shows as it comes on.
+const CUE = params.has('cue');
+let cue = null;
+addEventListener('message', e => {
+  if (e.origin !== location.origin || e.data?.type !== 'proto:cue') return;
+  const start = typeof e.data.start === 'number' ? e.data.start : null;
+  if (start === cue) return;
+  cue = start;
+  behind = true; root.classList.add('no-anim'); loop();
 });
 const finishMotion = () => doc.getAnimations().forEach(a => { try { a.finish(); } catch (e) { /* an endless one */ } });
 async function catchUp() {
@@ -309,19 +370,35 @@ async function playTake(id) {
     $('#clean-switch').classList.remove('is-pressed');
     scene.start();
     plateNow();
+    taps.done = 0; tellTaps();
   }
   await scene.steps(id);
+}
+// Waiting for its cue: the take's first frame, still, and the page shown (as a take catching up shows it).
+async function holdFirst() {
+  playing = false;
+  holdStill(false);
+  touch.classList.remove('on', 'down');
+  touch.style.transition = '';
+  $('#qa-recipe').classList.remove('is-pressed');
+  $('#clean-switch').classList.remove('is-pressed');
+  scene.start();
+  scene.plate(0);
+  await catchUp();
 }
 async function loop() {
   const id = ++runId;
   try {
     // Measure the take with a dry run (every wait returns at once, no step acts), so a synced copy can find its place in it.
-    dry = true; vt = 0; await playTake(id); dry = false;
+    dry = true; vt = 0; taps.total = 0; await playTake(id); dry = false;
     length = vt;
     if (TURNS && !turn) { tellLength(); return; }          // its turn starts it
+    if (CUE && cue === null) { await holdFirst(); return; } // its card starts it
     while (true) {
       const now = Date.now();
-      loopStart = turn ? now - ((now - turn.offset) % turn.period) : EMBED ? now - (now % length) : now;
+      loopStart = turn ? now - ((now - turn.offset) % turn.period)
+        : CUE ? now - (Math.max(0, now - cue) % length)
+        : EMBED ? now - (now % length) : now;
       vt = 0;
       playing = true;
       await playTake(id);

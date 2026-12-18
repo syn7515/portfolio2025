@@ -137,13 +137,12 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
         style={{ ...frame, opacity: ready ? 1 : 0 }}
       >
         {/* The screen itself, inside the box the frame places. While another page on its card has
-            the turn (prototype-turns.tsx) it recedes: translucent, grey, flatter and smaller (by the
-            card's --turn-waiting-scale),
-            screen, outline and shadow together, its paused frame still legible; all of it eases back
-            once the card has settled which page that is. Scaled here rather than on the box, whose
-            own transform places it, so it shrinks about its own centre. */}
+            the turn (prototype-turns.tsx) it dims a little, screen, outline and shadow together, in
+            its own colours and at its own size, so it doesn't read as an older or disabled screen
+            (the card's labels say which is playing); it eases back once the card has settled which
+            page that is. */}
         <div
-          className={`absolute inset-0 overflow-hidden [[data-turn-waiting]_&]:opacity-55 [[data-turn-waiting]_&]:grayscale [[data-turn-waiting]_&]:contrast-75 [[data-turn-waiting]_&]:scale-(--turn-waiting-scale) [[data-turn-fade]_&]:transition-[opacity,filter,scale] [[data-turn-fade]_&]:duration-500 [[data-turn-fade]_&]:ease-out ${bare ? "" : "shadow-[0px_1px_1px_-0.5px_rgba(0,0,0,0.10),0px_3px_3px_-1.5px_rgba(0,0,0,0.10)] dark:shadow-[0px_2px_4px_rgba(0,0,0,0.25)]"}`}
+          className={`absolute inset-0 overflow-hidden [[data-turn-waiting]_&]:opacity-60 [[data-turn-fade]_&]:transition-opacity [[data-turn-fade]_&]:duration-500 [[data-turn-fade]_&]:ease-out ${bare ? "" : "shadow-[0px_1px_1px_-0.5px_rgba(0,0,0,0.10),0px_3px_3px_-1.5px_rgba(0,0,0,0.10)] dark:shadow-[0px_2px_4px_rgba(0,0,0,0.25)]"}`}
         >
           <iframe
             ref={iframeRef}
