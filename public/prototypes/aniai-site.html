@@ -54,6 +54,8 @@
   .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d4d4d8; }
   .bar b { margin: 0 auto; height: 16px; border-radius: 5px; background: #e7e7ea; font: 500 10px/16px system-ui, sans-serif; color: #8a8a90; padding: 0 12px; transform: translateX(-24px); }
   .screen { position: relative; overflow: hidden; }
+  /* press: the camera easing in on where the article landed, and back out */
+  #canvas.cam { transition: transform 1150ms cubic-bezier(.65, 0, .35, 1); }
   .screen iframe { position: absolute; left: 0; top: 0; border: 0; display: block; transform-origin: 0 0; background: #fff; }
 </style>
 </head>
@@ -142,14 +144,39 @@ function placeWindows() {
   stage.style.transform = `scale(${put('w-admin', 's-admin', L.admin, W, H, 18)})`;
   side.style.transform = `scale(${put('w-side', 's-side', L.side, SIDE_W, SIDE_H, -18)})`;
 }
+// press: the camera. view is the part of the canvas to show, [x, y, w, h], or null for all of it; zoomed in, it's
+// fitted whole into the box at most 1.8× the whole canvas's scale, and the canvas's edges are kept out of the box.
+let camView = null;
+function canvasTransform(view) {
+  const [CW, CH] = SIDE_LAYOUT[SHAPE].canvas, base = Math.min(innerWidth / CW, innerHeight / CH);
+  const T = (x, y, k) => `translate(${Math.round(x)}px, ${Math.round(y)}px) scale(${k})`;
+  if (!view) return T((innerWidth - CW * base) / 2, (innerHeight - CH * base) / 2, base);
+  const [vx, vy, vw, vh] = view, k = Math.min(innerWidth / vw, innerHeight / vh, base * 1.8);
+  const along = (c, vis, size) => vis >= size ? (size - vis) / 2 : Math.min(Math.max(c - vis / 2, 0), size - vis);
+  return T(-along(vx + vw / 2, innerWidth / k, CW) * k, -along(vy + vh / 2, innerHeight / k, CH) * k, k);
+}
+function cam(view, ease = true) {
+  camView = view;
+  canvas.classList.toggle('cam', ease);
+  canvas.style.transform = canvasTransform(view);
+}
+// an element's rect inside one of the two windows, in the canvas's coordinates
+function onCanvas(el, winId) {
+  const w = document.getElementById(winId), k = w.offsetWidth / (winId === 'w-admin' ? W : SIDE_W), r = el.getBoundingClientRect();
+  return [w.offsetLeft + r.left * k, w.offsetTop + 30 + r.top * k, r.width * k, r.height * k];
+}
+function around(rects, pad) {
+  const x0 = Math.min(...rects.map(r => r[0])), y0 = Math.min(...rects.map(r => r[1]));
+  const x1 = Math.max(...rects.map(r => r[0] + r[2])), y1 = Math.max(...rects.map(r => r[1] + r[3]));
+  return [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2];
+}
 function fit() {
   const shape = shapeOf(innerWidth, innerHeight);
   if (shape !== SHAPE) { SHAPE = shape; [W, H] = VIEWS[SCENE][SHAPE]; }
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
-  let el = stage, FW = W, FH = H;
-  if (SIDE) { placeWindows(); el = canvas; [FW, FH] = SIDE_LAYOUT[SHAPE].canvas; }
-  const s = Math.min(innerWidth / FW, innerHeight / FH);
-  el.style.transform = `translate(${Math.round((innerWidth - FW * s) / 2)}px, ${Math.round((innerHeight - FH * s) / 2)}px) scale(${s})`;
+  if (SIDE) { placeWindows(); canvas.classList.remove('cam'); canvas.style.transform = canvasTransform(camView); return; }
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(${Math.round((innerWidth - W * s) / 2)}px, ${Math.round((innerHeight - H * s) / 2)}px) scale(${s})`;
 }
 addEventListener('resize', fit); fit();
 
@@ -316,16 +343,22 @@ const TAKES = {
     await wait(1600);
     const save = doc.getElementById('save');
     await moveTo(save, 700); await wait(250); await press(save);
-    await wait(700);
-    // where it went: the admin's list, and the company page beside it
+    const added = performance.now();
+    // where it went: the admin's list, and the company page beside it. The pointer goes to the new row while the
+    // admin's toast says so, then the camera eases in on both new entries as the toast goes (2.8s, so it isn't left
+    // cut off at the frame's edge), holds, and eases back out.
     const row = () => [...doc.querySelectorAll('#rows > li')].find(li => li.textContent.includes('$12M'));
-    await until(() => row(), 3000);
-    const r = row();
-    if (r) { await moveTo(r, 900, -boxOf(r).r.width * 0.2); await wait(1600); }
-    await wait(1800);
-    await move(W * 1.04, H * 0.55, 900);
+    const card = () => [...side.contentDocument.querySelectorAll('#pr-list > li')].find(li => li.textContent.includes('$12M'));
+    await until(() => row() && card(), 3000);
+    const r = row(), c = card();
+    if (r) await moveTo(r, 1000, -boxOf(r).r.width * 0.2);
+    await wait(Math.max(0, 1750 - (performance.now() - added)));
+    if (r && c) cam(around([onCanvas(r, 'w-admin'), onCanvas(c, 'w-side')], 36));
+    await wait(3300);
+    cam(null);
+    await move(W * 1.04, H * 0.55, 1000);
     showCursor(false);
-    await wait(1200);
+    await wait(1400);
   },
   async contact() {
     const d = doc.getElementById('inquiry'), open = doc.querySelector('.p-hero [data-open=inquiry]');
@@ -383,6 +416,7 @@ async function restart(reset, start = true) {
   if (current) await current;
   stopping = false;
   focus(null); setHover(null); showCursor(false);
+  if (SIDE) cam(null, false);
   current = start ? loop(reset) : null;
 }
 addEventListener('message', e => {
