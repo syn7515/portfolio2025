@@ -13,7 +13,7 @@
 
   /* ---- localhost stand-in for claude.use('db'): just the calls this file and admin.html make ---- */
   function mockDb() {
-    const KEY = 'aniai-dev-db';
+    const KEY = 'aniai-dev-db' + ((d => d ? ':' + d : '')(new URLSearchParams(location.search).get('db'))); /* portfolio copy: a card's own store (?db=) */
     const meta = { fromCache: false, hasPendingWrites: false };
     const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { return {} } };
     const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch (e) {} };

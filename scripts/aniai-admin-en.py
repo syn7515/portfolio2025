@@ -28,6 +28,11 @@ STRINGS = {
     '추가하기에 비밀번호': 'a password on adding',
     '순서/수정/삭제 등등 모두에 해당되는 버튼으로': 'on every button: order, edit, delete',
     '폼에는 세그먼트 컨트롤 안 어울려': 'a segmented control doesn’t suit the form',
+    '개별 기사도 정보 위계가 잘 안 보여': 'the rows’ hierarchy is hard to read',
+    '이 두 영역 선이나 면으로 확실히 구분하는 게 좋겠어': 'the two halves set clearly apart, by a line or a surface',
+    '카드로 감싸기보다는 화면 넓게\n   쓰자", "선으로 위쪽 GNB까지 연결", "면도 살짝"': 'the page kept open rather than the form\n   boxed", "a line up to the header", "a light tint too"',
+    '아티클 시작선 하단 텍스트 시작선이랑 같게': 'the rows starting on the heading’s line',
+    'English 3 옆에 공간 부족해 보여': 'too little room beside English 3',
     # page
     'Aniai — 미디어 관리': 'Aniai — Press',
     'Aniai 홈': 'Aniai home',

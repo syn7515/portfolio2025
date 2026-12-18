@@ -31,9 +31,15 @@ main{padding-block:clamp(28px,4vw,56px) 120px}
 .st{margin:0 0 28px;padding:12px 16px;border-radius:8px;background:var(--ph);font-size:14px;color:var(--mute)}
 .st[data-tone=warn]{color:var(--ink);box-shadow:inset 3px 0 0 #FF5349}
 .st[hidden]{display:none}
-.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:start}
+body.adm{--gap:clamp(48px,7vw,104px)}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:var(--gap);align-items:start}
+/* the two halves told apart (2026-12-19 "the two halves set clearly apart, by a line or a surface", "the page kept open rather than the form
+   boxed", "a line up to the header", "a light tint too"): the form's side of the page, from the window's left edge to the middle
+   of the gap and from the header down, softly tinted, its edge a line that meets the header's; no box round the form.
+   The width is .aw's left margin and padding, the form's 400 and half the gap. One column: a line across instead */
 .side{position:sticky;top:92px}
-h1,h2{font-size:22px;font-weight:700;letter-spacing:-.015em;line-height:1.3;margin:0}
+@media(min-width:961px){body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:fixed;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--ink) 2.5%,var(--bg));border-right:1px solid var(--line)}}
+h1,h2{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:34px;margin:0}
 /* form */
 form{margin-top:20px}
 .fs{border:0;margin:0;padding:0;min-width:0}
@@ -91,28 +97,37 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .pv[data-l=en] .pr{font-weight:440}.pv[data-l=en] .pr-t{font-weight:560}
 /* list */
 .lh{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
-.lh .seg{flex:none}.lh .seg span{height:30px;padding:0 12px;font-size:13.5px}
+/* each tab as wide as its own words, the same 12px either side: shared out evenly, the longest ('English 3') ran tight
+   to its edge while 'All' had room to spare (2026-12-19 "too little room beside English 3") */
+.lh .seg{flex:none}.lh .seg label{flex:none}.lh .seg span{height:30px;padding:0 12px;font-size:13.5px}
 .lh{margin-bottom:20px}
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:16px 12px;border-bottom:1px solid var(--line);transition:background-color .2s}
-.row.on{background:var(--ph)}
-.r-d{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.r-o{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);line-height:24px}
-.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:12px;color:var(--mute);white-space:nowrap}
-.r-t{margin:2px 0 0;font-size:16px;font-weight:600;line-height:1.45;color:var(--ink);text-wrap:pretty}
+/* a row (2026-12-19 "the rows’ hierarchy is hard to read"): the headline first, the row's buttons beside it, and under it
+   one quiet line, the outlet and date with the page it's on as a soft tag. The date was in the ink and the tag
+   outlined, so the line above the headline read as loud as it */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "o o" "x x";gap:6px 16px;align-items:start;padding:16px 0 14px;border-bottom:1px solid var(--line);transition:background-color .2s,box-shadow .2s}
+/* the text starts on the heading's line (2026-12-19 "the rows starting on the heading’s line"), so a row being edited is
+   lit 12px past it on either side */
+.row.on{background:var(--ph);box-shadow:-12px 0 var(--ph),12px 0 var(--ph)}
+.row .r-m{display:contents}
+.r-d{font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-d::before{content:"·";margin-right:6px;color:var(--faint)}
+.r-o{grid-area:o;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-size:13px;color:var(--mute);line-height:24px}
+.tag{display:inline-flex;align-items:center;height:20px;margin-left:6px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:12px;color:var(--mute);white-space:nowrap}
+.r-t{grid-area:t;margin:0;font-size:15px;font-weight:500;line-height:1.5;color:var(--ink);text-wrap:pretty}
 .r-t a{color:inherit;text-decoration:none}
 .r-t .nw{white-space:nowrap}
 .r-t a .ext-i{margin-left:6px;vertical-align:1px;color:var(--faint);transition:color .15s}
 @media(hover:hover) and (pointer:fine){.r-t a:hover{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}.r-t a:hover .ext-i{color:var(--ink)}}
-.r-x{margin:6px 0 0;font-size:13px;color:#FF5349}
-.r-a{display:flex;gap:2px;margin-right:-6px}
+.r-x{grid-area:x;margin:0;font-size:13px;color:#FF5349}
+.r-a{grid-area:a;display:flex;gap:2px;margin:-3px -6px 0 0}
 .r-a button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 10px;border-radius:6px;font-size:13.5px;color:var(--mute);transition:background-color .15s,color .15s,scale .16s var(--ease-out)}
 .r-a button:active{scale:.94}
 .r-a button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .r-a button:disabled{opacity:.35;cursor:default}
 @media(hover:hover) and (pointer:fine){.r-a button:not(:disabled):hover{background:var(--hover);color:var(--ink)}}
-.fold{padding:9px 12px;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--faint)}
-.empty{margin:0;padding:40px 12px;font-size:14px;color:var(--faint);border-bottom:1px solid var(--line)}
+.fold{padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--faint)}
+.empty{margin:0;padding:40px 0;font-size:14px;color:var(--faint);border-bottom:1px solid var(--line)}
 .empty[hidden]{display:none}
 /* toast */
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;translate:-50% 0;box-shadow:0 8px 24px -8px rgb(0 0 0 / .3);animation:t-in .24s var(--ease-out)}
@@ -127,14 +142,10 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @keyframes t-in{from{opacity:0;translate:-50% 8px}}
 @keyframes t-out{to{opacity:0;translate:-50% 4px}}
 @media(prefers-reduced-motion:reduce){.toast,.toast.out{animation-name:t-fade}@keyframes t-fade{from{opacity:0}}.toast.out{animation:none;opacity:0}}
-@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}.pv{margin-top:32px}}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.grid>section:last-child{padding-top:40px;border-top:1px solid var(--line)}.side{position:static}.pv{margin-top:32px}}
 @media(max-width:600px){
   .top .go span{display:none}
-  .row{padding-inline:4px;gap:2px 12px}
-  .row .r-m{display:contents}
-  .row .r-o{grid-column:1;grid-row:1}
-  .row .r-a{grid-column:2;grid-row:1}
-  .row :is(.r-t,.r-x){grid-column:1 / -1}
+  .row{column-gap:12px}
   .lh .seg{flex-basis:100%}
 }
   .unlock{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 20px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));font-size:14px;color:var(--mute)}
@@ -463,7 +474,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     const o = document.createElement('div'); o.className = 'r-o';
     const on = document.createElement('span'); on.textContent = it.outlet || 'No outlet';
     const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = SHOW[it.lang] || 'No page';
-    o.append(d, on, tg);
+    o.append(on, d, tg);
     const t = document.createElement('p'); t.className = 'r-t';
     if (it.url.startsWith('https://')) {
       const a = document.createElement('a'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
@@ -473,7 +484,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
       a.append(words.length ? words.join(' ') + ' ' : '', last);
       last.insertAdjacentHTML('beforeend', EXT); a.insertAdjacentHTML('beforeend', '<span class="sr"> (opens in a new tab)</span>'); t.append(a);
     } else t.textContent = it.title || 'No headline';
-    m.append(o, t);
+    m.append(t, o);
     if (!it.ok) { const x = document.createElement('p'); x.className = 'r-x'; x.textContent = why(it) + ' not on the company page.'; m.append(x) }
     const a = document.createElement('div'); a.className = 'r-a';
     for (const [act, label] of [['edit', 'Edit'], ['del', 'Delete']]) {

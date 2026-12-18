@@ -98,12 +98,27 @@ const PRESS = [
 ];
 // the one the take adds (TechCrunch, 2024-01-23, Kate Park): the newest, so it comes first on both pages
 const PRESS_ADD = { url: 'https://techcrunch.com/2024/01/23/aniai-bringing-burger-cooking-robot-to-restaurants-with-12m/', title: 'Aniai is bringing a burger-cooking robot to restaurants with $12M', date: '2024-01-23' };
+// Each card keeps its articles under a key of its own, which its two pages are given (?db=; the copy's js/press.js reads
+// it): two cards playing at once (the post's and its lightbox copy, or the post open in two tabs) shared one, so the
+// article one added was already in the other's list when it pressed Add, and that one showed its duplicate error
+// (2026-12-19 "에러 안 나오는 루프로"). The key goes when the card does; one a closed tab left is cleared a day on.
+const DB = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), DB_KEY = 'aniai-dev-db:' + DB;
 function seedPress() {
   const t = '2026-12-01T09:00:00.000Z', db = {};
   PRESS.forEach((a, i) => { db['press/seed' + i] = { ...a, created: t, updated: t }; });
-  try { localStorage.setItem('aniai-dev-db', JSON.stringify(db)); sessionStorage.setItem('aniai-press-ok', '1'); } catch {}
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); sessionStorage.setItem('aniai-press-ok', '1'); } catch {}
 }
-if (SCENE === 'press') seedPress();
+if (SCENE === 'press') {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      const id = k.startsWith('aniai-dev-db:') && k.slice(13);
+      if (id && !(Date.now() - parseInt(id.slice(0, -4), 36) < 864e5)) localStorage.removeItem(k);
+    }
+  } catch {}
+  seedPress();
+  addEventListener('pagehide', () => { try { localStorage.removeItem(DB_KEY) } catch {} });
+  addEventListener('pageshow', e => { if (e.persisted) seedPress(); });
+}
 const SITE = 'aniai-home/';
 const root = document.documentElement, stage = document.getElementById('stage'), frame = document.getElementById('site'), cursor = document.getElementById('cursor');
 
@@ -216,7 +231,7 @@ function load(cover = false) {
       watchRealPointer();
       resolve();
     };
-    frame.src = SITE + PAGES[SCENE];
+    frame.src = SITE + PAGES[SCENE] + (SCENE === 'press' ? '?db=' + DB : '');
   });
 }
 
@@ -318,7 +333,7 @@ async function until(test, ms = 8000) { const end = performance.now() + ms; whil
 // The list redraws with the new row in it; until play() the rows already there are drawn where they were (by their
 // text) and the new one not at all. play() slides them down to their places and brings the new one in, tinted a moment.
 let arrivals = [];
-function arrival(d, sel, isNew, tint) {
+function arrival(d, sel, isNew, tint, bleed = 0) {
   const list = d.querySelector(sel), key = li => li.textContent.replace(/\s+/g, ' ').trim();
   const shown = () => [...list.children].filter(li => !li.hidden);
   const was = new Map(shown().map(li => [key(li), li.getBoundingClientRect().top]));
@@ -343,7 +358,27 @@ function arrival(d, sel, isNew, tint) {
         if (isNew(li)) {
           li.style.opacity = '';
           li.animate([{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 140, easing: ease, fill: 'backwards' });
-          li.animate([{ boxShadow: `inset 0 0 0 999px ${tint}` }, { boxShadow: `inset 0 0 0 999px ${tint}`, offset: .55 }, { boxShadow: 'inset 0 0 0 999px transparent' }], { duration: 3200, delay: 140, easing: 'ease-in-out', fill: 'backwards' });
+          const lit = { duration: 3200, delay: 140, easing: 'ease-in-out', fill: 'backwards' };
+          if (bleed) {
+            // the admin's rows start on its heading's line: the tint is a patch of its own under the row (its ::after),
+            // reaching `bleed` past the text on each side, one fill with no seam where a box and its side strips met;
+            // the lines above and below the row are let go while it's lit, so it reads as one patch rather than a band
+            // the lines cut through (2026-12-19 "노란 하이라이트 영역 텍스트 시작선이랑 안 겹치게", "위아래 구분선도 생략")
+            if (!d.getElementById('arrival-patch')) {
+              const st = d.createElement('style'); st.id = 'arrival-patch';
+              st.textContent = `${sel}>li{position:relative}${sel}>li::after{content:"";position:absolute;inset:0 -${bleed}px -1px;background:${tint};opacity:0;pointer-events:none;z-index:-1}`;
+              d.head.appendChild(st);
+            }
+            li.animate([{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { ...lit, pseudoElement: '::after' });
+            const above = li.previousElementSibling;
+            for (const [el, prop] of [[li, 'borderBottomColor'], [above || list, above ? 'borderBottomColor' : 'borderTopColor']]) {
+              const c = d.defaultView.getComputedStyle(el)[prop];
+              el.animate([{ [prop]: 'transparent' }, { [prop]: 'transparent', offset: .55 }, { [prop]: c }], lit);
+            }
+          } else {
+            const glow = c => `inset 0 0 0 999px ${c}`;
+            li.animate([{ boxShadow: glow(tint) }, { boxShadow: glow(tint), offset: .55 }, { boxShadow: glow('transparent') }], lit);
+          }
         } else if (li.style.transform) {
           const from = li.style.transform; li.style.transform = '';
           li.animate([{ transform: from }, { transform: 'none' }], { duration: 560, easing: ease });
@@ -407,7 +442,7 @@ const TAKES = {
     // article comes in at the top of the admin's list and, a beat later, of the company page's Press, tinted a moment.
     const isNew = li => li.textContent.includes('$12M');
     arrivals.forEach(a => a.reset()); arrivals = [];
-    const A = arrival(doc, '#rows', isNew, 'rgba(250, 204, 21, .2)');
+    const A = arrival(doc, '#rows', isNew, 'rgba(250, 204, 21, .2)', 12);
     const C = arrival(side.contentDocument, '#pr-list', isNew, 'rgba(255, 226, 180, .13)');
     await press(save);
     const added = performance.now();
@@ -601,7 +636,7 @@ const sideReady = SIDE ? new Promise(resolve => {
     const sec = d.getElementById('press');
     setTimeout(() => { if (sec) side.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + side.contentWindow.scrollY - 64); resolve(); }, 900);
   };
-  side.src = SITE + 'company.html';
+  side.src = SITE + 'company.html?db=' + DB;
 }) : Promise.resolve();
 Promise.all([load(true), sideReady]).then(async () => {
   // the page's own entrance (loading cover, fonts) before the take's first frame

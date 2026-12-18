@@ -54,12 +54,16 @@ edit(sys.argv[1], [
 ])
 edit(sys.argv[2], [
     (r"const LOCAL = /\^\(localhost[^;]*;", "const LOCAL = true; /* portfolio copy: always the localStorage stand-in */", 'the LOCAL test'),
+    # each card's own articles, under the key its pages are given (?db=), so two cards playing at once don't share them
+    (r"const KEY = 'aniai-dev-db';", "const KEY = 'aniai-dev-db' + ((d => d ? ':' + d : '')(new URLSearchParams(location.search).get('db'))); /* portfolio copy: a card's own store (?db=) */", 'the store key'),
 ])
 EOF
 
 python3 "$(dirname "$0")/aniai-admin-en.py" "$DEST/admin.html"
 
-if grep -q '90ebe346\|1187' "$DEST/admin.html"; then echo 'sync-aniai-site: the lock password or its hash is still in admin.html' >&2; exit 1; fi
+# the site's lock hash, read from the site itself, must not be in the copy
+H="$(grep -o "const PW_H = '[0-9a-f]\{64\}'" "$SRC/admin.html" | grep -o '[0-9a-f]\{64\}' || true)"
+if [ -z "$H" ] || grep -q "$H" "$DEST/admin.html"; then echo 'sync-aniai-site: the lock hash is still in admin.html, or the site has none to check for' >&2; exit 1; fi
 
 if grep -rq 'test-bento' "$DEST" --include='*.html' --include='*.js'; then
   echo 'sync-aniai-site: a reference to media/test-bento/ is left in the copy:' >&2
