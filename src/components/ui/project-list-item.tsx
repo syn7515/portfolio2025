@@ -23,9 +23,9 @@ interface ProjectListItemProps {
   style?: CSSProperties;
 }
 
+// The weight is on the class instead (titleClassName), so dark mode can keep its own.
 const titleStyle: CSSProperties = {
   fontFamily: 'var(--font-crimson-pro), serif',
-  fontWeight: 450,
   lineHeight: '130%',
   // Tracked in a little tighter than the headings' -0.02em, with the words opened a touch so the
   // tighter letters don't run them together.
@@ -33,7 +33,9 @@ const titleStyle: CSSProperties = {
   wordSpacing: '0.02em',
 };
 
-const titleClassName = "text-[17.5px] sm:text-[calc(18.5*var(--text-px))] [text-wrap:wrap] sm:[text-wrap:balance] !text-stone-700 dark:!text-zinc-200 transition-colors duration-150 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
+// Weight 470 in light mode and 450 in dark: dark stone on white reads thinner than the same stroke
+// light on dark, as with the name above the list (page.tsx).
+const titleClassName = "!font-[470] dark:!font-[450] text-[17.5px] sm:text-[calc(18.5*var(--text-px))] [text-wrap:wrap] sm:[text-wrap:balance] !text-stone-700 dark:!text-zinc-200 transition-colors duration-150 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
 const dividerClassName = "dotted-divider w-full !text-stone-300 dark:!text-zinc-700 transition-[color,opacity] duration-150 group-hover:opacity-40 group-active:opacity-40 group-focus-visible:opacity-40 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
 const datesClassName = "text-[14px] sm:text-[calc(15*var(--text-px))] !font-[400] sm:!font-[460] leading-[150%] sm:leading-[160%] font-sans !text-stone-400 dark:!text-zinc-500 whitespace-nowrap transition-[color,opacity] duration-150 group-hover:opacity-100 group-active:opacity-100 group-focus-visible:opacity-100 group-hover:!text-rose-700 group-active:!text-rose-800 group-focus-visible:!text-rose-700 dark:group-hover:!text-rose-400 dark:group-active:!text-rose-500 dark:group-focus-visible:!text-rose-400";
 // Only the row-specific part: the hover nudge. Size, colour and the rose hover come from the mark

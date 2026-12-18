@@ -20,11 +20,11 @@ interface BlogPostRailNavProps {
 }
 
 // Section labels keep the TOC's own Crimson Pro. They are the only labels in the rail — Home is a
-// bare icon here, so nothing else needs this.
+// bare icon here, so nothing else needs this. The weight is on the label's class (470 light, 450
+// dark, as the text TOC), which an inline style here would override.
 const TOC_LABEL_STYLE: React.CSSProperties = {
   fontFamily: 'var(--font-crimson-pro), serif',
   fontSize: '18px',
-  fontWeight: 450,
   letterSpacing: '-0.02em',
 }
 
@@ -253,7 +253,7 @@ export default function BlogPostRailNav({ contentSelector }: BlogPostRailNavProp
                 <span
                   className={cn(
                     styles.reveal,
-                    'absolute left-11 top-1/2 isolate whitespace-nowrap text-left',
+                    'absolute left-11 top-1/2 isolate whitespace-nowrap text-left font-[470] dark:font-[450]',
                     isActive ? 'text-stone-800 dark:text-zinc-100' : 'text-stone-500 dark:text-zinc-400'
                   )}
                   style={TOC_LABEL_STYLE}

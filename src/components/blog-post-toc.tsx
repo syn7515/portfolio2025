@@ -28,7 +28,8 @@ export default function BlogPostToc({ contentSelector, className }: BlogPostTocP
           type="button"
           onClick={() => goTo(id)}
           className={cn(
-            'origin-left min-[1520px]:origin-right cursor-pointer rounded text-left min-[1520px]:text-right hover:translate-x-[12px] hover:text-rose-700 active:text-rose-800 dark:hover:text-rose-400 dark:active:text-rose-500 motion-safe:active:scale-[0.97]',
+            // Weight 470 in light mode and 450 in dark, as Home's project titles (ui/project-list-item).
+            'font-[470] dark:font-[450] origin-left min-[1520px]:origin-right cursor-pointer rounded text-left min-[1520px]:text-right hover:translate-x-[12px] hover:text-rose-700 active:text-rose-800 dark:hover:text-rose-400 dark:active:text-rose-500 motion-safe:active:scale-[0.97]',
             activeId === id
               ? 'text-stone-800 dark:text-zinc-100'
               : 'text-stone-400 dark:text-zinc-400'
@@ -36,7 +37,6 @@ export default function BlogPostToc({ contentSelector, className }: BlogPostTocP
           style={{
             fontFamily: 'var(--font-crimson-pro), serif',
             fontSize: '18px',
-            fontWeight: 450,
             letterSpacing: '-0.02em',
             textShadow: 'var(--toc-text-shadow)',
             transition: 'color 200ms ease-out, translate 200ms ease-out, scale 150ms cubic-bezier(0.23, 1, 0.32, 1)',
