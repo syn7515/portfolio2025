@@ -32,9 +32,11 @@
   .bar b { margin: 0 auto; width: 300px; height: 18px; border-radius: 5px; background: #e7e7ea; transform: translateX(-24px); }
   .win .screen { position: relative; overflow: hidden; }
   .win iframe { width: 1440px; height: 900px; }
-  .phone { padding: 9px; border-radius: 47px; background: #18181b;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .06), 0 18px 40px -12px rgba(0, 0, 0, .22); }
-  .phone .screen { position: relative; border-radius: 38px; overflow: hidden; }
+  /* the phone's body and screen have an iPhone's continuous corners (2026-12-19 "실제 아이폰 스쿼클로"), cut by clip-path in
+     fit(); its outline and shadow, which a clip would cut off, are the same shape drawn behind it (.phone-sh) */
+  .phone { padding: 9px; background: #18181b; }
+  .phone .screen { position: relative; overflow: hidden; }
+  .phone-sh { position: absolute; overflow: visible; pointer-events: none; }
   /* the phone's screen, 390×844 scaled as one: the page runs edge to edge, under iOS's status bar (its top 54), which
      has no fill of its own; the page's header is lowered by that much (see load) so the bar sits on the header */
   #phone-ui { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; }
@@ -55,6 +57,15 @@
     <div class="bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <div class="screen" id="win-s"><iframe id="desk" title="Aniai product page on a desktop" tabindex="-1"></iframe></div>
   </div>
+  <svg class="phone-sh" id="phone-sh" aria-hidden="true">
+    <defs>
+      <filter id="sh-far" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="20"/></filter>
+      <filter id="sh-near" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+    </defs>
+    <path class="far" fill="#000" fill-opacity=".22" filter="url(#sh-far)"/>
+    <path class="near" fill="#000" fill-opacity=".06" filter="url(#sh-near)" transform="translate(0 2)"/>
+    <path class="ring" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+  </svg>
   <div class="phone" id="phone" aria-label="Phone">
     <div class="screen" id="phone-s"><div id="phone-ui">
       <div class="sb" id="sb" aria-hidden="true"><span class="sb-t">9:41</span><i class="sb-island"></i><span class="sb-i">
@@ -86,6 +97,21 @@ const LAYOUT = {
   square: { canvas: [900, 900], desk: [40, 60, 600, 1120, 940], phone: [582, 259, 260] },
 };
 const shapeOf = (w, h) => { const a = w / h; return a >= 1.5 ? 'wide' : a >= 1.12 ? 'four' : 'square'; };
+// A w×h box with iOS's continuous corners, as an SVG path: Figma's corner smoothing at 60%, which matches how iOS draws
+// them (the construction figma-squircle publishes). The curve leaves each straight edge (1 + smoothing) × r from the
+// corner and eases round through a shorter arc, where a plain rounded corner meets the edge at r, abruptly.
+function squircle(w, h, r, smoothing = 0.6) {
+  const deg = Math.PI / 180, p = (1 + smoothing) * r;
+  const arc = 90 * (1 - smoothing), L = Math.sin(arc / 2 * deg) * r * Math.SQRT2;
+  const alpha = (90 - arc) / 2, beta = 45 * smoothing;
+  const c = r * Math.tan(alpha / 2 * deg) * Math.cos(beta * deg), d = c * Math.tan(beta * deg);
+  const b = (p - L - c - d) / 3, a = 2 * b, e = a + b, g = a + b + c;
+  const n = v => +v.toFixed(2);
+  return [`M${n(w - p)} 0`, `c${n(a)} 0 ${n(e)} 0 ${n(g)} ${n(d)}`, `a${n(r)} ${n(r)} 0 0 1 ${n(L)} ${n(L)}`, `c${n(d)} ${n(c)} ${n(d)} ${n(b + c)} ${n(d)} ${n(g)}`,
+    `L${n(w)} ${n(h - p)}`, `c0 ${n(a)} 0 ${n(e)} ${n(-d)} ${n(g)}`, `a${n(r)} ${n(r)} 0 0 1 ${n(-L)} ${n(L)}`, `c${n(-c)} ${n(d)} ${n(-(b + c))} ${n(d)} ${n(-g)} ${n(d)}`,
+    `L${n(p)} ${n(h)}`, `c${n(-a)} 0 ${n(-e)} 0 ${n(-g)} ${n(-d)}`, `a${n(r)} ${n(r)} 0 0 1 ${n(-L)} ${n(-L)}`, `c${n(-d)} ${n(-c)} ${n(-d)} ${n(-(b + c))} ${n(-d)} ${n(-g)}`,
+    `L0 ${n(p)}`, `c0 ${n(-a)} 0 ${n(-e)} ${n(d)} ${n(-g)}`, `a${n(r)} ${n(r)} 0 0 1 ${n(L)} ${n(-L)}`, `c${n(c)} ${n(-d)} ${n(b + c)} ${n(-d)} ${n(g)} ${n(-d)}`, 'Z'].join('');
+}
 function place(id, x, y, w, h) { Object.assign(document.getElementById(id).style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
 function fit() {
   const L = LAYOUT[shapeOf(innerWidth, innerHeight)], [CW, CH] = L.canvas;
@@ -95,6 +121,17 @@ function fit() {
   Object.assign(frames[0].style, { width: vw + 'px', height: vh + 'px', transform: `scale(${dk})` });
   const [px, py, pw] = L.phone, pk = pw / 390, ph = Math.round(844 * pk);
   place('phone', px, py, pw + 18, ph + 18); place('phone-s', 0, 0, pw, ph);
+  // the screen's corners are a 390×844 iPhone's (47.33pt), at its scale; the body's follow them 9px out
+  const sr = 47.33 * pk, body = squircle(pw + 18, ph + 18, sr + 9);
+  document.getElementById('phone').style.clipPath = `path('${body}')`;
+  document.getElementById('phone-s').style.clipPath = `path('${squircle(pw, ph, sr)}')`;
+  // behind it, as its box-shadow was: a 1px outline, a close soft shadow 2px down, and a wide one 18px down (blur 40,
+  // drawn from the body 12px in for the -12px spread)
+  place('phone-sh', px, py, pw + 18, ph + 18);
+  const sh = document.getElementById('phone-sh');
+  sh.querySelector('.ring').setAttribute('d', body); sh.querySelector('.near').setAttribute('d', body);
+  sh.querySelector('.far').setAttribute('d', squircle(pw - 6, ph - 6, sr - 3));
+  sh.querySelector('.far').setAttribute('transform', 'translate(12 30)');
   document.getElementById('phone-ui').style.transform = `scale(${pk})`;
   const s = Math.min(innerWidth / CW, innerHeight / CH);
   canvas.style.transform = `translate(${Math.round((innerWidth - CW * s) / 2)}px, ${Math.round((innerHeight - CH * s) / 2)}px) scale(${s})`;
