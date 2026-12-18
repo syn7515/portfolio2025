@@ -111,13 +111,14 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .row.on{background:var(--ph);box-shadow:-12px 0 var(--ph),12px 0 var(--ph)}
 .row .r-m{display:contents}
 .r-d{font-variant-numeric:tabular-nums;white-space:nowrap}
-.r-d::before{content:"·";margin-right:6px;color:var(--faint)}
+.r-d::before,.r-p::before{content:"·";margin-right:6px;color:var(--faint)}
 .r-o{grid-area:o;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0;font-size:13px;color:var(--mute);line-height:24px}
-.tag{display:inline-flex;align-items:center;height:20px;margin-left:6px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:12px;color:var(--mute);white-space:nowrap}
-.r-t{grid-area:t;margin:0;font-size:15px;font-weight:500;line-height:1.5;color:var(--ink);text-wrap:pretty}
-.r-t a{color:inherit;text-decoration:none}
-.r-t .nw{white-space:nowrap}
-.r-t a .ext-i{margin-left:6px;vertical-align:1px;color:var(--faint);transition:color .15s}
+.r-p{white-space:nowrap}
+/* the headline on one line, cut with an ellipsis (2026-12-19 "the headlines cut with an ellipsis"), the ↗ after the cut */
+.r-t{grid-area:t;min-width:0;margin:0;font-size:15px;font-weight:500;line-height:1.5;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-t a{display:flex;align-items:center;width:fit-content;max-width:100%;color:inherit;text-decoration:none}
+.r-t .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.r-t a .ext-i{flex:none;margin-left:6px;color:var(--faint);transition:color .15s}
 @media(hover:hover) and (pointer:fine){.r-t a:hover{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}.r-t a:hover .ext-i{color:var(--ink)}}
 .r-x{grid-area:x;margin:0;font-size:13px;color:#FF5349}
 .r-a{grid-area:a;display:flex;gap:2px;margin:-3px -6px 0 0}
@@ -233,7 +234,8 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   const f = $('#f'), F = f.elements, fs = $('#fs'), st = $('#st'), err = $('#err'), save = $('#save'), cancel = $('#cancel');
   const head = $('#f-h'), pv = $('#pv'), pvBox = $('#pv-box'), rowsEl = $('#rows'), empty = $('#empty');
   const EXT = '<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg>';
-  const SHOW = { ko: 'Korean', en: 'English', both: 'Both' };
+  // the page(s) a row is on, said in words after its date (2026-12-19 "B, good": rather than a chip)
+  const SHOW = { ko: 'Korean page', en: 'English page', both: 'Korean and English pages' };
 
   let col = null, items = [], raw = {}, editing = null, canWrite = true, loaded = false, busy = false, filter = 'all';
 
@@ -473,17 +475,16 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     const m = document.createElement('div'); m.className = 'r-m';
     const o = document.createElement('div'); o.className = 'r-o';
     const on = document.createElement('span'); on.textContent = it.outlet || 'No outlet';
-    const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = SHOW[it.lang] || 'No page';
+    const tg = document.createElement('span'); tg.className = 'r-p'; tg.textContent = SHOW[it.lang] || 'No page';
     o.append(on, d, tg);
     const t = document.createElement('p'); t.className = 'r-t';
     if (it.url.startsWith('https://')) {
       const a = document.createElement('a'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
-      // the last word and the ↗ stay on one line, so the icon never wraps alone
-      const words = (it.title || it.url).split(' '), last = document.createElement('span');
-      last.className = 'nw'; last.textContent = words.pop();
-      a.append(words.length ? words.join(' ') + ' ' : '', last);
-      last.insertAdjacentHTML('beforeend', EXT); a.insertAdjacentHTML('beforeend', '<span class="sr"> (opens in a new tab)</span>'); t.append(a);
+      // one line, cut with an ellipsis, the ↗ kept after it; the whole headline on hover
+      const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = it.title || it.url;
+      a.append(tt); a.insertAdjacentHTML('beforeend', EXT + '<span class="sr"> (opens in a new tab)</span>'); t.append(a);
     } else t.textContent = it.title || 'No headline';
+    t.title = it.title || '';
     m.append(t, o);
     if (!it.ok) { const x = document.createElement('p'); x.className = 'r-x'; x.textContent = why(it) + ' not on the company page.'; m.append(x) }
     const a = document.createElement('div'); a.className = 'r-a';

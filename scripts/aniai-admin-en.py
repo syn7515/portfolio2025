@@ -33,6 +33,8 @@ STRINGS = {
     '카드로 감싸기보다는 화면 넓게\n   쓰자", "선으로 위쪽 GNB까지 연결", "면도 살짝"': 'the page kept open rather than the form\n   boxed", "a line up to the header", "a light tint too"',
     '아티클 시작선 하단 텍스트 시작선이랑 같게': 'the rows starting on the heading’s line',
     'English 3 옆에 공간 부족해 보여': 'too little room beside English 3',
+    'B 좋고': 'B, good',
+    '기사 제목 일립시스 처리하자': 'the headlines cut with an ellipsis',
     # page
     'Aniai — 미디어 관리': 'Aniai — Press',
     'Aniai 홈': 'Aniai home',
@@ -53,6 +55,9 @@ STRINGS = {
     '한국어': 'Korean',
     '영어': 'English',
     '둘 다': 'Both',
+    '한국어·영어 화면': 'Korean and English pages',
+    '한국어 화면': 'Korean page',
+    '영어 화면': 'English page',
     '한글이 들어간 기사는 영어 화면에 올릴 수 없어요.': 'Articles in Korean can’t go on the English page.',
     '추가하기': 'Add',
     '취소': 'Cancel',
