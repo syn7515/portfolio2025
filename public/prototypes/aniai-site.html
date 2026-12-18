@@ -188,9 +188,20 @@ addEventListener('resize', fit); fit();
 // The site keeps its language in localStorage, which this origin shares with the reader's own visits: always English here.
 const english = () => { try { localStorage.setItem('aniai-lang', 'en') } catch {} };
 let win = null, doc = null, pendingLoad = null;
-function load() {
+// cover: false = without the home page's loading cover, for a page reloaded only to hold the take's start while the
+// card is off screen: coming back in view, the card shows the kitchen, not a wine panel that then lifts.
+function load(cover = true) {
   english();
   if (pendingLoad) pendingLoad();
+  if (!cover) {
+    const old = frame.contentDocument, t0 = performance.now();
+    const hide = () => {
+      const d = frame.contentDocument;
+      if (d && d !== old && d.head) { const st = d.createElement('style'); st.textContent = '#boot{display:none!important}'; d.head.appendChild(st); return; }
+      if (performance.now() - t0 < 4000) setTimeout(hide, 8);
+    };
+    setTimeout(hide, 0);
+  }
   return new Promise(resolve => {
     pendingLoad = resolve;
     frame.onload = () => {
@@ -347,7 +358,7 @@ function arrival(d, sel, isNew, tint) {
 /* ---------- the takes ---------- */
 const SET = {
   // Where each take holds before its cue, and starts from.
-  async hero(first) { if (!first) await load(); },
+  async hero(first) { if (!first) await load(cue !== null); },
   // The page again from the start, so the take opens on the grill's intro (the hero's rendered turn) each time round.
   async contact(first) { if (!first) await load(); },
   async press(first) { if (!first) { seedPress(); await load(); } },
@@ -467,11 +478,14 @@ const TAKES = {
 
 /* ---------- the loop, held until cued ---------- */
 let cue = CUE ? null : Date.now();
+// fresh: the page is at the take's start and nothing has played on it since (held for a cue, or just loaded)
+let fresh = false;
 async function loop(reset) {
   try {
     if (reset) await SET[SCENE](false);
     check();
-    if (cue === null || live) { showCursor(false); return; }
+    if (cue === null || live) { showCursor(false); fresh = true; return; }
+    fresh = false;
     while (true) { await TAKES[SCENE](); await SET[SCENE](false); }
   } catch (e) { if (e !== 'abort') console.error(e); }
 }
@@ -491,7 +505,9 @@ addEventListener('message', e => {
   const start = typeof e.data.start === 'number' ? e.data.start : null;
   if (start === cue) return;
   cue = start;
-  if (ready) restart(true);
+  // (2026-12-18 "스크롤 빠르게하면 와인색 깜박거리는게") the home page starts its take on the page already held at the start,
+  // rather than reloading it as its card comes into view: the reload put the wine loading cover over the kitchen again
+  if (ready) restart(!(SCENE === 'hero' && fresh && start !== null));
 });
 
 /* ---------- real input (the lightbox): a real pointer over the site takes over ---------- */
@@ -537,7 +553,7 @@ Promise.all([load(), sideReady]).then(async () => {
   // the page's own entrance (loading cover, fonts) before the take's first frame
   await new Promise(r => setTimeout(r, SCENE === 'hero' ? 300 : 1400));
   await SET[SCENE](true);
-  ready = true;
+  ready = true; fresh = true;
   requestAnimationFrame(() => requestAnimationFrame(() => { shown = true; announce(); }));
   if (cue !== null) current = loop(false);
 });
