@@ -43,12 +43,16 @@ export default function BlogPostHeader({ title, subtitle }: BlogPostHeaderProps)
           Weight 380 in light mode and 360 in dark (Crimson Pro is variable, 200–900). Dark stone on
           white reads thinner than the same stroke light on dark, so in light mode it is a step
           heavier; dark keeps the 360 it had. On the utility rather than the inline style so the
-          dark variant can reach it. */}
+          dark variant can reach it.
+
+          Leading 125% on a phone and 115% from 640px (2026-12-18 "약간 넓은 사이즈에서 블로그 포스트
+          제목 행간이 약간 넓어 보이네"): at 32-42.7px a quarter of the size between the lines
+          (40-53px) opened the two lines into two lines rather than one title. At 115% the first
+          line's descenders still clear the second's ascenders. */}
       <h1
-        className="!mt-0 !text-[26px] sm:!text-[clamp(32px,calc(2.0833vw_+_18.667px),calc(40*var(--text-px)))] !tracking-[-0.03em] !font-[380] dark:!font-[360] !text-stone-700 dark:!text-zinc-200 !mb-0 whitespace-pre-line"
+        className="!mt-0 !text-[26px] sm:!text-[clamp(32px,calc(2.0833vw_+_18.667px),calc(40*var(--text-px)))] !leading-[125%] sm:!leading-[115%] !tracking-[-0.03em] !font-[380] dark:!font-[360] !text-stone-700 dark:!text-zinc-200 !mb-0 whitespace-pre-line"
         style={{
           fontFamily: 'var(--font-crimson-pro), serif',
-          lineHeight: '125%',
           wordSpacing: '0.03em',
           textWrap: 'balance',
         }}
