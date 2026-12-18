@@ -222,27 +222,22 @@
               </div>
               <button type="button" id="clean-anyway" class="clean-anyway">Clean anyway</button>
             </div>
-            <!-- v0-4: CleanController (clean-controller.tsx): the position slider shown once the grill
-                 is cool — CookCleanLayer's black underlay + a white/20 panel, h-145, from the bottom. -->
-            <!-- v0-4: explanation in the ring (clean-2.mov) -->
-            <div id="cc-explain" class="cc-explain">Choose an area for easy cleaning</div>
+            <!-- portfolio: the position picker as recipe-proto v20 has it (Prototypes repo, quick button, recipe-proto/shared/js/
+                 clean-mode.js, from v19), not the app's grey panel with a slider and a knob to drag. It's laid out as the
+                 no-recipe screen it comes from: "I'm cleaning" where "Select a recipe" sits (443), a three-cell segment
+                 Side · Grills · Bottom where the recipe button sits (549), picked with a tap, and the button where Start
+                 cooking sits (892), there only while there's somewhere to go: "Get ready to clean the …" fades in rising 8
+                 once another area is chosen; tapped, it turns quiet, "Positioning" with the shared sheen, and fades out when
+                 the grill is there. No explanation pill, no "Ready to clean": the knob on the area says where the grill is. -->
             <div id="cc" class="cc">
-              <section class="cc-panel">
-                <div class="cc-top">
-                  <p id="cc-title" class="cc-title">I'm cleaning</p>
-                  <div class="cc-selector">
-                    <button type="button" class="cc-marker" data-pos="side" style="left:10px"><span class="cc-label">Side</span><span class="cc-tick"></span></button>
-                    <button type="button" class="cc-marker" data-pos="grills" style="left:230px"><span class="cc-label">Grill</span><span class="cc-tick"></span></button>
-                    <button type="button" class="cc-marker" data-pos="bottom" style="left:450px"><span class="cc-label">Bottom</span><span class="cc-tick"></span></button>
-                    <div class="cc-track"></div>
-                    <div id="cc-knob" class="cc-knob"><div class="cc-knob-arrow"></div></div>
-                  </div>
-                </div>
-                <div class="cc-bottom">
-                  <!-- portfolio: v20's button (recipe-proto v20, shared/js/clean-mode.js) — there only while there's somewhere to go: "Get ready to clean the …" fades in rising 8 once another area is chosen; tapped, it turns quiet, "Positioning" with the shared sheen (no spinner), and fades out when the grill is there. No "Ready to clean". -->
-                  <button type="button" id="cc-cta" class="cc-cta" data-state="idle" disabled><span id="cc-cta-go" class="cc-cta-go"></span><span id="cc-cta-moving" class="cc-cta-moving"></span></button>
-                </div>
-              </section>
+              <p id="cc-title" class="cc-title">I'm cleaning</p>
+              <div class="cc-seg" role="radiogroup" aria-label="I'm cleaning">
+                <span id="cc-knob" class="cc-knob" aria-hidden="true"></span>
+                <button type="button" class="cc-marker" role="radio" data-pos="side">Side</button>
+                <button type="button" class="cc-marker" role="radio" data-pos="grills">Grills</button>
+                <button type="button" class="cc-marker" role="radio" data-pos="bottom">Bottom</button>
+              </div>
+              <button type="button" id="cc-cta" class="cc-cta" data-state="idle" disabled><span id="cc-cta-go" class="cc-cta-go"></span><span id="cc-cta-moving" class="cc-cta-moving"></span></button>
             </div>
           </div>
 

@@ -10,8 +10,8 @@ import { alphaVideoUrl, glareShift, playsMotion, screenTransform, videoBlob } fr
 import styles from "./grill-lift-demo.module.css";
 
 /* AlphaGrill's second CLEAN card: the cleaning positions. The cook screen's area take plays beside the grill itself:
-   staff slide the controller to Bottom and confirm, and the grill's lower griddle rises out of the way so the cavity
-   under it can be cleaned; then back to Grill, and it comes back down.
+   staff pick Bottom on the position picker and confirm, and the grill's lower griddle rises out of the way so the
+   cavity under it can be cleaned; then back to Grills, and it comes back down.
 
    The grill is a render, not the model: its CAD isn't published, so the take was rendered offline from the aniai-home 3D
    view, one still camera, to an alpha video the length of the take (grill-lift-track.ts), and to stills of the griddle

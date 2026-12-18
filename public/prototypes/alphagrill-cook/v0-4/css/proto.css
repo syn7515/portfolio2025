@@ -286,27 +286,27 @@ svg:has(> use[href="#i-recipe-change"]), svg:has(> use[href="#i-unload"]), svg:h
 
 @font-face { font-family: "Barlow Semi Condensed"; src: url("../font/BarlowSemiCondensed-Medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
 /* ── v0-3: Clean mode (clean-1.mov) ─────────────────────────────────────────
-   Zinc-800 ground and the v14 header (switch on CLEAN). Everything below the header is
-   the app's clean screen (fw-app-tauri-AlphaGrill main: cook-clean-mode.tsx and friends),
-   kept as is — sizes, positions, colours, ring logic — except the type, which follows
-   v0-2: Pretendard Variable at v0-2's lighter weights. */
-#cook-container.is-clean { background: #27272a; }   /* Tailwind zinc-800 */
+   The v14 header (switch on CLEAN). Everything below the header is the app's clean screen
+   (fw-app-tauri-AlphaGrill main: cook-clean-mode.tsx and friends), kept as is — sizes,
+   positions, colours, ring logic — except the type, which follows v0-2: Pretendard Variable
+   at v0-2's lighter weights.
+   portfolio: on black, as recipe-proto v20's 마감 청소 (shared/js/clean-mode.js, from v19) — the app's zinc-800 (#27272a)
+   then. So the switch is v20's on black (cook.js headerCleanSwitchColor): track white 10 %, knob white 15 %, Grill at
+   70 % beside Clean. */
+#cook-container.is-clean { background: #000; }
 #cook-container.is-clean :is(#status-wrap, #select-guidance, #action-panel) { visibility: hidden; }
 #clean-view { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
 #clean-view .clean-warning { pointer-events: auto; }
-#cook-container.is-clean #clean-switch { background-color: rgb(0 0 0 / 26%); box-shadow: none; }
-#cook-container.is-clean #switch-slide { background-color: rgb(255 255 255 / 12%); }
-#cook-container.is-clean :is(#switch-left, #switch-right) { color: rgb(255 255 255 / 60%); opacity: 1 !important; }
-#cook-container.is-clean #switch-right { color: rgb(255 255 255 / 95%); }
+#cook-container.is-clean #clean-switch { background-color: rgb(255 255 255 / 10%); box-shadow: none; }
+#cook-container.is-clean #switch-slide { background-color: rgb(255 255 255 / 15%); }
+#cook-container.is-clean :is(#switch-left, #switch-right) { color: rgb(255 255 255 / 70%); opacity: 1 !important; }
+#cook-container.is-clean #switch-right { color: #fff; }
 
-/* Ring slot as the app's TickRingSlot: ring top 180 (280 inside the -100 mask frame), the
-   Rect 54 radial mask on the frame, no v0-2 sector mask or glow. */
-#cook-container.is-clean #tick-ring-box { top: 280px !important; -webkit-mask-image: none; mask-image: none; }
-#cook-container.is-clean #tick-ring-frame {
-  -webkit-mask-image: radial-gradient(129.2% 101.61% at 50% 1%, rgba(0,0,0,1) 48%, rgba(0,0,0,0.1) 65%, rgba(0,0,0,0) 78%);
-  mask-image: radial-gradient(129.2% 101.61% at 50% 1%, rgba(0,0,0,1) 48%, rgba(0,0,0,0.1) 65%, rgba(0,0,0,0) 78%);
-}
-#cook-container.is-clean #tick-ring-frame > div:last-child { -webkit-mask-image: none; mask-image: none; }
+/* Ring slot as the app's TickRingSlot: ring top 180 (280 inside the -100 mask frame), no glow.
+   portfolio: masked as recipe-proto v20's clean ring is (from v19), the way the grill's ring is here: the ticks fade by
+   angle toward 6 o'clock (the sector mask on #tick-ring-box, kept) and the app's ellipse is on the blur layer alone —
+   the app's Rect 54 ellipse on the whole frame left the ring's lower half showing. */
+#cook-container.is-clean #tick-ring-box { top: 280px !important; }
 #cook-container.is-clean #tick-ring { filter: none; }
 #tick-ring rect { transition: fill-opacity .25s ease; }
 
@@ -324,75 +324,53 @@ svg:has(> use[href="#i-recipe-change"]), svg:has(> use[href="#i-unload"]), svg:h
 .clean-card-body { font-weight: 350; color: rgb(255 255 255 / 60%); }
 .clean-anyway { display: flex; align-items: center; justify-content: center; padding: 24px 100px; font-size: 24px; line-height: 130%; font-weight: 350; color: rgb(255 255 255 / 60%); text-decoration: underline; white-space: nowrap; }
 
-/* ── v0-4: Clean position controller (clean-2.mov) ───────────────────────────
-   The app's CleanController as is (clean-controller*.tsx, SLIDER_LAYOUT): markers 140 wide
-   at Side / Grills / Bottom (centres 80, 300, 520 on the 600 canvas), a 460×12 black track at
-   87, an 80 knob at 62.5 that springs between them, the guide and a 3-state CTA. Type in
-   v0-2's Pretendard Variable at its lighter weights. */
+/* ── portfolio: the position picker as recipe-proto v20 has it (Prototypes repo, quick button, recipe-proto/shared/js/
+   clean-mode.js, from v19) — not the app's CleanController (a grey panel over the bottom 580, a slider of three marks on a
+   black bar, a round metal knob to drag, a guide line, a button always there), which v0-4 recreated from clean-2.mov with
+   an explanation pill in the ring. It was the one screen laid out unlike those before and after it; v20 lays it out as the
+   no-recipe screen it comes from, with fewer words, on the same lines:
+   · "I'm cleaning" where "Select a recipe" sits (443; type-body1's 28, at v0-2's lighter weight), straight on the black.
+   · A three-cell segment, Side · Grills · Bottom, where the recipe button sits (549), made as the quick buttons: the track
+     544 × 100 in their fill as it reads on black but solid (#121212 = white 7 % over black, no edge — see-through, the
+     ring's ticks showed behind it), the knob a selected quick button (radius 20, white 20 %) with the lit inset edge, 10
+     inside the track, which keeps the corners concentric (radius 30). Names 27px, the chosen one white, the others 60 %.
+     Picked with a tap, not dragged (v19 handoff E1): pressed, only the name lights; the knob slides to it (250ms, as the
+     header switch's). While the grill moves only where it's going stays lit. Their touch areas: 14 past the track above and
+     below, the outer cells out to the track's ends.
+   · The button where Start cooking sits (892, 544 × 80), there only while there's somewhere to go (below). */
 #clean-view:not([data-stage="controller"]) .cc { display: none; }
 #clean-view[data-stage="controller"] :is(.clean-center, .clean-warning) { display: none; }
-.cc { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; background: #000; pointer-events: auto; }
-.cc-panel { position: relative; display: flex; height: 580px; flex-direction: column; align-items: center; justify-content: space-between; gap: 40px; border-top: 2px solid rgb(255 255 255 / 18%); background: rgb(255 255 255 / 20%); padding: 80px 0 40px; }
-.cc-top { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 60px; }
-.cc-title { font-size: 24px; line-height: 130%; font-weight: 400; color: #fff; text-align: center; }
-.cc-selector { position: relative; width: 100%; height: 140px; }
-.cc-marker { position: absolute; top: 0; width: 140px; height: 140px; margin-left: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.cc-marker { transform: translateX(0); }
-.cc-selector .cc-marker[data-pos="side"] { left: 10px !important; }
-.cc-selector .cc-marker[data-pos="grills"] { left: 230px !important; }
-.cc-selector .cc-marker[data-pos="bottom"] { left: 450px !important; }
-.cc-label { font-size: 28px; line-height: 130%; font-weight: 400; white-space: nowrap; color: rgb(255 255 255 / 60%); transition: color .2s; }
-.cc-tick { width: 1px; height: 36px; background: rgb(255 255 255 / 40%); transition: background-color .2s; }
-.cc-marker.is-active .cc-label { color: #fff; }
-.cc-marker.is-active .cc-tick { background: #fff; }
-.cc-track { position: absolute; left: 50%; top: 87px; width: 460px; height: 12px; transform: translateX(-50%); border-radius: 999px; background: #000; pointer-events: none; }
-/* Knob: left = marker centre − 40; the app springs it (stiffness 400, damping 32) — here a
-   matching ease-out; the demo's drag sets a slower transition of its own. */
-.cc-knob { position: absolute; top: 62.5px; left: 0; width: 80px; height: 80px; border-radius: 999px; border: 2px solid rgb(255 255 255 / 40%); background: linear-gradient(to bottom, #a1a1a1, #cbcbcb); box-shadow: 0 10px 40px 0 rgb(0 0 0 / 80%), 0 0 30px 0 rgb(0 0 0 / 25%); overflow: hidden; transition: transform .35s cubic-bezier(.2,.9,.3,1), background .2s, border-color .2s; }
-.cc-knob-arrow { position: absolute; top: 9px; left: 50%; width: 0; height: 0; transform: translateX(-50%); border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 9px solid #fff; }
-.cc-knob.is-disabled { background: linear-gradient(to bottom, #3c3c3c, #5f5f5f); border-color: rgb(255 255 255 / 18%); }
-.cc-knob.is-disabled .cc-knob-arrow { border-bottom-color: #8c8c8c; left: calc(50% - 1px); }
-.cc-bottom { display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
-.cc-guide { font-size: 24px; line-height: 130%; font-weight: 350; color: rgb(255 255 255 / 60%); text-align: center; }
-.cc-cta { display: flex; height: 80px; width: calc(100% - 60px); max-width: 540px; align-items: center; justify-content: center; border-radius: 999px; padding: 0 24px; font-size: 28px; line-height: 130%; font-weight: 400; background: #666; color: rgb(0 0 0 / 40%); transition: background-color .15s; }
-.cc-cta.is-go { background: #fff; color: #000; }
-.cc-cta.is-go:active, .cc-cta.is-pressed { background: #aaa; }
-/* Positioning: TextShimmer — white/40 text with a white band sweeping right → left, 1.8s. */
-.cc-cta.is-positioning span { background-image: linear-gradient(90deg, transparent calc(50% - var(--spread)), #fff, transparent calc(50% + var(--spread))), linear-gradient(rgb(255 255 255 / 40%), rgb(255 255 255 / 40%)); background-size: 250% 100%, auto; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; --spread: 22px; animation: cc-shimmer 1.8s linear infinite; }
-@keyframes cc-shimmer { from { background-position: 100% center; } to { background-position: 0% center; } }
-/* Header navigation is blocked while the grill repositions (cook-header navDisabled). */
-#cook-container.is-positioning header { opacity: .4; pointer-events: none; transition: opacity .2s; }
-
-/* v0-4 (to match clean-2.mov): no slab behind the slider — panel and underlay transparent,
-   no top border; the guide above the button is gone and an explanation pill sits in the ring.
-   Positions from the video on the 600 canvas: pill 396–472, "I'm cleaning" ≈646, labels 706,
-   track 781, CTA 898–977. */
-#clean-view:not([data-stage="controller"]) .cc-explain { display: none; }
-.cc { background: none; }
-.cc-panel { height: auto; justify-content: flex-end; gap: 0; border-top: 0; background: none; padding: 0 0 47px; }
-.cc-top { gap: 27px; }
-.cc-bottom { margin-top: 70px; }
-.cc-knob { top: 50px; }
-.cc-cta { width: calc(100% - 54px); max-width: 546px; gap: 12px; }
-.cc-cta.is-positioning span { animation: none; background: none; color: rgb(255 255 255 / 40%); }
-.cc-spinner { width: 30px; height: 30px; color: rgb(255 255 255 / 40%); animation: cc-spin 1s linear infinite; }
-.cc-spinner[hidden] { display: none; }
-@keyframes cc-spin { to { transform: rotate(360deg); } }
-.cc-explain { position: absolute; left: 50%; top: 396px; z-index: 10; transform: translateX(-50%); width: 490px; height: 76px; display: flex; align-items: center; justify-content: center; border-radius: 16px; border: 1px solid rgb(255 255 255 / 15%); background: rgb(255 255 255 / 7%); font-size: 28px; line-height: 36px; font-weight: 400; color: rgb(255 255 255 / 90%); white-space: nowrap; pointer-events: none; }
-/* portfolio: the clean ring is drawn at the grill ring's size (cook.js), 12.5 in on each side, so the
-   pill narrows by as much (490 → 465) to keep its top corners as far off the ticks. */
-.cc-explain { width: 465px; }
-/* ── portfolio: the button as v20's (recipe-proto v20, shared/js/clean-mode.js): 조리 시작's pill, there only while there's
-   somewhere to go. Another area chosen, "Get ready to clean the …" fades in rising 8 (300ms, ease-out); pressed #aaa; tapped,
-   it turns quiet — white 12 %, "Positioning" in white 70 % with the shared sheen (shared/js/sheen.js; no spinner) — and fades
-   out (180ms) when the grill is there. Its colour and words change back only once it's gone (the 180ms delays), so
-   "Positioning" doesn't flash white on its way out. No "Ready to clean": the knob on the area says where the grill is.
-   Its place in the layout stays (opacity, not display), so the slider doesn't move. Its touch area: 40 above it, to the
-   screen's sides and bottom, as v20's. */
-.cc-cta { position: relative; display: grid; place-items: center; gap: 0; background: #fff; color: #000; font-weight: 500; white-space: nowrap;
+.cc { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.cc-title { position: absolute; left: 0; right: 0; top: 443px; text-align: center; font-size: 28px; line-height: 42px; font-weight: 400; color: #fff; }
+.cc-seg { position: absolute; left: 28px; right: 28px; top: 549px; height: 100px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 10px; border-radius: 30px; background: #121212; pointer-events: auto; }
+.cc-knob { position: absolute; top: 10px; bottom: 10px; left: 10px; width: calc((100% - 20px) / 3); border-radius: 20px; background: rgb(255 255 255 / 20%);
+  box-shadow: var(--v20-lit-edge); transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cc-marker { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; white-space: nowrap;
+  font-size: 27px; line-height: 30px; letter-spacing: -.4px; font-weight: 400; color: rgb(255 255 255 / 60%); cursor: pointer; transition: color 200ms ease; }
+.cc-marker::before { content: ''; position: absolute; inset: -24px 0; }
+.cc-marker:first-of-type::before { left: -10px; }
+.cc-marker:last-of-type::before { right: -10px; }
+.cc-marker.is-active { color: #fff; }
+.cc-marker:not(.is-active):is(:active, .is-pressed) { color: #fff; transition-duration: 0s; }
+.cc-marker:disabled { cursor: default; }
+.cc-marker:disabled:not(.is-active) { color: rgb(255 255 255 / 30%); }
+@media (prefers-reduced-motion: reduce) { .cc-knob { transition: none; } }
+/* While the grill moves the header shows its locks, as v20's: ☰ and the temperature at 30 %, the switch at 50 % (200ms). */
+#cook-container.is-positioning header { pointer-events: none; }
+#cook-container.is-clean :is(#menu-btn, #temp-btn) > div { transition: opacity 200ms ease; }
+#cook-container.is-positioning :is(#menu-btn, #temp-btn) > div { opacity: .3; }
+#cook-container.is-positioning #clean-switch { opacity: .5; }
+/* The button as v20's: 조리 시작's pill, there only while there's somewhere to go. Another area chosen, "Get ready to clean
+   the …" fades in rising 8 (300ms, ease-out); pressed #aaa; tapped, it turns quiet — white 12 %, "Positioning" in white 70 %
+   with the shared sheen (shared/js/sheen.js) — and fades out (180ms) when the grill is there. Its colour and words change
+   back only once it's gone (the 180ms delays), so "Positioning" doesn't flash white on its way out. Its touch area: 40
+   above it, to the screen's sides and bottom. */
+.cc-cta { position: absolute; left: 28px; right: 28px; top: 892px; height: 80px; display: grid; place-items: center; border-radius: 9999px; padding: 0 24px;
+  background: #fff; color: #000; font-size: 28px; line-height: 130%; font-weight: 500; white-space: nowrap;
   opacity: 0; transform: translateY(8px); pointer-events: none;
   transition: opacity 180ms ease-out, transform 180ms ease-out, background-color 0s 180ms; }
-.cc-cta::before { content: ''; position: absolute; inset: -40px -27px -47px; }
+.cc-cta::before { content: ''; position: absolute; inset: -40px -28px -52px; }
 .cc-cta > span { grid-area: 1 / 1; transition: opacity 0s 180ms; }
 .cc-cta:is([data-state="getReady"], [data-state="positioning"]) { opacity: 1; transform: none;
   transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms ease; }
@@ -402,11 +380,6 @@ svg:has(> use[href="#i-recipe-change"]), svg:has(> use[href="#i-unload"]), svg:h
 .cc-cta.is-moving { background: rgb(255 255 255 / 12%); }
 .cc-cta.is-moving .cc-cta-go, .cc-cta:not(.is-moving) .cc-cta-moving { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .cc-cta { transform: none; } }
-.no-anim .cc-cta, .no-anim .cc-cta > span { transition: none !important; }
-
-/* Repositioning: the labels dim with the header. */
-#cook-container.is-positioning ~ * .cc-label, .cc-marker:disabled .cc-label { color: rgb(255 255 255 / 40%); }
-.cc-marker:disabled .cc-tick { background: rgb(255 255 255 / 25%); }
 
 /* Header as v14: no scrim behind the menu / temperature icons (the app's white/20 square
    only while pressed), the app's 100px header and switch, its labels and colours. The icon
@@ -523,11 +496,11 @@ svg:has(> use[href="#i-recipe-change"]), svg:has(> use[href="#i-unload"]), svg:h
     ),
     #000;
 }
-/* portfolio: v20's 그릴 → 마감 청소 (recipe-proto v20 clean-mode.js). The clean screen's zinc fades in over the grill's
+/* portfolio: v20's 그릴 → 마감 청소 (recipe-proto v20 clean-mode.js). The clean screen's black fades in over the grill's
    ground (600ms) rather than replacing it at once — the ground stays under it (cook.js data-ground) — and back out in
    150ms; the grill's own content steps aside at once, the ring's ticks morph (cook.js morphRing), and the cool-down's
    label and warning card fade in (400ms, strong ease-out). */
-.screen > div::before { content: ""; position: absolute; inset: 0; background: #27272a; opacity: 0; pointer-events: none; transition: opacity 150ms ease-out; }
+.screen > div::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 150ms ease-out; }
 .screen > div:has(> #cook-container.is-clean)::before { opacity: 1; transition: opacity 600ms ease; }
 #clean-view:not(.hidden) :is(.clean-center, .clean-warning) { animation: clean-in 400ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 @keyframes clean-in { from { opacity: 0; } }
@@ -679,7 +652,5 @@ html .cc-cta:is([data-state="getReady"], [data-state="positioning"]) { transitio
 html .cc-cta[data-state="getReady"]:is(:active, .is-pressed) { transition-duration: 300ms, 300ms, 0s, 100ms; }
 
 /* portfolio, from recipe-proto v21 (c065548): the cool-down's "Wait for the grill to cool down" card bounded by the lit inset
-   edge (--v20-lit-edge) rather than a 1px white 18 % border, its 1px given to the padding so it keeps its size — and the
-   controller's "Choose an area for easy cleaning" pill the same (its box is a fixed 76 tall, border-box, so it keeps its size). */
+   edge (--v20-lit-edge) rather than a 1px white 18 % border, its 1px given to the padding so it keeps its size. */
 html .clean-card { border: 0; box-shadow: var(--v20-lit-edge); padding: 25px 33px 21px; }
-html .cc-explain { border: 0; box-shadow: var(--v20-lit-edge); }

@@ -12,8 +12,9 @@
               6oz pork back)
        cool   clean-1: on the grill (6oz pork READY), the switch turned to Clean at 1.6s as v20 does it, then
               the hot-grill guard cooling from 318 toward the 300 °F limit (14.9s; 16.5s in all)
-       area   clean-2: the knob dragged from Grill to Bottom and confirmed, the grill moving there
-              for 3.6s; then back to Grill the same way (17s)
+       area   clean-2: Bottom tapped on the position picker and confirmed, the grill moving there
+              for 3.6s; then back to Grills the same way (17s). The picker is recipe-proto v20's
+              segment (shared/js/clean-mode.js), where the recording dragged the app's slider.
      As in the quick button storyboard, a soft disc marks each touch (tap and area), and a ring
      spreads from it on the press. The demos'
      own timers only run from their start, so the page drives the screen through Cook.take
@@ -70,7 +71,7 @@
     box-shadow: inset 0 0 0 max(1px, calc(1.5px * var(--s, 1))) rgba(255, 255, 255, 0.55), 0 0 0 var(--hair) rgba(0, 0, 0, 0.06);
     opacity: 0;
   }
-  .no-anim #touch, .no-anim #touch::after { transition: none !important; }   /* over a drag's own transition, too */
+  .no-anim #touch, .no-anim #touch::after { transition: none !important; }
 </style>
 </head>
 <body>
@@ -176,23 +177,13 @@ const tapRow = (id, recipe) => tap(id, {
   press: () => take.press(recipe),
   lift: () => pick(recipe),
 });
-// A drag on the cleaning controller: the finger sets down on the knob (220ms), slides with it to a
-// marker over `ms` on the knob's own curve, and lifts where it lands, which is when the area is
-// selected (ccDrag's moments, as steps).
-async function drag(id, to, ms) {
-  act(() => { place(spot($('#cc-knob'))); touch.classList.add('on'); });
-  await wait(220, id);
-  act(() => {
-    const knob = spot($('#cc-knob')), mark = spot($(`.cc-marker[data-pos="${to}"]`));
-    touch.classList.add('down');
-    ripple();
-    touch.style.transition = `translate ${ms}ms cubic-bezier(.45,0,.35,1), opacity 200ms ease-out, scale 110ms ease-out`;
-    place({ x: mark.x, y: knob.y });
-    take.drag(to, ms);
-  });
-  await wait(ms, id);
-  act(() => { touch.style.transition = ''; touch.classList.remove('down', 'on'); take.cc({ selected: to }); });
-}
+// An area on the cleaning controller's segment (recipe-proto v20's, which takes taps, not drags):
+// pressed, only its name lights; the lift picks it, and the knob slides under it (250ms).
+const pickArea = (id, to) => tap(id, {
+  at: `.cc-marker[data-pos="${to}"]`,
+  press: () => $(`.cc-marker[data-pos="${to}"]`).classList.add('is-pressed'),
+  lift: () => { $(`.cc-marker[data-pos="${to}"]`).classList.remove('is-pressed'); take.cc({ selected: to }); },
+});
 // The controller's CTA: pressed for the demo's 180ms; lifting it starts the grill moving.
 const confirm = id => tap(id, {
   at: '#cc-cta', hold: 180,
@@ -245,22 +236,24 @@ const SCENES = {
   area: {
     start: () => take.controller(),
     plate: () => {},
-    // startDemoController's moments, with two changes for the cleaning card's 3D grill
+    // startDemoController's moments, with changes for the cleaning card's 3D grill
     // (grill-lift-demo.tsx), which this take drives: it goes to Bottom, where the recording went to
     // Side (the lower griddle rising), and "Positioning" lasts 3.6s, not 5.8s, the time the
-    // render's griddle takes to get there (3s from just after the press) and a moment more. So the
-    // knob moves 1.0–2.1s and 8.2–9.2s, the CTA presses at 3.4s and 10.0s for 180ms, and the
-    // grill moves for 3.6s after each; fingers set down ahead. The take is 17s.
+    // render's griddle takes to get there (3s from just after the press) and a moment more. The
+    // areas are tapped on v20's segment, where the recording dragged the app's knob: Bottom at
+    // 1.6s and Grills at 8.6s, a little before each drag landed. The CTA presses at 3.4s and
+    // 10.0s for 180ms, as before, and the grill moves for 3.6s after each; fingers set down
+    // ahead. The take is 17s.
     async steps(id) {
-      await wait(780, id);
-      await drag(id, 'bottom', 1100);                      // Grill → Bottom, 1.0–2.1s
-      await wait(1080, id);
+      await wait(1250, id);
+      await pickArea(id, 'bottom');                        // pressed 1.47s, Bottom at 1.6s
+      await wait(1580, id);
       await confirm(id);                                   // pressed 3.4s, moving from 3.58s
       await wait(3600, id);
       act(() => take.cc({ positioning: false, current: 'bottom' }));
-      await wait(800, id);
-      await drag(id, 'grills', 1000);                      // Bottom → Grill, 8.2–9.2s
-      await wait(580, id);
+      await wait(1070, id);
+      await pickArea(id, 'grills');                        // pressed 8.47s, Grills at 8.6s
+      await wait(1180, id);
       await confirm(id);                                   // pressed 10.0s, moving from 10.18s
       await wait(3600, id);
       act(() => take.cc({ positioning: false, current: 'grills' }));

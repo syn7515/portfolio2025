@@ -478,19 +478,19 @@
     $('temp-btn').setAttribute('aria-label', d.str.temperatureTitle);
   }
 
-  // v0-4: CleanController — markers, knob, CTA (ready / getReady / positioning).
-  const CC_POS = [{ id: 'side', label: 'Side' }, { id: 'grills', label: 'Grill' }, { id: 'bottom', label: 'Bottom' }];
-  const CC_CENTER = (i) => 80 + i * 220;   // slider 460 centred on 600, 10 edge inset, 220 step
-  let ccDragging = false;
+  // v0-4: CleanController — the areas, the knob, the CTA (idle / getReady / positioning).
+  // portfolio: as recipe-proto v20's (shared/js/clean-mode.js, from v19): a segment of the three areas, picked with a tap,
+  // the knob under the chosen one (a cell its own width) — not the app's slider with a knob to drag.
+  const CC_POS = [{ id: 'side', label: 'Side' }, { id: 'grills', label: 'Grills' }, { id: 'bottom', label: 'Bottom' }];
   function renderCleanController() {
     const cc = state.cc;
     document.querySelectorAll('.cc-marker').forEach((m) => {
-      m.classList.toggle('is-active', m.dataset.pos === cc.selected);
+      const on = m.dataset.pos === cc.selected;
+      m.classList.toggle('is-active', on);
+      m.setAttribute('aria-checked', String(on));
       m.disabled = cc.positioning;
     });
-    const knob = $('cc-knob');
-    if (!ccDragging) knob.style.transform = `translateX(${CC_CENTER(CC_POS.findIndex((p) => p.id === cc.selected)) - 40}px)`;
-    knob.classList.toggle('is-disabled', cc.positioning);
+    $('cc-knob').style.transform = `translateX(${CC_POS.findIndex((p) => p.id === cc.selected) * 100}%)`;
     // portfolio: v20's button (clean-mode.js) — there only while there's somewhere to go. Gone (idle), it keeps the
     // words it left with while it fades.
     const cta = $('cc-cta');
@@ -515,14 +515,6 @@
     cc.positioning = true; render();
     clearTimeout(ccTimer);
     ccTimer = setTimeout(() => { cc.positioning = false; cc.current = cc.selected; render(); }, ms);
-  }
-  /** Demo drag: the knob follows a finger to the target marker, then snaps (selected changes). */
-  function ccDrag(id, ms) {
-    const knob = $('cc-knob');
-    ccDragging = true;
-    knob.style.transition = `transform ${ms}ms cubic-bezier(.45,0,.35,1)`;
-    knob.style.transform = `translateX(${CC_CENTER(CC_POS.findIndex((p) => p.id === id)) - 40}px)`;
-    setTimeout(() => { ccDragging = false; knob.style.transition = ''; ccSelect(id); }, ms);
   }
 
   function renderStatus(d) {
@@ -876,6 +868,7 @@
     tick();
   }
   // v0-4: clean-2.mov (21.4 s) — Grills → Side, confirm, ~6 s repositioning; Side → Grills, same.
+  // portfolio: the areas tapped where the recording's drags landed (the segment takes no drag).
   function startDemoController() {
     demo = null;
     state.mode = 'clean';
@@ -887,9 +880,9 @@
     render();
     const at = (s, fn) => setTimeout(fn, s * 1000);
     const press = (s) => { at(s, () => { state.cc.pressed = true; render(); }); at(s + 0.18, () => { state.cc.pressed = false; ccConfirm(5800); }); };
-    at(1.0, () => ccDrag('side', 1100));
+    at(2.1, () => ccSelect('side'));
     press(3.4);
-    at(10.4, () => ccDrag('grills', 1000));
+    at(11.4, () => ccSelect('grills'));
     press(12.2);
   }
   // ── Init ─────────────────────────────────────────────────────────────────
@@ -941,11 +934,10 @@
   // sheet opens and rows are picked by the screen's own taps (#qa-recipe, [data-select-recipe]).
   // Clean (startDemoClean / startDemoController):
   //   take.cooling(f, t0)    the hot-grill guard at f °F, its ring measured from t0 °F
-  //   take.controller()      the position controller on Grill, nothing moving
-  //   take.drag(id, ms)      the knob slides to a marker as a finger drags it, over ms
-  //   take.cc(patch)         the controller's state at once: the drag landing (selected), the CTA
+  //   take.controller()      the position controller on Grills, nothing moving
+  //   take.cc(patch)         the controller's state at once: an area tapped (selected), the CTA
   //                          pressed, the grill moving (positioning) and arriving (current)
-  // ccDrag / ccConfirm set state from timers of their own; here each change is a step of the take.
+  // ccConfirm sets state from a timer of its own; here each change is a step of the take.
   // The page sets the temperature every 100ms, but the readout and the ring only move a few times a
   // second, so hold / ready / cooling render only when what they show has changed (takeShown); the
   // other steps always render.
@@ -996,20 +988,11 @@
       Object.assign(state, { mode: 'clean', cleanStage: 'controller', tempModalOpen: false });
       state.sheet.open = false;
       clearTimeout(ccTimer);
-      ccDragging = false;
-      $('cc-knob').style.transition = '';
       state.cc = { current: 'grills', selected: 'grills', positioning: false, pressed: false };
       demo = { kind: 'take' };
       takeRender();
     },
-    drag(id, ms) {
-      const knob = $('cc-knob');
-      ccDragging = true;
-      knob.style.transition = `transform ${ms}ms cubic-bezier(.45,0,.35,1)`;
-      knob.style.transform = `translateX(${CC_CENTER(CC_POS.findIndex((p) => p.id === id)) - 40}px)`;
-    },
     cc(patch) {
-      if ('selected' in patch) { ccDragging = false; $('cc-knob').style.transition = ''; }
       Object.assign(state.cc, patch);
       takeRender();
     },
