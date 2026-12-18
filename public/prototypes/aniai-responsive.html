@@ -6,7 +6,8 @@
 <title>Aniai website, desktop and phone</title>
 <meta name="robots" content="noindex">
 <!--
-  The Aniai product page at two sizes at once, on one carousel card (/aniai-home): a desktop window (1440×900) and a
+  The Aniai product page at two sizes at once, on one carousel card (/aniai-home): a desktop window (1440×900, or
+  1120×940 on a square card) and a
   phone (390×844), each framing the site's own page (the copy in ./aniai-home/, scripts/sync-aniai-site.sh), always in
   English. The take scrolls them together: the desktop page moves down through its sections and the phone follows
   section for section (its sections are other heights, so it's matched at each section's top, linearly between), then
@@ -57,21 +58,23 @@ const canvas = document.getElementById('canvas');
 const frames = [document.getElementById('desk'), document.getElementById('mob')];
 
 /* ---------- framing: laid out for the box's shape, then the whole canvas as large as the box allows ---------- */
-// per shape: the canvas; the desktop window's left, top and screen width (1440×900 scaled to it, a 32px bar above);
-// the phone's left, top and screen width (390×844 scaled to it, a 9px bezel round it)
+// per shape: the canvas; the desktop window's left, top, screen width and viewport (scaled to that width, a 32px bar
+// above); the phone's left, top and screen width (390×844 scaled to it, a 9px bezel round it). The square card's
+// desktop is a narrower one (1120×940, still the site's desktop layout: over 1000px and wider than tall), so the phone
+// covers only its edge.
 const LAYOUT = {
-  wide: { canvas: [1600, 900], desk: [77, 97, 1080], phone: [1213, 124, 293] },
-  four: { canvas: [1200, 900], desk: [40, 60, 960], phone: [849, 209, 293] },
-  square: { canvas: [900, 900], desk: [30, 50, 760], phone: [592, 279, 260] },
+  wide: { canvas: [1600, 900], desk: [77, 97, 1080, 1440, 900], phone: [1213, 124, 293] },
+  four: { canvas: [1200, 900], desk: [40, 60, 960, 1440, 900], phone: [849, 209, 293] },
+  square: { canvas: [900, 900], desk: [40, 60, 600, 1120, 940], phone: [582, 259, 260] },
 };
 const shapeOf = (w, h) => { const a = w / h; return a >= 1.5 ? 'wide' : a >= 1.12 ? 'four' : 'square'; };
 function place(id, x, y, w, h) { Object.assign(document.getElementById(id).style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
 function fit() {
   const L = LAYOUT[shapeOf(innerWidth, innerHeight)], [CW, CH] = L.canvas;
   canvas.style.width = CW + 'px'; canvas.style.height = CH + 'px';
-  const [dx, dy, dw] = L.desk, dk = dw / 1440, dh = Math.round(900 * dk);
+  const [dx, dy, dw, vw, vh] = L.desk, dk = dw / vw, dh = Math.round(vh * dk);
   place('win', dx, dy, dw, dh + 32); place('win-s', 0, 0, dw, dh);
-  frames[0].style.transform = `scale(${dk})`;
+  Object.assign(frames[0].style, { width: vw + 'px', height: vh + 'px', transform: `scale(${dk})` });
   const [px, py, pw] = L.phone, pk = pw / 390, ph = Math.round(844 * pk);
   place('phone', px, py, pw + 18, ph + 18); place('phone-s', 0, 0, pw, ph);
   frames[1].style.transform = `scale(${pk})`;
