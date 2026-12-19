@@ -273,6 +273,12 @@ export default function LivePrototype({ src, scene, title, frame, frameClassName
             // the two differ the browser paints the iframe opaque white, so pin it to light to match.
             style={{ colorScheme: "light" }}
           />
+          {/* A cover over the card's frame, for a finger: Safari on a phone scrolls a page in a frame
+              under a swipe even when the frame takes no pointer, so a thumb moving down the post across
+              a card scrolled the page inside it (the HOME card ended on its footer) rather than the post
+              (2026-12-19 "스와이프 문제도 고쳐줘"). A tap on it still reaches the card and opens the
+              lightbox, where the frame takes the pointer and the cover is gone. */}
+          <div className="absolute inset-0 [[data-lightbox-live]_&]:hidden" />
           {/* Outline drawn above the iframe: an inset shadow on the wrapper would sit under it. */}
           {!bare && (
             <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_0_1px_rgba(0,0,0,0.10)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]" />
