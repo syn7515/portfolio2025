@@ -8,7 +8,9 @@
 <!--
   The Aniai product page at two sizes at once, on one carousel card (/aniai-home): a desktop window (1440×900, or
   1120×940 on a square card) and a
-  phone (390×844, the page edge to edge under iOS's status bar), each framing the site's own page (the copy in ./aniai-home/, scripts/sync-aniai-site.sh), always in
+  phone (390×844, the page edge to edge under iOS's status bar and over its home indicator, with an iPhone's safe areas
+  kept: the header below the top 54, the product page's floating Contact sales bar above the bottom 34), each framing
+  the site's own page (the copy in ./aniai-home/, scripts/sync-aniai-site.sh), always in
   English. The take scrolls them together: the desktop page moves down through its sections and the phone follows
   section for section (its sections are other heights, so it's matched at each section's top, linearly between), then
   both go back to the top and it starts again.
@@ -48,6 +50,10 @@
   .sb-island { position: absolute; left: 133px; top: 11px; width: 124px; height: 36px; border-radius: 18px; background: #000; }
   .sb-i { position: absolute; right: 0; top: 17px; width: 133px; height: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .sb-i svg { display: block; fill: currentColor; }
+  /* iOS's home indicator, 134×5 and 8 above the screen's foot, in the bottom 34 the page keeps clear (its safe area),
+     dark or light over the page behind it as the status bar is (2026-12-19 "실제 사파리처럼 하단 영역 세이브된거 목업에 넣자") */
+  .hi { position: absolute; left: 128px; top: 831px; z-index: 1; width: 134px; height: 5px; border-radius: 3px;
+    background: #000; pointer-events: none; transition: background-color .3s ease; }
   iframe { position: absolute; left: 0; top: 0; border: 0; display: block; transform-origin: 0 0; background: #fff; }
 </style>
 </head>
@@ -74,6 +80,7 @@
         <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".35"/><rect x="2" y="2" width="20" height="9" rx="2.4"/><path d="M25 4.4v4.2c.8-.3 1.4-1.1 1.4-2.1S25.8 4.7 25 4.4Z" opacity=".4"/></svg>
       </span></div>
       <iframe id="mob" title="Aniai product page on a phone" tabindex="-1"></iframe>
+      <i class="hi" id="hi" aria-hidden="true"></i>
     </div></div>
   </div>
 </div>
@@ -153,10 +160,13 @@ const load = f => new Promise(r => {
   f.addEventListener('load', () => {
     const st = f.contentDocument.createElement('style');
     // the phone: the page as a site drawn edge to edge, its fixed header carrying the status bar's 54 on top and
-    // everything else 54 lower (the carousel's pins too, which allow for a 60px header)
+    // everything else 54 lower (the carousel's pins too, which allow for a 60px header); at the foot, the floating
+    // Contact sales bar sits on the home indicator's 34, as max(14px, env(safe-area-inset-bottom)) puts it on an iPhone
+    // (a frame's env() is 0)
     st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}@view-transition{navigation:none}' + NO_AUTOSIZE + NO_RINGS + (f === frames[1]
       ? '.nav{padding-top:54px}body{margin-top:54px}.story-pin{top:114px;height:calc(100svh - 114px)}'
         + '.points.films>.car{top:calc(var(--pin-c,60px) + 54px)}.points.films>.car-head{top:calc(var(--pin-h,60px) + 54px)}'
+        + '.cta-bar{bottom:34px}'
       : '');
     f.contentDocument.head.appendChild(st);
     r();
@@ -167,7 +177,14 @@ const win = i => frames[i].contentWindow;
 const maxY = i => { const d = win(i).document.documentElement; return Math.max(0, d.scrollHeight - win(i).innerHeight); };
 // The last screen above the footer: the page scrolled until the footer's top meets the bottom edge. The take ends its way
 // down there (2026-12-18 "푸터 보여주는거 보다는 그 위 화면"), and both pages are matched there too, so each shows it.
-const endY = i => { const w = win(i), f = w.document.querySelector('footer'); return f ? Math.max(0, Math.min(maxY(i), f.getBoundingClientRect().top + w.scrollY - w.innerHeight)) : maxY(i); };
+// On the phone the floating Contact sales bar covers the foot of that screen, the lower half of the Specs' cert marks,
+// so it ends 23px further: the marks clear the bar, which stays (it steps aside for the footer only once the footer is
+// 24px in), and the footer's first 23px, the page's own wine, sit under the home indicator.
+const endY = i => {
+  const w = win(i), d = w.document, f = d.querySelector('footer'), bar = d.getElementById('cta-bar');
+  const give = bar && w.getComputedStyle(bar).display !== 'none' ? 23 : 0;
+  return f ? Math.max(0, Math.min(maxY(i), f.getBoundingClientRect().top + w.scrollY - w.innerHeight + give)) : maxY(i);
+};
 
 // Where each section starts on each page: the desktop page's position is matched to the phone's at each section's top.
 const ANCHORS = ['#alpha-grill', 'section[aria-label=Features]', '.points', '.logos', 'section[aria-label=Specs]'];
@@ -276,17 +293,22 @@ function watchRealInput() {
   });
 }
 
-/* ---------- the phone's status bar: dark or light over whatever is at the page's top edge (the header) ---------- */
-const sb = document.getElementById('sb');
-function tintStatusBar() {
+/* ---------- the phone's status bar and home indicator: dark or light over whatever is at the page's top edge (the
+   header) and at its foot ---------- */
+const sb = document.getElementById('sb'), hi = document.getElementById('hi');
+function lightAt(y) {
   const d = win(1).document;
-  let el = d.elementFromPoint(195, 1), bg = null;
+  let el = d.elementFromPoint(195, y), bg = null;
   for (; el && !bg; el = el.parentElement) {
     const m = win(1).getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
     if (m && (m[3] === undefined || +m[3] >= .5)) bg = m.slice(0, 3).map(Number);
   }
   bg = bg || [255, 255, 255];
-  sb.style.color = (bg[0] * .299 + bg[1] * .587 + bg[2] * .114) > 150 ? '#000' : '#fff';
+  return (bg[0] * .299 + bg[1] * .587 + bg[2] * .114) > 150;
+}
+function tintStatusBar() {
+  sb.style.color = lightAt(1) ? '#000' : '#fff';
+  hi.style.backgroundColor = lightAt(833) ? '#000' : '#fff';
 }
 
 /* ---------- embedding ---------- */
@@ -298,6 +320,9 @@ Promise.all(frames.map(load)).then(async () => {
   scrollBoth(0);
   tintStatusBar();
   win(1).addEventListener('scroll', tintStatusBar, { passive: true });
+  // and again once a colour change the scroll set off has run (the page turning wine at the films eases in after the
+  // scroll that cued it, so a stop right there was tinted for the colour it was leaving)
+  win(1).document.addEventListener('transitionend', tintStatusBar, { passive: true });
   watchRealInput();
   ready = true;
   requestAnimationFrame(() => requestAnimationFrame(() => { shown = true; announce(); }));

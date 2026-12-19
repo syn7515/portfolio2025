@@ -357,7 +357,10 @@ function printTicket(pre, fs, dlg) {
   };
   const isOn = () => nav.classList.contains('cta-on') && !nav.classList.contains('cta-out');
   if (nav && cta && heroBtn) {
-    const upd = () => { const on = heroBtn.getBoundingClientRect().bottom < nav.offsetHeight; if (on !== isOn()) on ? show() : hide() };
+    // (2026-12-19) 820px and under: the header button is hidden (CSS) and a floating bar at the bottom carries the CTA; it steps aside for the footer
+    const bar = document.getElementById('cta-bar'), foot = document.querySelector('footer');
+    const upd = () => { const on = heroBtn.getBoundingClientRect().bottom < nav.offsetHeight; if (on !== isOn()) on ? show() : hide();
+      if (bar) { const b = on && !(foot && foot.getBoundingClientRect().top < innerHeight - 24); bar.classList.toggle('on', b); bar.inert = !b } };
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
     addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, isOn() ? '1' : '') } catch (e) {} });
   } else if (nav && cta) {

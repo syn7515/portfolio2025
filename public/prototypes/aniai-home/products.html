@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=01075659">
+<link rel="stylesheet" href="css/site.css?v=5bb6532a">
 <script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
 <script>/* Wide trial (2026-12-15): products.html?wide = no grid lines, slim side padding (end of site.css). The dark red trial (?red) has no product version; site.js still carries it in the links so it comes back on the home and company pages. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('wide'))document.documentElement.dataset.wide='';if(q.has('red'))document.documentElement.dataset.ink='wine'/* red trial on this (light) page: type in wine instead of black */}</script>
 <script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
@@ -168,7 +168,7 @@ var zi=-1,zr=0,pinC=0,T=0,pb=0;
 /* (2026-12-16 "넘어가는 동안은 뷰가 멈추고 넘어가는 것처럼, 스토리 스크롤처럼") the strip is sticky: the section carries a scroll track (::after, --track) and while the page
    scrolls through it the films stay put, centred under the header, and the three cards take their turns over that distance */
 var AIM=[];function lay(){var vh=innerHeight,head=sec.querySelector('.car-head'),hh=head&&head.offsetParent?head.offsetHeight:0,pt=parseFloat(getComputedStyle(car).paddingTop)||0,H=0;
-  cards.forEach(function(c){H=Math.max(H,c.offsetHeight)});H*=1.06;var y0=Math.max(76+hh,60+(vh-60)*.47-H/2+hh)/* the block (films + copy) stops with its centre at 47% of the height under the header - just above the middle (2026-12-16) */;pinC=Math.round(y0-pt);
+  cards.forEach(function(c){H=Math.max(H,c.offsetHeight)});H*=1.06;var bar=document.getElementById('cta-bar'),B=0;if(bar&&bar.offsetParent)B=bar.offsetHeight+(parseFloat(getComputedStyle(bar).bottom)||10)+24;/* (2026-12-19) phones: the floating CTA bar owns the bottom, the block centres in what is left above it */var y0=Math.max(76+hh,60+(vh-60-B)*.47-H/2+hh)/* the block (films + copy) stops with its centre at 47% of the height under the header - just above the middle (2026-12-16) */;pinC=Math.round(y0-pt);
   sec.style.setProperty('--pin-c',pinC+'px');sec.style.setProperty('--pin-h',Math.round(y0-hh)+'px');T=parseFloat(getComputedStyle(sec,'::after').height)||vh*1.6;pb=parseFloat(getComputedStyle(sec).paddingBottom)||0;
   /* the strip's height used to follow the card in turn, so the page grew and shrank by tens of px on every turn and the browser's scroll anchoring moved
      the scroll - which crossed the boundary back (녹화 2026-12-16). Hold the strip at its tallest: measure it with each card in turn, transitions off */
@@ -246,6 +246,9 @@ new IntersectionObserver(function(e){vis=e[0].isIntersecting;sync()},{threshold:
     <div class="certs"><span class="mark ko-only" role="img" aria-label="KC" title="KC" style="width:18.7px;height:28px;-webkit-mask-image:url(certs/kc.png?v=9e536caf);mask-image:url(certs/kc.png?v=9e536caf)"></span><span class="mark" role="img" aria-label="CE" title="CE" style="width:32.2px;height:23px;-webkit-mask-image:url(certs/ce.svg?v=c298c683);mask-image:url(certs/ce.svg?v=c298c683)"></span><span class="mark en-only" role="img" aria-label="cULus Listed" title="cULus Listed" style="width:39.5px;height:32px;-webkit-mask-image:url(certs/ul.png?v=ec772a31);mask-image:url(certs/ul.png?v=ec772a31)"></span><span class="mark en-only" role="img" aria-label="ETL Sanitation Listed (Intertek)" title="ETL Sanitation Listed (Intertek)" style="width:25.8px;height:35px;-webkit-mask-image:url(certs/etl.png?v=3e583873);mask-image:url(certs/etl.png?v=3e583873)"></span></div>
   </div>
 </section>
+
+<!-- (2026-12-19) mobile: the header keeps no CTA; one long floating button at the bottom carries it once the hero button has scrolled away -->
+<button type="button" class="cta-bar" id="cta-bar" data-open="inquiry" aria-haspopup="dialog" inert><span class="cta-l"><span lang="ko">알파 그릴 도입을 검토 중이신가요?</span><span lang="en">Ready for Alpha Grill?</span></span><span class="cta-a"><span lang="ko">도입 문의</span><span lang="en">Contact sales</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5"/></svg></span></button>
 
 <dialog class="dlg" id="inquiry" aria-labelledby="inq-t">
   <div class="dlg-in">
@@ -339,7 +342,7 @@ new IntersectionObserver(function(e){vis=e[0].isIntersecting;sync()},{threshold:
   </div>
 </footer>
 
-<script src="js/site.js?v=62001d81"></script>
+<script src="js/site.js?v=9d909a6a"></script>
 <i id="ready" hidden></i>
 <!-- Product hero 3D (draft, local only: 3d/build is not published). Settings come from 3d/preview.html (localStorage grill3d-v5). -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
