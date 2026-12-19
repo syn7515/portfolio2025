@@ -214,9 +214,17 @@ const endY = i => {
 
 // Where each section starts on each page: the desktop page's position is matched to the phone's at each section's top.
 const ANCHORS = ['#alpha-grill', 'section[aria-label=Features]', '.points', '.logos', 'section[aria-label=Specs]'];
+// ...except at Features, where the take rests with the section's top at the top of the desktop's screen (above it is
+// the intro's photo, which fades only to 18% as it leaves, and the header is clear, so any of it would show through),
+// and the phone is matched with the section's top at the foot of its status bar, 54 lower, so its first row clears
+// the header. The phone can't clear both: its status bar and header (115) are taller than the space above the first
+// row (56), so the photo's foot stays behind the status bar, filling it exactly, as on the site itself
+// (2026-12-19: before, the take rested 80px short of Features and the photo's foot, with its white sub-headline
+// "Every patty cooked exactly as you set it.", showed through the desktop's header as a grey band)
+const PHONE_SHIFT = [0, 54, 0, 0, 0];
 function tops(i) {
   const d = win(i).document, y = win(i).scrollY;
-  return ANCHORS.map(sel => { const el = d.querySelector(sel); return el ? el.getBoundingClientRect().top + y : null; });
+  return ANCHORS.map((sel, k) => { const el = d.querySelector(sel); return el ? el.getBoundingClientRect().top + y - (i === 1 ? PHONE_SHIFT[k] : 0) : null; });
 }
 function mapY(y, from, to) {
   const a = [0, ...tops(from), endY(from), maxY(from)], b = [0, ...tops(to), endY(to), maxY(to)];
@@ -257,7 +265,7 @@ async function take() {
   if (win(0).scrollY > 2) { await glide(0, 1600); }
   await wait(2000);
   await glide(at('#alpha-grill'), 1500); await wait(1100);
-  await glide(at('section[aria-label=Features]') - 80, 1500); await wait(1500);
+  await glide(at('section[aria-label=Features]'), 1500); await wait(1500);
   await glide(pTop, 1500); await wait(900);
   await glide(pTop + (pEnd - pTop) * 0.5, 2400); await wait(1500);
   await glide(pEnd, 2400); await wait(1500);
