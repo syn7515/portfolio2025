@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Crimson_Pro } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
-import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import MotionProvider from "@/components/motion-provider";
+import SiteAnalytics from "@/components/site-analytics";
 import BlogPostMobileMenu from "@/components/blog-post-mobile-menu";
 import BlogPostTransitionMask from "@/components/blog-post-transition-mask";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, socialCard } from "@/lib/site-metadata";
@@ -198,7 +198,7 @@ requestAnimationFrame(restore);
         <BlogPostMobileMenu />
         <BlogPostTransitionMask />
         <MotionProvider>{children}</MotionProvider>
-        <Analytics />
+        <SiteAnalytics />
         <SpeedInsights />
       </body>
     </html>
