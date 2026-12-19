@@ -6,8 +6,8 @@
 <title>Aniai website, desktop and phone</title>
 <meta name="robots" content="noindex">
 <!--
-  The Aniai product page at two sizes at once, on one carousel card (/aniai-home): a desktop window (1440×900, or
-  1120×940 on a square card) and a
+  The Aniai product page at two sizes at once, on one carousel card (/aniai-home): a desktop window (1440×900; 1280×900
+  on a 16:9 card, 1120×940 on a square one) and a
   phone (390×844, the page edge to edge under iOS's status bar and over its home indicator, with an iPhone's safe areas
   kept: the header below the top 54, the product page's floating Contact sales bar above the bottom 34), each framing
   the site's own page (the copy in ./aniai-home/, scripts/sync-aniai-site.sh), always in
@@ -120,7 +120,9 @@ const frames = [document.getElementById('desk'), document.getElementById('mob')]
 // desktop is a narrower one (1120×940, still the site's desktop layout: over 1000px and wider than tall), so the phone
 // covers only its edge.
 const LAYOUT = {
-  wide: { canvas: [1600, 900], desk: [77, 97, 1080, 1440, 900], phone: [1213, 124, 293] },
+  // 16:9 (and the lightbox): a desktop a little narrower than 1440, at the same height, so the window reads less
+  // stretched beside the phone (2026-12-19 "웹 UI 16:9에서도 너비 살짝 줄이는게 나을듯"); the pair centred, 56 apart
+  wide: { canvas: [1600, 900], desk: [137, 97, 960, 1280, 900], phone: [1153, 124, 293] },
   four: { canvas: [1200, 900], desk: [40, 60, 960, 1440, 900], phone: [849, 209, 293] },
   square: { canvas: [900, 900], desk: [40, 60, 600, 1120, 940], phone: [582, 259, 260] },
 };
