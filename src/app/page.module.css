@@ -212,6 +212,118 @@
     animation: none;
 }
 
+/* ── The sheet on a phone ──────────────────────────────────────────────────────────────────────
+   Below 640px the paper is the whole screen, and with no edge in sight it reads as a screen of
+   text rather than a sheet. Two moments show it for what it is.
+
+   The landing. When the site is opened on Home (openedOnHome in page.tsx), the sheet is slid onto
+   the desk from below, the way a sheet is put down in front of the reader: from 96px down, 10px
+   right and 1.2deg off square, its top edge crossing the desk as it comes up into place, in focus
+   within the first third and its lifted shadow closing in as it lands. The loose sheet's own
+   landing (home-paper-place, from the top right) was tried here first and read as nothing: in
+   light mode the desk is a hair off the paper's white, the wedge of desk it opens down the left
+   edge is 5-15px wide, and the sheet's top edge never comes out from under the 80px top fade.
+   96px brings it clear of the fade, over the desk's grid (.deskTop, below). Its print comes with
+   it, without the desktop's staggered rise: the rest of the phone's page changes are instant, and
+   this one is over in 560ms. Never on a move from a case study, a reload, or with reduced motion.
+   Doubled class names outrank the phone block's `animation: none` on .paperEntrance. */
+@keyframes home-phone-lay {
+    from {
+        transform: translate(10px, 96px) rotate(1.2deg);
+    }
+}
+
+@keyframes home-phone-lay-focus {
+    0% {
+        opacity: 0;
+        filter: blur(6px) drop-shadow(0 0 28px var(--paper-lift-shadow));
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    40% {
+        filter: blur(0) drop-shadow(0 0 18px color-mix(in srgb, var(--paper-lift-shadow) 55%, transparent));
+    }
+
+    100% {
+        opacity: 1;
+        filter: blur(0) drop-shadow(0 0 0 transparent);
+    }
+}
+
+@media (max-width: 639.98px) and (prefers-reduced-motion: no-preference) {
+    .phoneLanding.phoneLanding {
+        transform-origin: 50% 50vh;
+        animation:
+            home-phone-lay 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards,
+            home-phone-lay-focus 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    :global(html[data-paper-nav='back']) .phoneLanding.phoneLanding,
+    :global(html[data-page-reload]) .phoneLanding.phoneLanding,
+    .noEntrance .phoneLanding.phoneLanding {
+        animation: none;
+    }
+}
+
+/* The pull. A rubber-band overscroll past the top on iOS draws the paper down off the top of the
+   screen. The desk above it had been left bare on purpose (the desk grid only covers the screen's
+   lower part, globals.css), so the pull showed a strip of background with nothing to say it was
+   a desk. .deskTop is the desk there: the same grid, fixed to the top of the screen behind the
+   paper, so it holds still while the sheet moves. It runs into the top of the screen over 40px,
+   as the foot strip runs into the foot, and out over its last 80px, so where it and the lower
+   layer both show through the landing's fade, their lines never cross.
+   The sheet's top edge is drawn on the paper itself: the strip's hairline (reveal-footer.module.css)
+   just above it, and a shadow that grows with the pull (--paper-pull, set from the scroll in
+   page.tsx), the edge lifting off the desk the further it is drawn. Offset up and shrunk by more
+   than it is blurred, the shadow only ever shows above the sheet, never below it or at its sides.
+   At rest the pull is 0 and the shadow nothing; the hairline sits above the top of the screen. */
+.deskTop {
+    display: none;
+}
+
+@media (max-width: 639.98px) {
+    .deskTop {
+        display: block;
+        position: fixed;
+        inset: 0 0 auto;
+        height: 30vh;
+        pointer-events: none;
+        background-image:
+            linear-gradient(to right, var(--paper-grid-major) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--paper-grid-major) 1px, transparent 1px),
+            linear-gradient(to right, var(--paper-grid-minor) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--paper-grid-minor) 1px, transparent 1px);
+        background-position:
+            calc(50% + 49.5px) -0.5px,
+            calc(50% + 49.5px) -0.5px,
+            calc(50% + 9.5px) -0.5px,
+            calc(50% + 9.5px) -0.5px;
+        background-size:
+            100px 100px,
+            100px 100px,
+            20px 20px,
+            20px 20px;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.25) 14px, black 40px, black calc(100% - 80px), transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.25) 14px, black 40px, black calc(100% - 80px), transparent 100%);
+    }
+
+    .paperSurface {
+        --paper-top-edge-line: rgb(120 113 108 / 0.18);
+        --paper-box-shadow:
+            0 -0.5px 0 0 var(--paper-top-edge-line),
+            0 calc(var(--paper-pull, 0px) * -0.2) calc(var(--paper-pull, 0px) * 0.5) calc(var(--paper-pull, 0px) * -0.3) var(--paper-lift-shadow);
+    }
+}
+
+@media (max-width: 639.98px) and (prefers-color-scheme: dark) {
+    .paperSurface {
+        --paper-top-edge-line: var(--paper-outer-ring);
+    }
+}
+
 /* From 1024px the sheet runs off the foot of the screen, but only as far as the page goes. A
    rubber-band overscroll past the end lifts it, and a browser draws nothing past the end of the
    page there, not even the sheet's own shadow: the sheet just stopped, square across, its bottom

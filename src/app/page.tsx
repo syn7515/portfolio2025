@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ProjectListItem from '@/components/ui/project-list-item';
 import Dinkus from '@/components/ui/dinkus';
 import InlineLinkPreview from '@/components/ui/inline-link-preview';
@@ -19,6 +19,25 @@ import {
 
 // Persists across client-side navigation (back button) but resets on full page load
 let hasVisitedHome = false;
+
+// Whether the site was opened on this page: the document itself was loaded at Home, rather than
+// Home reached from a case study. On a phone the sheet is laid on the desk only then
+// (.phoneLanding in page.module.css), as the one moment the reader sees it as a sheet before it
+// fills the screen; a move between pages there stays instant. The server only ever renders a
+// document load, so it says yes, and so does the browser's first render of one, which hydrates it.
+function openedOnHome() {
+  if (typeof window === 'undefined') return true;
+  const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if (!entry) return false;
+  try {
+    return new URL(entry.name).pathname === '/';
+  } catch {
+    return false;
+  }
+}
+
+// How far a pull past the top can deepen the paper's top-edge shadow (--paper-pull, page.module.css).
+const PAPER_PULL_MAX_PX = 160;
 
 // The paper entrance (sheet settles onto the desk about its right edge with a blur-in, content rises
 // into place behind it on a stagger) lives in page.module.css. It has no dynamic inputs, so CSS can run it on
@@ -183,9 +202,41 @@ export default function Home() {
     if (reloadSuppressed) clearPageReload();
   }, [reloadSuppressed]);
 
+  // A pull down past the top of the page, on a phone: iOS's rubber band draws the paper down off the
+  // top of the screen, over the desk (.deskTop), and the paper's top edge lifts off it, its shadow
+  // deepening the further it is pulled (--paper-pull on the paper, page.module.css). iOS reports
+  // the pull as a negative scroll position. Elsewhere the scroll never goes below 0, so nothing
+  // moves. Written straight to the element, a frame at a time, since React has no part in it.
+  const paperRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const paper = paperRef.current;
+    if (!paper) return;
+    const phone = window.matchMedia('(max-width: 639.98px)');
+    let frame = 0;
+    let last = 0;
+    const update = () => {
+      frame = 0;
+      const pull = phone.matches ? Math.min(Math.max(-window.scrollY, 0), PAPER_PULL_MAX_PX) : 0;
+      if (pull === last) return;
+      last = pull;
+      paper.style.setProperty('--paper-pull', `${pull}px`);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+      paper.style.removeProperty('--paper-pull');
+    };
+  }, []);
+
   // shouldAnimate is only ever false on a client-only SPA return to home, where the entrance has
   // already played once and would otherwise replay on remount.
-  const paperClass = shouldAnimate ? ` ${styles.paperEntrance}` : '';
+  const paperClass = shouldAnimate
+    ? ` ${styles.paperEntrance}${openedOnHome() ? ` ${styles.phoneLanding}` : ''}`
+    : '';
   const riseClass = shouldAnimate ? ` ${styles.contentRise}` : '';
   const riseDelay = (delayMs: number) =>
     shouldAnimate ? { animationDelay: `${CONTENT_BASE_DELAY_MS + delayMs}ms` } : undefined;
@@ -207,6 +258,9 @@ export default function Home() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 focus:px-4 focus:py-2 focus:bg-white focus:text-stone-800 focus:rounded focus:shadow">Skip to content</a>
       <main id="main" className="w-full flex-1 flex flex-col relative">
         <PaperGridBackground />
+        {/* The desk above the paper on a phone, seen only when a pull past the top draws the paper
+            down. See page.module.css. */}
+        <div aria-hidden className={styles.deskTop} />
         {/* The strip of desk across the foot of the screen below 1024px. Up here rather than with
             RevealFooter so it is in the first of the HTML to arrive. See ui/reveal-footer. */}
         <RevealBand />
@@ -225,6 +279,7 @@ export default function Home() {
             revealPaperClassName makes room for; the class stays as the hook other components find
             the paper by. */}
         <div
+          ref={paperRef}
           className={`paper-grid-bottom ${revealPaperClassName} ${styles.paperSurface} relative z-10 w-full flex-1 flex flex-col sheet:mt-[100px] overflow-x-clip${paperClass}`}
           style={{ backgroundColor: 'var(--paper-bg)', boxShadow: 'var(--paper-box-shadow)', marginLeft: 'var(--paper-left)', maxWidth: 'var(--paper-max-w)' }}
         >
