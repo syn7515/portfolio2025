@@ -56,6 +56,8 @@
   .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #f4f4f5; border-bottom: 1px solid rgba(0, 0, 0, .07); }
   .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d4d4d8; }
   .bar b { margin: 0 auto; height: 16px; border-radius: 5px; background: #e7e7ea; font: 500 10px/16px system-ui, sans-serif; color: #8a8a90; padding: 0 12px; transform: translateX(-24px); }
+  /* the admin's window names no address (2026-12-19 "저거 어드민 주소는 빼자"): its bar is left blank, as the RESPONSIVE card's desktop is */
+  #w-admin .bar b { width: 50%; padding: 0; }
   .screen { position: relative; overflow: hidden; }
   /* press: the camera easing in on where the article landed, and back out */
   #canvas.cam { transition: transform 1150ms cubic-bezier(.65, 0, .35, 1); }
@@ -142,7 +144,7 @@ if (SIDE) {
   canvas = document.createElement('div');
   canvas.id = 'canvas';
   canvas.innerHTML = `
-    <div class="win" id="w-admin"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><b>aniai.ai/admin</b></div>
+    <div class="win" id="w-admin"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
       <div class="screen" id="s-admin"></div></div>
     <div class="win" id="w-side"><div class="bar" aria-hidden="true"><i></i><i></i><b>aniai.ai/company</b></div>
       <div class="screen" id="s-side"><iframe id="side" title="Aniai company page, its press section" tabindex="-1"></iframe></div></div>`;
