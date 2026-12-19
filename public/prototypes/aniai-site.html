@@ -228,8 +228,9 @@ function load(cover = false) {
       const st = doc.createElement('style');
       // (the press admin's line about being a local preview is about the draft, not the tool: not on the card)
       // (nor its header's Lock and View on company page: 2026-12-19 "이거는 프로토타입에서만 일단 생략하자", the card only)
-      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_FADE + NO_RINGS + (SCENE === 'press' ? '#st,.top .relock,.top .go{display:none!important}' : '');
+      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_AUTOSIZE + NO_FADE + NO_RINGS + (SCENE === 'press' ? '#st,.top .relock,.top .go{display:none!important}' : '');
       doc.head.appendChild(st);
+      asDesktop(doc);
       emulatePseudo();
       watchRealPointer();
       resolve();
@@ -611,6 +612,28 @@ function watchRealPointer() {
 const NO_FADE = '@view-transition{navigation:none}';
 // the cards are played and clicked with a pointer, so the site's keyboard focus rings never show here (a link opened
 // in a new tab, LinkedIn's in the footer, is handed focus back as if by a key when you return); fields keep their focus
+// a phone's Safari enlarges text in a page it takes to be shown too small, and a page here is drawn hundreds of pixels
+// wide into a card (the company page beside the press admin had its outlets and titles grown); the cards draw the pages
+// at the sizes they were made at (2026-12-19 "사파리에서 인풋 내부 텍스트 사이즈 너무 커", on a phone)
+const NO_AUTOSIZE = 'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}';
+// and the pages they draw are a desktop driven by a mouse, whatever the visitor holds: on a phone the site's rules for a
+// finger (fields at 16px, so that iOS doesn't zoom into one when it's tapped, which put the admin's fields at the size of
+// its headings) and the hovers it keeps for a mouse would draw another page. Each such @media is rewritten as a mouse
+// reads it.
+const MOUSE = [[/\((?:any-)?(?:pointer:\s*coarse|hover:\s*none)\)/g, '(max-width:0px)'], [/\((?:any-)?(?:pointer:\s*fine|hover:\s*hover)\)/g, '(min-width:0px)']];
+function asDesktop(d) {
+  const walk = rules => {
+    for (const r of rules) {
+      if (r.media && r.cssRules) {
+        let m = r.media.mediaText;
+        for (const [re, to] of MOUSE) m = m.replace(re, to);
+        if (m !== r.media.mediaText) r.media.mediaText = m;
+      }
+      if (r.cssRules) walk(r.cssRules);
+    }
+  };
+  for (const sheet of d.styleSheets) { let rules; try { rules = sheet.cssRules; } catch { continue; } walk(rules); }
+}
 const NO_RINGS = ':focus-visible,.pr:has(.pr-a:focus-visible),:is(.inq .chip,.seg) input:focus-visible+span{outline:none!important}'
   + 'footer :is(nav,.f-contact) a:focus-visible:not(:hover){color:inherit;text-decoration-color:transparent}';
 let ready = false, shown = false;
@@ -619,7 +642,7 @@ const announce = () => { if (parent !== window) parent.postMessage({ type: 'prot
 const sideReady = SIDE ? new Promise(resolve => {
   side.onload = () => {
     const d = side.contentDocument, st = d.createElement('style');
-    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_RINGS;
+    st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_AUTOSIZE + NO_RINGS;
     d.head.appendChild(st);
     const sec = d.getElementById('press');
     setTimeout(() => { if (sec) side.contentWindow.scrollTo(0, sec.getBoundingClientRect().top + side.contentWindow.scrollY - 64); resolve(); }, 900);
