@@ -16,12 +16,14 @@ import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
    it, as it used to from the wall clock's own beat. A card with a take of its own (grill-push-demo.tsx's move) joins in
    with usePlayer and is told when to play and when to rest. */
 
-// Where the card has to be for its take to start: 60% of it on screen above the bottom 35% of the viewport — its middle
-// a little below the middle of the screen, where it's being looked at rather than scrolled past. (Or that band nearly
-// full of it, for a card taller than 60% fits in.)
-export const PLAY_BAND: IntersectionObserverInit = { rootMargin: "0px 0px -35% 0px", threshold: [0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 1] };
+// Where the card has to be for its take to start: half of it on screen above the bottom 10% of the viewport — come most
+// of the way onto the screen, its top about two thirds of the way down. (Or that band nearly full of it, for a card
+// taller than half fits in.) It was 60% of it above the bottom 35%, its middle a little below the middle of the screen,
+// so a card that had come wholly onto the screen low down sat resting until it was scrolled halfway up (2026-12-19
+// "스크롤 때 플레이 하는거 플레이 영역 좀더 넉넉하게", "플레이 가능한 스크롤 위치").
+export const PLAY_BAND: IntersectionObserverInit = { rootMargin: "0px 0px -10% 0px", threshold: [0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 1] };
 export const inPlayBand = (e: IntersectionObserverEntry) =>
-  e.intersectionRatio >= 0.6 || (!!e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * 0.9);
+  e.intersectionRatio >= 0.5 || (!!e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * 0.9);
 
 // A resting card, marked data-resting, at 60% (as a page waiting for its turn is, live-prototype.tsx), easing back as
 // its turn comes. Marked only once it's showing, so a card still loading has the same skeleton as any other. A lightbox
@@ -57,7 +59,10 @@ const players = new Set<Player>();
 let playing: Player | null = null;
 
 // Where a card is looked at, as a share of the viewport's height from the top: the one whose middle is nearest it plays.
-const FOCUS_LINE = 0.4;
+// The middle of the screen: at 0.4, on a phone, where the cards come one under another, a card that had come wholly
+// onto the screen under the one playing waited, dimmed, until it was scrolled nearly halfway up; now it takes over
+// about as it comes wholly on (2026-12-19 "플레이 가능한 스크롤 위치").
+const FOCUS_LINE = 0.5;
 // How much nearer that line another card in the band has to be to take over, so a scroll that stops between two
 // doesn't flip them back and forth.
 const HANDOVER_PX = 32;
