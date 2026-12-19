@@ -22,6 +22,10 @@
   lightbox the pages take real input: scrolling either one stops the take and the other follows it, and the take comes
   back a few seconds after the last scroll.
 -->
+<script>/* the portfolio's light or dark (it follows the OS, prefers-color-scheme), read from the page the card is on: the
+   faux browser around the site, its bar and edge, goes dark with it (2026-12-19 "다크에서 허옇게 프레임 바운더리 뜨는거 별로",
+   "브라우저 faux UI를 다크로"); the site's own pages stay as they are */
+{const r=document.documentElement,q=(()=>{try{return top.matchMedia('(prefers-color-scheme: dark)')}catch(e){return matchMedia('(prefers-color-scheme: dark)')}})(),set=()=>{r.dataset.theme=q.matches?'dark':'light'};set();q.addEventListener('change',set)}</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
   #canvas { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
@@ -32,6 +36,12 @@
   .bar { height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #f4f4f5; border-bottom: 1px solid rgba(0, 0, 0, .07); }
   .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d4d4d8; }
   .bar b { margin: 0 auto; width: 300px; height: 18px; border-radius: 5px; background: #e7e7ea; transform: translateX(-24px); }
+  /* dark (the portfolio's, data-theme above): the window as a dark-mode browser's, sitting on the card's dark grey with
+     a dark edge rather than a pale one */
+  [data-theme=dark] .win { box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 2px 4px rgba(0, 0, 0, .2), 0 18px 40px -12px rgba(0, 0, 0, .45); }
+  [data-theme=dark] .bar { background: #2f2f33; border-bottom-color: rgba(0, 0, 0, .45); }
+  [data-theme=dark] .bar i { background: #48484e; }
+  [data-theme=dark] .bar b { background: #3b3b40; color: #8b8b92; }
   .win .screen { position: relative; overflow: hidden; }
   .win iframe { width: 1440px; height: 900px; }
   /* the phone's body and screen have an iPhone's continuous corners (2026-12-19 "실제 아이폰 스쿼클로"), cut by clip-path in

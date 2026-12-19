@@ -33,6 +33,10 @@
   moment the take started (or null: hold), "proto:ping" asks again. In the lightbox the frame takes real input: a real
   pointer over the site stops the take and hands it over, and the take comes back a few seconds after it leaves.
 -->
+<script>/* the portfolio's light or dark (it follows the OS, prefers-color-scheme), read from the page the card is on: the
+   faux browser around the site, its bar and edge, goes dark with it (2026-12-19 "다크에서 허옇게 프레임 바운더리 뜨는거 별로",
+   "브라우저 faux UI를 다크로"); the site's own pages stay as they are */
+{const r=document.documentElement,q=(()=>{try{return top.matchMedia('(prefers-color-scheme: dark)')}catch(e){return matchMedia('(prefers-color-scheme: dark)')}})(),set=()=>{r.dataset.theme=q.matches?'dark':'light'};set();q.addEventListener('change',set)}</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
   #box { position: absolute; inset: 0; overflow: hidden; }
@@ -58,6 +62,12 @@
   .bar b { margin: 0 auto; height: 16px; border-radius: 5px; background: #e7e7ea; font: 500 10px/16px system-ui, sans-serif; color: #8a8a90; padding: 0 12px; transform: translateX(-24px); }
   /* the admin's window names no address (2026-12-19 "저거 어드민 주소는 빼자"): its bar is left blank, as the RESPONSIVE card's desktop is */
   #w-admin .bar b { width: 50%; padding: 0; }
+  /* dark (the portfolio's, data-theme above): the window as a dark-mode browser's, sitting on the card's dark grey with
+     a dark edge rather than a pale one */
+  [data-theme=dark] .win { box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 2px 4px rgba(0, 0, 0, .2), 0 18px 40px -12px rgba(0, 0, 0, .45); }
+  [data-theme=dark] .bar { background: #2f2f33; border-bottom-color: rgba(0, 0, 0, .45); }
+  [data-theme=dark] .bar i { background: #48484e; }
+  [data-theme=dark] .bar b { background: #3b3b40; color: #8b8b92; }
   .screen { position: relative; overflow: hidden; }
   /* press: the camera easing in on where the article landed, and back out */
   #canvas.cam { transition: transform 1150ms cubic-bezier(.65, 0, .35, 1); }
