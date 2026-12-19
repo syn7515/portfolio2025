@@ -14,9 +14,19 @@
 /* VOICE   a quiet internal tool in the site's own hand: plain Korean, nothing decorative
    IDEA    a clippings desk: paste the link, file the clipping, see the card it turns into
    PICTURE the live preview is the real .pr card from the company page, not a mock of it
-   COLOUR  site tokens only (white / zinc, dark through the same switches); coral only for errors
+   COLOUR  site tokens: white, zinc text and lines, the site's wine on the surfaces and controls; coral only for errors
    TYPE / LAYOUT  Timeless + SUIT from site.css; form left (sticky), dated list right with the preview slot at its head; one column under 960px */
-:root{--in-ring:color-mix(in srgb,var(--ink) 13%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px color-mix(in srgb,var(--sh) 7%,transparent),0 1px 1.5px color-mix(in srgb,var(--sh) 5%,transparent);--in-focus:0 0 0 1px color-mix(in srgb,var(--ink) 45%,transparent),0 0 0 4px color-mix(in srgb,var(--ink) 9%,transparent);--in-err:0 0 0 1px #FF5349,0 0 0 4px color-mix(in srgb,#FF5349 14%,transparent)}
+:root{--in-ring:color-mix(in srgb,var(--wine) 14%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px color-mix(in srgb,var(--sh) 7%,transparent),0 1px 1.5px color-mix(in srgb,var(--sh) 5%,transparent);--in-focus:0 0 0 1px color-mix(in srgb,var(--wine) 45%,transparent),0 0 0 4px color-mix(in srgb,var(--wine) 9%,transparent);--in-err:0 0 0 1px #FF5349,0 0 0 4px color-mix(in srgb,#FF5349 14%,transparent)}
+/* (2026-12-20 "the press admin in wine too", then "mostly on the surfaces and the CTAs / components") the site's wine on the
+   surfaces and the controls, the text kept in zinc. Two of the site's wines: --wine, the product page's wine ink (site.css
+   html[data-ink=wine]), for the controls: the Add button and the toast filled with it, the fields', the filter's and the
+   code boxes' outline and focus ring in it. --wine-m, the wine palette's middle step (html[data-tone=wine] --s600), for
+   the surfaces: the form's side of the page, the fills (the filter's track, the status line, the row being edited or just
+   added), the hovers and the lock's disc, about as light as the zinc they replace: the dark wine mixed that light into
+   white kept almost none of its colour and read as a warm grey, where the middle step still reads as a pale wine.
+   Lines, shadows and the preview (the company page's own card) stay as they were */
+:root{--wine:#4a100e;--wine-m:#b2776e;--ph:color-mix(in srgb,var(--wine-m) 9%,var(--bg));--hover:color-mix(in srgb,var(--wine-m) 12%,var(--bg))}
+.acts #save{background:var(--wine)}
 html[data-scheme=dark],html[data-theme=dark]:not([data-scheme=light]){--in-ring:color-mix(in srgb,var(--ink) 18%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px rgba(0,0,0,.35)}
 @media(prefers-color-scheme:dark){html:not([data-scheme=light]):not([data-theme=light]){--in-ring:color-mix(in srgb,var(--ink) 18%,transparent);--in-sh:0 0 0 1px var(--in-ring),0 2px 4px rgba(0,0,0,.35)}}
 body.adm{font-size:15px;line-height:1.55}
@@ -50,7 +60,7 @@ body.adm{--gap:clamp(48px,7vw,104px)}
    when it’s pulled down past its top"): fixed, it stayed put while a pull past the top moved the page down, and showed above the header; on the
    page it moves with it, under the header (which covers its top) and down to the page's end, the page at least a
    window tall */
-@media(min-width:961px){body.adm{min-height:100vh}body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--ink) 2.5%,var(--bg));border-right:1px solid var(--line)}}
+@media(min-width:961px){body.adm{min-height:100vh}body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--wine-m) 6%,var(--bg));border-right:1px solid var(--line)}}
 /* the two headings a step quieter (2026-12-19 "Add an article and Articles still louder than they need to be"): 16px at 500, a
    point over the rows' 15px headlines, their place at the head of each half doing the rest */
 h1,h2{font-size:16px;font-weight:500;letter-spacing:-.005em;line-height:34px;margin:0}
@@ -173,7 +183,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .empty{margin:0;padding:40px 0;font-size:14px;color:var(--faint);border-bottom:1px solid var(--line)}
 .empty[hidden]{display:none}
 /* toast */
-.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;translate:-50% 0;box-shadow:0 8px 24px -8px rgb(0 0 0 / .3);animation:t-in .24s var(--ease-out)}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 18px;border-radius:999px;background:var(--wine);color:var(--bg);font-size:14px;translate:-50% 0;box-shadow:0 8px 24px -8px rgb(0 0 0 / .3);animation:t-in .24s var(--ease-out)}
 .toast[hidden]{display:none}
 .toast.out{animation:t-out .16s ease-in forwards}
 .toast button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--bg);transition:background-color .15s,scale .16s var(--ease-out)}
@@ -193,7 +203,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 }
   /* (2026-12-19 "the lock as a modal, a one-time-code field") the lock is a modal over the page: four one-digit boxes, checked as soon as the fourth
      is in. The modal makes the page behind inert; it cannot be dismissed while locked */
-  .pw-locked #save{background:color-mix(in srgb,var(--ink) 12%,var(--bg));color:var(--mute);border-color:transparent}
+  .pw-locked #save{background:color-mix(in srgb,var(--wine) 12%,var(--bg));color:var(--mute);border-color:transparent}
   .relock{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;padding:6px 8px;cursor:pointer;margin-left:auto;margin-right:8px}.relock:hover{color:var(--ink)}.relock[hidden]{display:none}.relock:not([hidden])+.go{margin-left:0}
   html:has(.lockd[open]){overflow:hidden}
   .lockd{box-sizing:border-box;width:min(368px,calc(100vw - 32px));max-width:none;margin:auto;padding:32px 28px 22px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 24px 64px -20px rgb(9 9 11/.4);text-align:center;outline:none}
@@ -202,7 +212,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   .lockd.closing{animation:lk-out .16s ease-in forwards}.lockd.closing::backdrop{animation:lk-bd .16s ease-in reverse forwards}
   @keyframes lk-in{from{opacity:0;scale:.96}}@keyframes lk-out{to{opacity:0;scale:.97}}@keyframes lk-bd{from{opacity:0}}
   .lockd form{margin:0}
-  .lk-i{display:grid;place-content:center;width:40px;height:40px;margin:0 auto;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,var(--bg));color:var(--ink)}
+  .lk-i{display:grid;place-content:center;width:40px;height:40px;margin:0 auto;border-radius:50%;background:color-mix(in srgb,var(--wine-m) 12%,var(--bg));color:var(--ink)}
   .lockd h2{margin:16px 0 0;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.015em}
   .lk-s{margin:6px auto 0;max-width:19em;font-size:14px;line-height:1.5;color:var(--mute);text-wrap:balance}
   .otp{display:flex;justify-content:center;gap:10px;margin:24px 0 0}

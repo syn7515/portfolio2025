@@ -26,6 +26,8 @@ LINES = [
 STRINGS = {
     # notes in the code
     '추가하기에 비밀번호': 'a password on adding',
+    '미디어 어드민 페이지에도 와인색 얹자': 'the press admin in wine too',
+    '면이랑 CTA/ 컴포넌트 위주로 쓰는게 좋을듯': 'mostly on the surfaces and the CTAs / components',
     '순서/수정/삭제 등등 모두에 해당되는 버튼으로': 'on every button: order, edit, delete',
     '개별 기사도 정보 위계가 잘 안 보여': 'the rows’ hierarchy is hard to read',
     '이 두 영역 선이나 면으로 확실히 구분하는 게 좋겠어': 'the two halves set clearly apart, by a line or a surface',
