@@ -24,7 +24,8 @@
 -->
 <script>/* the portfolio's light or dark (it follows the OS, prefers-color-scheme), read from the page the card is on: the
    faux browser around the site, its bar and edge, goes dark with it (2026-12-19 "다크에서 허옇게 프레임 바운더리 뜨는거 별로",
-   "브라우저 faux UI를 다크로"); the site's own pages stay as they are */
+   "브라우저 faux UI를 다크로"), and the phone's body is light in light, dark in dark (2026-12-19 "핸드폰 프레임 라이트에서는
+   밝으면 좋을거 같은데"); the site's own pages stay as they are */
 {const r=document.documentElement,q=(()=>{try{return top.matchMedia('(prefers-color-scheme: dark)')}catch(e){return matchMedia('(prefers-color-scheme: dark)')}})(),set=()=>{r.dataset.theme=q.matches?'dark':'light'};set();q.addEventListener('change',set)}</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
@@ -46,7 +47,17 @@
   .win iframe { width: 1440px; height: 900px; }
   /* the phone's body and screen have an iPhone's continuous corners (2026-12-19 "실제 아이폰 스쿼클로"), cut by clip-path in
      fit(); its outline and shadow, which a clip would cut off, are the same shape drawn behind it (.phone-sh) */
-  .phone { padding: 9px; background: #18181b; }
+  /* light, the body is the light window's grey, its outline as faint as the window's, and a hairline round the screen
+     keeps a white page from running into it; dark, the body is near-black, as on the dark card it always was */
+  .phone { padding: 9px; background: #f4f4f5; }
+  .phone-sh .ring { stroke-opacity: .12; }
+  .phone-sh .far { fill-opacity: .18; }
+  .phone .edge { position: absolute; left: 0; top: 0; z-index: 2; overflow: visible; pointer-events: none; }
+  .phone .edge path { fill: none; stroke: #000; stroke-opacity: .1; stroke-width: 2; }
+  [data-theme=dark] .phone { background: #18181b; }
+  [data-theme=dark] .phone-sh .ring { stroke-opacity: .25; }
+  [data-theme=dark] .phone-sh .far { fill-opacity: .22; }
+  [data-theme=dark] .phone .edge { display: none; }
   .phone .screen { position: relative; overflow: hidden; }
   .phone-sh { position: absolute; overflow: visible; pointer-events: none; }
   /* the phone's screen, 390×844 scaled as one: the page runs edge to edge, under iOS's status bar (its top 54), which
@@ -91,7 +102,7 @@
       </span></div>
       <iframe id="mob" title="Aniai product page on a phone" tabindex="-1"></iframe>
       <i class="hi" id="hi" aria-hidden="true"></i>
-    </div></div>
+    </div><svg class="edge" id="phone-edge" aria-hidden="true"><path/></svg></div>
   </div>
 </div>
 
@@ -141,7 +152,10 @@ function fit() {
   // the screen's corners are a 390×844 iPhone's (47.33pt), at its scale; the body's follow them 9px out
   const sr = 47.33 * pk, body = squircle(pw + 18, ph + 18, sr + 9);
   document.getElementById('phone').style.clipPath = `path('${body}')`;
-  document.getElementById('phone-s').style.clipPath = `path('${squircle(pw, ph, sr)}')`;
+  const screen = squircle(pw, ph, sr);
+  document.getElementById('phone-s').style.clipPath = `path('${screen}')`;
+  // the screen's hairline (light): drawn on the screen's own edge, its outer half cut by the screen's clip
+  place('phone-edge', 0, 0, pw, ph); document.querySelector('#phone-edge path').setAttribute('d', screen);
   // behind it, as its box-shadow was: a 1px outline, a close soft shadow 2px down, and a wide one 18px down (blur 40,
   // drawn from the body 12px in for the -12px spread)
   place('phone-sh', px, py, pw + 18, ph + 18);
