@@ -196,6 +196,7 @@ STRINGS = {
     '기사 열기 넣어 줘': 'add Open article',
     '기사 열기': 'Open article',
     '메뉴': 'Menu',
+    '토스트에 생뚱맞은 아이콘 업데이트해 줘': 'replace the out-of-place icons in the toast',
 }
 
 p = sys.argv[1]

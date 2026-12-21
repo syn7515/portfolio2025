@@ -379,6 +379,22 @@ main .lfoot{text-align:right}
 .toast.ok.pop .t-ring{animation:t-dot .34s var(--ease-out) .08s both}
 .toast.ok.pop .t-chk{animation:t-draw .3s var(--ease-out) .3s both}
 @keyframes t-draw{from{stroke-dashoffset:1}}
+/* ("replace the out-of-place icons in the toast") every toast says what happened with its own line icon; the dot-in-ring is gone.
+   added/saved keep the drawn check on a disc. trash = deleted (the lid settles), curved arrow = put back (swings into place),
+   open padlock = unlocked (the shackle lifts), ! in a circle = something went wrong or changed elsewhere */
+.t-k{display:none}
+.toast[data-k]:not(.ok) .t-ring,.toast[data-k]:not(.ok) .t-dot{display:none}
+.toast[data-k]:not(.ok) .t-k{display:inline}
+.t-k *{transform-box:fill-box}
+.toast.pop .t-k{animation:t-ring .32s var(--ease-out) .06s both;transform-box:fill-box;transform-origin:center}
+.toast[data-k=del].pop .t-lid{transform-origin:85% 100%;animation:t-lid .5s var(--ease-out) .14s both}
+@keyframes t-lid{from{rotate:-24deg;translate:0 -1px}to{rotate:0deg;translate:0 0}}
+.toast[data-k=undo].pop .t-k{animation:t-swing .46s var(--ease-out) .04s both}
+@keyframes t-swing{from{rotate:70deg;opacity:0}to{rotate:0deg;opacity:1}}
+.toast[data-k=unlock].pop .t-sh{animation:t-sh .42s var(--ease-out) .18s both}
+@keyframes t-sh{from{translate:0 2px}to{translate:0 0}}
+.toast[data-k=warn].pop .t-bang{transform-origin:50% 100%;animation:t-dot .34s var(--ease-out) .16s both}
+@media(prefers-reduced-motion:reduce){.toast.pop .t-k,.toast.pop .t-k *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.toast.pop .t-dot,.toast.pop .t-ring,.toast.ok.pop .t-ring,.toast.ok.pop .t-chk{animation:none}}
 .toast.out{animation:t-out .16s ease-in forwards}
 .toast button{all:unset;position:relative;margin-left:8px;box-sizing:border-box;cursor:pointer;height:32px;padding:0 10px;border-radius:999px;font-weight:600;color:var(--bg);transition:background-color .15s,scale .16s var(--ease-out)}
@@ -631,7 +647,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   </form>
 </dialog>
 
-<div class="toast" id="toast" role="status" hidden><svg class="t-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle class="t-ring" cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" pathLength="1"/><circle class="t-dot" cx="8" cy="8" r="2.75" fill="currentColor"/><path class="t-chk" d="M5.4 8.2l1.8 1.8 3.5-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg><span id="toast-t"></span><button type="button" id="undo" hidden>Undo</button><a id="toast-go" href="company.html#press" target="_blank" rel="noopener" hidden>View on the website</a></div>
+<div class="toast" id="toast" role="status" hidden><svg class="t-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle class="t-ring" cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" pathLength="1"/><circle class="t-dot" cx="8" cy="8" r="2.75" fill="currentColor"/><path class="t-chk" d="M5.4 8.2l1.8 1.8 3.5-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/><g class="t-k"></g></svg><span id="toast-t"></span><button type="button" id="undo" hidden>Undo</button><a id="toast-go" href="company.html#press" target="_blank" rel="noopener" hidden>View on the website</a></div>
 
 <script src="js/press.js?v=f38bc503"></script>
 <script>
@@ -986,7 +1002,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     sessionStorage.setItem('aniai-press-ok', '1'); ue.textContent = '';
     document.activeElement && document.activeElement.blur(); ub.classList.add('closing');
     setTimeout(() => { ub.classList.remove('closing'); ub.close(); wipe(); showUnlock() }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 160);
-    toast('Unlocked until you close this tab.');
+    toast('Unlocked until you close this tab.', null, false, 'unlock');
   }
   bx.forEach((b, i) => {
     b.addEventListener('input', () => {
@@ -1073,7 +1089,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     try {
       await col.doc(id).delete();
       if (editing === id) reset();
-      toast('Deleted', async () => { await col.doc(id).set(body) });
+      toast('Deleted', async () => { await col.doc(id).set(body) }, false, 'del');
     } catch (e) { writeFailed(e) }
   }
 
@@ -1173,15 +1189,23 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     tEl.classList.add('out');
     setTimeout(() => { tEl.hidden = true; tEl.classList.remove('out') }, 160);
   }
-  function toast(text, fn, go) {
+  const T_ICON = {
+    del: '<path class="t-lid" d="M2.75 4.25h10.5M6.25 4.25V3a1 1 0 0 1 1-1h1.5a1 1 0 0 1 1 1v1.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 6.25l.6 6.6a1.5 1.5 0 0 0 1.5 1.4h3.8a1.5 1.5 0 0 0 1.5-1.4l.6-6.6M6.75 8.25v3.5M9.25 8.25v3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    undo: '<path d="M5.5 3.25L2.75 6l2.75 2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 6h6.25a3.75 3.75 0 0 1 0 7.5H6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    unlock: '<path class="t-sh" d="M5 7V5a3 3 0 0 1 5.8-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path fill-rule="evenodd" fill="currentColor" d="M4.5 7h7a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM8 9.6a1.15 1.15 0 1 0 0 2.3a1.15 1.15 0 1 0 0-2.3z"/>',
+    warn: '<circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><g class="t-bang"><path d="M8 4.9v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="10.9" r=".95" fill="currentColor"/></g>'
+  };
+  const tK = tEl.querySelector('.t-k');
+  function toast(text, fn, go, kind) {
     clearTimeout(tTimer);
+    kind = go ? 'ok' : (kind || 'warn'); tEl.dataset.k = kind; tK.innerHTML = T_ICON[kind] || '';
     tTxt.textContent = text; undoFn = fn || null; undo.hidden = !fn; $('#toast-go').hidden = !go;
     tEl.classList.remove('out', 'pop'); tEl.classList.toggle('ok', !!go); tEl.hidden = false; void tEl.offsetWidth; tEl.classList.add('pop');
     tTimer = setTimeout(hideToast, fn ? 8000 : go ? 5000 : 2800);
   }
   undo.addEventListener('click', async () => {
     const fn = undoFn; hideToast(); if (!fn) return;
-    try { await fn(); setTimeout(() => toast('Undone'), 180) } catch (e) { setTimeout(() => toast('Couldn’t undo'), 180) }
+    try { await fn(); setTimeout(() => toast('Undone', null, false, 'undo'), 180) } catch (e) { setTimeout(() => toast('Couldn’t undo'), 180) }
   });
 
   /* ---- connect ---- */
