@@ -32,18 +32,25 @@ html[data-scheme=dark],html[data-theme=dark]:not([data-scheme=light]){--in-ring:
 body.adm{font-size:15px;line-height:1.55}
 body.adm::after{display:none}
 .aw{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
 .top .aw{display:flex;align-items:center;gap:14px;height:60px}
-.top .nm{padding-left:14px;border-left:1px solid var(--line);font-size:15px;font-weight:600;line-height:20px;color:var(--ink)}
+.top .nm{padding-left:14px;border-left:1px solid var(--rule);font-size:15px;font-weight:600;line-height:20px;color:var(--ink)}
 .top .go{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);text-decoration:none;transition:color .15s}
 .top .go:hover{color:var(--ink)}
 /* the headings closer under the header (2026-12-19 "the room above the two headings a little wide"): 24px at 1120
    wide rather than 45, with the headings' own 8px above their letters */
 main{padding-block:clamp(20px,2.2vw,28px) 120px}
-.st{margin:0 0 28px;padding:12px 16px;border-radius:8px;background:var(--ph);font-size:14px;color:var(--mute)}
+/* the status line is a small note pinned to the bottom-left corner, out of the flow (2026-12-21 "the banner somewhere it doesn’t
+   break the layout"): as a full-width band above the grid it ran across both columns and pushed them down */
+/* (2026-12-21 "a better place for the two buttons") the header is the logo and the page's name only. Lock sits with the status note in
+   the bottom-left corner (what concerns this session), View on company page beside the list's heading (where the list shows) */
+.dock{position:fixed;z-index:4;left:max(max(5vw,16px),calc(50vw - 620px + max(5vw,16px)));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:min(340px,calc(100vw - 32px))}
+.st{box-sizing:border-box;margin:0;padding:9px 12px;border-radius:8px;background:var(--bg);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent),0 6px 16px -8px rgb(9 9 11/.18);font-size:13px;line-height:1.45;color:var(--mute);text-wrap:pretty}
 .st[data-tone=warn]{color:var(--ink);box-shadow:inset 3px 0 0 #FF5349}
 .st[hidden]{display:none}
-body.adm{--gap:clamp(48px,7vw,104px)}
+/* the frame's rules (under the header, the centre divider, the header's own divider) are in the wine tone, --rule; the
+   list's rules stay the neutral grey (2026-12-21 "the lines between articles back to grey") */
+body.adm{--gap:clamp(48px,7vw,104px);--rule:color-mix(in srgb,var(--wine-m) 30%,var(--bg))}
 .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:var(--gap);align-items:start}
 /* the two halves told apart (2026-12-19 "the two halves set clearly apart, by a line or a surface", "the page kept open rather than the form
    boxed", "a line up to the header", "a light tint too"): the form's side of the page, from the window's left edge to the middle
@@ -60,7 +67,7 @@ body.adm{--gap:clamp(48px,7vw,104px)}
    when it’s pulled down past its top"): fixed, it stayed put while a pull past the top moved the page down, and showed above the header; on the
    page it moves with it, under the header (which covers its top) and down to the page's end, the page at least a
    window tall */
-@media(min-width:961px){body.adm{min-height:100vh}body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--wine-m) 6%,var(--bg));border-right:1px solid var(--line)}}
+@media(min-width:961px){body.adm{min-height:100vh}body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--wine-m) 6%,var(--bg));border-right:1px solid var(--rule)}}
 /* the two headings a step quieter (2026-12-19 "Add an article and Articles still louder than they need to be"): 16px at 500, a
    point over the rows' 15px headlines, their place at the head of each half doing the rest */
 h1,h2{font-size:16px;font-weight:500;letter-spacing:-.005em;line-height:34px;margin:0}
@@ -84,7 +91,10 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .seg input:checked+span{background:var(--bg);color:var(--ink);box-shadow:var(--in-sh)}
 .seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
 @media(hover:hover) and (pointer:fine){.seg label:hover input:not(:checked)+span{color:var(--ink)}}
-.seg .c{color:var(--faint);font-variant-numeric:tabular-nums}
+/* the counts in the label's own weight and colour, a step quieter (2026-12-21 "the counts’ weight and colour"): bold in a
+   cooler grey they read as a separate badge */
+.seg .c{font-weight:400;color:var(--wine-m);font-variant-numeric:tabular-nums;transition:color .15s}
+.seg input:checked+span .c{color:color-mix(in srgb,var(--wine) 70%,var(--wine-m))}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 .f2 .f input[type=date]{max-width:none}
 .sel{position:relative;display:block}
@@ -105,10 +115,13 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .err{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:#FF5349}
 .err[hidden]{display:none}
 .acts{display:flex;gap:8px;margin-top:20px}
-.acts .btn{height:42px;font-size:15px}
+/* (2026-12-21 "rounded buttons rather than pills") the admin's buttons are rounded rectangles, the fields' family, not the site's pills */
+.acts .btn{height:42px;font-size:15px;border-radius:8px}
 .acts #save{flex:1}
 .acts .btn[hidden]{display:none}
 .btn:disabled{opacity:.4;cursor:default;transform:none}
+/* (2026-12-21) the save button wakes once the link, outlet, headline and date are all in */
+.acts #save:disabled:not([aria-busy=true]){opacity:1;background:color-mix(in srgb,var(--wine) 12%,var(--bg));color:var(--mute)}
 /* preview: the company page card at the head of the list (2026-12-19 "a transition only while the article form is being filled" + "the list
    left as it is"). Closed while the form is idle; when the form is being filled the slot opens, as wide as the list and one
    fixed height, and the list glides down under it, untouched. On save the card closes down into its row */
@@ -125,7 +138,12 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 /* (2026-12-19 "dashes alone don’t draw the eye") the one raised thing on the page: a white card lifted on a soft shadow, where
    everything saved lies flat. It comes up 10px as the slot opens; the slot's own padding gives the shadow room */
 .draft-in{margin-inline:-24px;padding-inline:24px}
-.draft .pr-list{padding:10px 0 0;margin:0 0 34px}
+/* (2026-12-21 "a preview label over the card, set in a little from the heading") a small label over the card, set in 12px from the heading's line */
+.draft-cap{margin:0;padding:0 0 0 12px;font-size:13px;font-weight:400;line-height:20px;color:color-mix(in srgb,var(--wine-m) 78%,var(--bg))}
+/* ("not a label alone: a pale wine area") the label and the card share a pale wine tray, 4px out past the list's lines so
+   the card keeps the list's width */
+.draft-tray{margin:6px -4px 30px;padding:9.5px 4px 4px;border-radius:12px;background:color-mix(in srgb,var(--wine-m) 11%,var(--bg))}
+.draft .pr-list{padding:5.5px 0 0;margin:0}
 .draft .pr,.pr-fly.pr{box-sizing:border-box;min-height:0;background:var(--bg);border:0;border-radius:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent),0 2px 5px rgb(9 9 11/.06),0 10px 22px -10px rgb(9 9 11/.24)}
 .draft .pr{height:200px;translate:0 10px;transition:translate .2s ease-in}
 .draft.open .pr{translate:none;transition:translate .46s var(--ease-out) .04s}
@@ -180,10 +198,22 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .r-a button:disabled{opacity:.35;cursor:default}
 @media(hover:hover) and (pointer:fine){.r-a button:not(:disabled):hover{background:var(--hover);color:var(--ink)}}
 .fold{padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--faint)}
-.empty{margin:0;padding:40px 0;font-size:14px;color:var(--faint);border-bottom:1px solid var(--line)}
+/* the empty note sits in the middle of the list area, with no rules above or below (2026-12-21) */
+.empty{display:grid;place-content:center;box-sizing:border-box;min-height:clamp(200px,calc(100svh - 320px),520px);margin:0;padding:32px 16px;font-size:14px;line-height:1.6;white-space:pre-line;color:var(--faint);text-align:center;text-wrap:balance}
+.rows:has(+.empty:not([hidden])){border-top:0}
+/* while the card being written is showing, the empty note steps out (2026-12-21 "no need for the text below while adding") */
+.empty{transition:opacity .2s}
+/* ...and it fades where it stands: over an empty list the card's slot is laid over the area instead of opening in the
+   flow, which pushed the note down as it went ("the slide down isn’t right") */
+@media(min-width:961px){
+  .draft.open~.empty{opacity:0}
+  .grid>section:last-child{position:relative}
+  .draft:has(~.empty:not([hidden])){position:absolute;z-index:1;left:0;right:0;top:54px}
+}
+@media(max-width:960px){.empty{min-height:0;padding:56px 16px}}
 .empty[hidden]{display:none}
 /* toast */
-.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 18px;border-radius:999px;background:var(--wine);color:var(--bg);font-size:14px;translate:-50% 0;box-shadow:0 8px 24px -8px rgb(0 0 0 / .3);animation:t-in .24s var(--ease-out)}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 18px;border-radius:999px;background:var(--wine);color:var(--bg);font-size:14px;translate:-50% 0;box-shadow:0 8px 24px -8px rgb(0 0 0 / .3);animation:t-in .24s var(--ease-out)}
 .toast[hidden]{display:none}
 .toast.out{animation:t-out .16s ease-in forwards}
 .toast button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--bg);transition:background-color .15s,scale .16s var(--ease-out)}
@@ -195,27 +225,115 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @keyframes t-in{from{opacity:0;translate:-50% 8px}}
 @keyframes t-out{to{opacity:0;translate:-50% 4px}}
 @media(prefers-reduced-motion:reduce){.toast,.toast.out{animation-name:t-fade}@keyframes t-fade{from{opacity:0}}.toast.out{animation:none;opacity:0}}
-@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.grid>section:last-child{padding-top:40px;border-top:1px solid var(--line)}.side{position:static}}
+/* (2026-12-21 "not full width on the web") beside the list the save button is as wide as its words, not the form */
+@media(min-width:961px){.acts #save{flex:none;min-width:112px;padding-inline:22px}}
+.add,.sh-x,.sh-scrim{display:none}
+/* (2026-12-21 "the mobile form one field a screen") in the sheet a new article is asked for one field at a time: link, outlet,
+   headline, then date and screen, Next between them and Add at the end. The sheet keeps one height through the steps.
+   Editing a row still shows every field at once */
+.sh-n{margin-left:auto;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}.sh-n[hidden]{display:none}
+.s-off{display:none!important}
+.acts #next{flex:1;background:var(--wine)}
+.acts #next:disabled{opacity:1;background:color-mix(in srgb,var(--wine) 12%,var(--bg));color:var(--mute)}
+form.steps{display:flex;flex-direction:column;min-height:214px}
+form.steps .fs{display:contents}
+form.steps .acts{margin-top:auto;padding-top:16px}
+form.steps .fl{font-size:15px;color:var(--ink)}
+form.steps .f{gap:10px}
+form.steps .f2{gap:0 12px}
+form.steps [data-s]:not(.s-off){animation:st-in .28s var(--ease-out)}
+@keyframes st-in{from{opacity:0;translate:10px 0}}
+form.steps.back [data-s]:not(.s-off){animation-name:st-back}
+@keyframes st-back{from{opacity:0;translate:-10px 0}}
+@media(prefers-reduced-motion:reduce){form.steps [data-s]:not(.s-off){animation-name:sh-bd}}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* (2026-12-21 "the list alone until the add button brings up a bottom sheet") one column: the page is the list alone. The form is a
+   sheet that comes up from the bottom, opened by the add button in the list's head or by a row's edit button; the
+   preview slot stays out of it. While it is open the rest of the page is inert under a scrim (main is lifted over the
+   sticky header so the scrim covers that too) */
+@media(max-width:960px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .draft{display:none}
+  .add{display:inline-flex;align-items:center;gap:6px;flex:none;box-sizing:border-box;height:34px;padding:0 14px 0 10px;border:0;border-radius:8px;background:var(--wine);color:var(--bg);font:500 14px/1 var(--body);cursor:pointer;transition:scale .16s var(--ease-out),opacity .15s;-webkit-tap-highlight-color:transparent}
+  .add:active{scale:.97}.add:disabled{opacity:.35;cursor:default}
+  /* the filter sits with the add button at the right, 12px apart: spread out, it floated alone mid-row */
+  .lh{justify-content:flex-start;column-gap:12px}.lh .seg{margin-left:auto}
+  .add:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .side{display:none;position:fixed;z-index:31;top:auto;left:10px;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + var(--kb,0px));box-sizing:border-box;max-width:520px;max-height:calc(100dvh - 20px - var(--kb,0px));margin-inline:auto;padding:14px 20px 20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:18px;background:var(--bg);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 24px 64px -20px rgb(9 9 11/.4)}
+  .side form{margin-top:10px}
+  .sh-x{display:grid;place-content:center;flex:none;width:36px;height:36px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;transition:background-color .15s,scale .16s var(--ease-out);-webkit-tap-highlight-color:transparent}
+  .sh-x:active{scale:.94;background:var(--hover)}
+  .sh-x:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+  .sh-scrim{position:fixed;inset:0;z-index:30;background:rgb(9 9 11/.64)}
+  body:is(.sheet,.sheet-out) main{position:relative;z-index:20}
+  body:is(.sheet,.sheet-out) :is(.side,.sh-scrim){display:block}
+  body.sheet .side{animation:sh-in .42s cubic-bezier(.32,.72,0,1)}
+  body.sheet-out .side{animation:sh-out .22s ease-in forwards}
+  body.sheet .sh-scrim{animation:sh-bd .26s ease-out}
+  body.sheet-out .sh-scrim{animation:sh-bd .22s ease-in reverse forwards}
+  html:has(body.sheet){overflow:hidden}
+  @keyframes sh-in{from{translate:0 calc(100% + 24px)}}
+  @keyframes sh-out{to{translate:0 calc(100% + 24px)}}
+  @keyframes sh-bd{from{opacity:0}}
+  @media(prefers-reduced-motion:reduce){body.sheet .side,body.sheet-out .side{animation-name:sh-bd}body.sheet-out .side{animation-direction:reverse}}
+}
+/* phone sizes for the controls (2026-12-21 "the components re-tuned for mobile"): the filter a full row with three equal
+   tabs (hugging their words they left half the track empty), fields and buttons at touch height */
 @media(max-width:600px){
-  .top .go span{display:none}
-  .row{column-gap:12px}
-  .lh .seg{flex-basis:100%}
+  .lh{gap:14px 12px;margin-bottom:16px}
+  .lh .seg{flex-basis:100%;order:2;margin-left:0;padding:3px;border-radius:10px}
+  .lh .add{margin-left:auto}
+  .lh .seg label{flex:1}
+  .lh .seg span{height:36px;padding:0 8px;border-radius:7px;font-size:14px}
+  .add{height:36px;font-size:14.5px}
+  .f{margin-bottom:16px}
+  .f input,.sel select{height:46px;border-radius:8px}
+  .f textarea{min-height:76px;padding:11px 12px;border-radius:8px}
+  .hint{margin-top:-8px}
+  .acts .btn{height:48px;font-size:16px;border-radius:10px}
+  .row{column-gap:8px;padding:18px 0}
+  .r-t{font-size:15.5px}
+  .r-a{gap:0;margin:-7px -10px -7px 0}
+  .r-a button{height:36px;padding:0 10px;font-size:14px}
+  .empty{font-size:14.5px}
+  /* the toast on one line, and above the status note when that is showing */
+  .toast{white-space:nowrap;max-width:calc(100vw - 24px);box-sizing:border-box}
+  body:has(.st:not([hidden])) .toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)}
+  body:has(.relock:not([hidden])) .toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 40px)}
+  body:has(.st:not([hidden])):has(.relock:not([hidden])) .toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 104px)}
 }
   /* (2026-12-19 "the lock as a modal, a one-time-code field") the lock is a modal over the page: four one-digit boxes, checked as soon as the fourth
      is in. The modal makes the page behind inert; it cannot be dismissed while locked */
   .pw-locked #save{background:color-mix(in srgb,var(--wine) 12%,var(--bg));color:var(--mute);border-color:transparent}
-  .relock{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;padding:6px 8px;cursor:pointer;margin-left:auto;margin-right:8px}.relock:hover{color:var(--ink)}.relock[hidden]{display:none}.relock:not([hidden])+.go{margin-left:0}
+  .relock{font:inherit;font-size:13px;line-height:20px;color:var(--mute);background:none;border:0;margin:0;padding:4px 2px;cursor:pointer;transition:color .15s;-webkit-tap-highlight-color:transparent}.relock:hover{color:var(--ink)}.relock:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-radius:4px}.relock[hidden]{display:none}
+  /* (2026-12-21 "the link beside the heading reads as one with it") the way to the company page is a quiet line under the list, and a
+     link on the toast right after an article is added: beside the heading it read as part of it */
+  .lfoot{margin:18px 0 0}.empty:not([hidden])~.lfoot{display:none}
+  .lfoot .go{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;line-height:20px;color:var(--mute);text-decoration:underline dotted 1.5px color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
+  .lfoot .go:hover,.lfoot .go:focus-visible{color:var(--ink);text-decoration-color:currentColor}
+  .lfoot .go .ext-i{flex:none;color:var(--faint)}
+  .toast a{box-sizing:border-box;display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--bg);text-decoration:none;white-space:nowrap;transition:background-color .15s}
+  .toast a:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+  .toast a:focus-visible{outline:2px solid var(--bg);outline-offset:1px}
+  .toast a[hidden]{display:none}
+  .toast.toast:has(a:not([hidden])){padding-right:6px}
   html:has(.lockd[open]){overflow:hidden}
-  .lockd{box-sizing:border-box;width:min(368px,calc(100vw - 32px));max-width:none;margin:auto;padding:32px 28px 22px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 24px 64px -20px rgb(9 9 11/.4);text-align:center;outline:none}
+  .lockd{box-sizing:border-box;width:min(368px,calc(100vw - 32px));max-width:none;margin:auto;padding:36px 28px 22px;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 24px 64px -20px rgb(9 9 11/.4);text-align:center;outline:none}
   .lockd::backdrop{background:rgb(9 9 11/.64)}
   .lockd[open]{animation:lk-in .26s var(--ease-out,ease-out)}.lockd[open]::backdrop{animation:lk-bd .26s ease-out}
   .lockd.closing{animation:lk-out .16s ease-in forwards}.lockd.closing::backdrop{animation:lk-bd .16s ease-in reverse forwards}
   @keyframes lk-in{from{opacity:0;scale:.96}}@keyframes lk-out{to{opacity:0;scale:.97}}@keyframes lk-bd{from{opacity:0}}
   .lockd form{margin:0}
-  .lk-i{display:grid;place-content:center;width:40px;height:40px;margin:0 auto;border-radius:50%;background:color-mix(in srgb,var(--wine-m) 12%,var(--bg));color:var(--ink)}
-  .lockd h2{margin:16px 0 0;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.015em}
+  .lockd h2{margin:0;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.015em}
   .lk-s{margin:6px auto 0;max-width:19em;font-size:14px;line-height:1.5;color:var(--mute);text-wrap:balance}
-  .otp{display:flex;justify-content:center;gap:10px;margin:24px 0 0}
+  /* (2026-12-21 "join these") the four boxes joined into one control, like the inquiry form's grouped fields: one ring
+     shared between neighbours, the outer corners rounded, the focused box's ring drawn over the rest */
+  .otp{display:flex;justify-content:center;gap:0;margin:24px 0 0}
+  .otp input{position:relative;border-radius:0!important}
+  .otp input+input{margin-left:-1px}
+  .otp input:first-child{border-radius:10px 0 0 10px!important}
+  .otp input:last-child{border-radius:0 10px 10px 0!important}
+  .otp input:focus{z-index:1}
   .otp input{box-sizing:border-box;width:54px;height:62px;padding:0;border:0;border-radius:8px;background:var(--bg);box-shadow:var(--in-sh);color:var(--ink);font:600 26px/1 var(--body);text-align:center;caret-color:var(--ink);outline:none;transition:box-shadow .15s,background-color .15s;-webkit-appearance:none;appearance:none}
   .otp input:focus{box-shadow:var(--in-focus)}
   .otp.err input{box-shadow:var(--in-err)}
@@ -233,31 +351,32 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   <div class="aw">
     <a class="logo" href="index.html" aria-label="Aniai home"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
     <span class="nm">Press</span>
-    <button class="relock" id="relock" type="button" hidden>Lock</button>
-    <a class="go" href="company.html#press" aria-label="View on company page"><span>View on company page</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5"/></svg></a>
   </div>
 </header>
 
 <main class="aw">
-  <p class="st" id="st" role="status" hidden></p>
+  <div class="dock" id="dock"><p class="st" id="st" role="status" hidden></p><button class="relock" id="relock" type="button" hidden>Lock</button></div>
+  <div class="sh-scrim" id="scrim"></div>
   <div class="grid">
     <section class="side" aria-labelledby="f-h">
-      <h1 id="f-h">Add an article</h1>
+      <div class="sh-h"><h1 id="f-h">Add an article</h1><span class="sh-n" id="sh-n" aria-live="polite" hidden></span><button class="sh-x" id="sh-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
       <form id="f" novalidate autocomplete="off">
         <fieldset class="fs" id="fs">
-          <label class="f"><span class="fl">Article link</span><input name="url" type="url" inputmode="url" placeholder="https://" required spellcheck="false" aria-describedby="auto"></label>
-          <p class="auto" id="auto" role="status" hidden></p>
-          <label class="f"><span class="fl">Outlet</span><input name="outlet" required placeholder="e.g. TechCrunch"></label>
-          <label class="f"><span class="fl">Headline</span><textarea name="headline" rows="2" required placeholder="As it appears in the article"></textarea></label>
+          <label class="f" data-s="1"><span class="fl">Article link</span><input name="url" type="url" inputmode="url" placeholder="https://" required spellcheck="false" aria-describedby="auto"></label>
+          <p class="auto" id="auto" role="status" data-s="1" hidden></p>
+          <label class="f" data-s="2"><span class="fl">Outlet</span><input name="outlet" required placeholder="e.g. TechCrunch"></label>
+          <label class="f" data-s="3"><span class="fl">Headline</span><textarea name="headline" rows="2" required placeholder="As it appears in the article"></textarea></label>
           <!-- (2026-12-19 "cramped, no clear hierarchy: something other than radios") every field is a label over a box: the screen choice is a
                select beside the date, so the form keeps one rhythm and loses two rows -->
-          <div class="f2">
+          <div class="f2" data-s="4">
             <label class="f"><span class="fl">Date</span><input name="date" type="date" required></label>
             <label class="f"><span class="fl">Show on</span><span class="sel"><select name="show"><option value="ko" selected>Korean</option><option value="en">English</option><option value="both">Both</option></select><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></span></label>
           </div>
-          <p class="hint">Articles in Korean can’t go on the English page.</p>
+          <p class="hint" data-s="4">Articles in Korean can’t go on the English page.</p>
           <p class="err" id="err" role="alert" hidden></p>
           <div class="acts">
+            <button class="btn ghost" type="button" id="prev" hidden>Back</button>
+            <button class="btn" type="button" id="next" hidden>Next</button>
             <button class="btn" type="submit" id="save">Add</button>
             <button class="btn ghost" type="button" id="cancel" hidden>Cancel</button>
           </div>
@@ -273,31 +392,33 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
           <label><input type="radio" name="flt" value="ko"><span>Korean <b class="c" data-c="ko"></b></span></label>
           <label><input type="radio" name="flt" value="en"><span>English <b class="c" data-c="en"></b></span></label>
         </div>
+        <button class="add" id="add" type="button"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg>Add an article</button>
       </div>
       <!-- (2026-12-19 "the preview outside the form, a fresh interaction") the card being written shows where it will live: a slot at the head of the
            list opens as soon as the form has something in it, says which place on the company page it takes, and on save
            the card folds down into its row -->
       <div class="draft" id="pv-box" aria-live="off"><div class="draft-in">
         <div class="draft-h"><span class="draft-l"><b id="pv-l">The new card</b></span><span class="draft-w" id="pv-w"></span></div>
-        <ul class="pr-list" id="pv"></ul>
+        <div class="draft-tray"><p class="draft-cap" aria-hidden="true">Preview</p>
+        <ul class="pr-list" id="pv"></ul></div>
       </div></div>
       <ol class="rows" id="rows"></ol>
       <p class="empty" id="empty">Loading…</p>
+      <p class="lfoot"><a class="go" href="company.html#press" target="_blank" rel="noopener">See it on the website<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr"> (opens in a new tab)</span></a></p>
     </section>
   </div>
 </main>
 <dialog class="lockd" id="unlock" aria-labelledby="lk-h" aria-describedby="lk-s">
   <form id="lk-f" autocomplete="off" novalidate>
-    <span class="lk-i"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg></span>
     <h2 id="lk-h">Enter the password</h2>
     <p class="lk-s" id="lk-s">Adding, editing or deleting articles takes the 4-digit password.</p>
     <div class="otp" id="otp" role="group" aria-label="The 4-digit password"><input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Digit 1"><input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Digit 2"><input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Digit 3"><input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Digit 4"></div>
     <p class="lk-e" id="ul-e" role="alert"></p>
-    <a class="lk-b" href="company.html#press">Back to the company page</a>
+    <a class="lk-b" href="company.html#press">Back to the website</a>
   </form>
 </dialog>
 
-<div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="undo" hidden>Undo</button></div>
+<div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="undo" hidden>Undo</button><a id="toast-go" href="company.html#press" target="_blank" rel="noopener" hidden>View on the website</a></div>
 
 <script src="js/press.js?v=f38bc503"></script>
 <script>
@@ -311,6 +432,72 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   const SHOW = { ko: 'Korean page', en: 'English page', both: 'Korean and English pages' };
 
   let col = null, items = [], raw = {}, editing = null, canWrite = true, loaded = false, busy = false, filter = 'all';
+
+  /* ---- the form as a bottom sheet (one column, 960px and under) ---- */
+  const side = $('.side'), addBtn = $('#add'), mqSheet = matchMedia('(max-width:960px)');
+  const behind = () => [$('.top'), ...[...document.querySelectorAll('.grid > section')].filter(x => x !== side), $('#dock')];
+  let shOpen = false, shFrom = null, shT = 0;
+  function openSheet(focusEl) {
+    if (!mqSheet.matches) return false;
+    clearTimeout(shT); document.body.classList.remove('sheet-out');
+    if (!shOpen) shFrom = document.activeElement;
+    shOpen = true; document.body.classList.add('sheet'); side.scrollTop = 0;
+    behind().forEach(x => { x.inert = true });
+    f.classList.remove('back'); syncSteps();
+    (focusEl || (stepping ? stepField() : F.url)).focus({ preventScroll: true });
+    return true;
+  }
+  function closeSheet() {
+    if (!shOpen) return;
+    shOpen = false; document.body.classList.remove('sheet'); side.style.removeProperty('--kb');
+    behind().forEach(x => { x.inert = false });
+    if (mqSheet.matches) { document.body.classList.add('sheet-out'); shT = setTimeout(() => document.body.classList.remove('sheet-out'), 240) }
+    if (f.contains(document.activeElement)) document.activeElement.blur();
+    if (shFrom && shFrom.isConnected) shFrom.focus({ preventScroll: true });
+    shFrom = null;
+  }
+  /* ---- one field at a time, for a new article in the sheet ---- */
+  const nextB = $('#next'), prevB = $('#prev'), shN = $('#sh-n'), stepEls = [...f.querySelectorAll('[data-s]')];
+  const STEPS = 4, stepField = () => [F.url, F.outlet, F.headline, F.date][step - 1];
+  let step = 1, stepping = false;
+  const stepOk = () => step === 1 ? /^https:\/\/[^\s/]+\.[^\s]+/.test(cleanUrl(F.url.value)) : step === 2 ? !!F.outlet.value.trim() : step === 3 ? !!F.headline.value.trim() : !!F.date.value;
+  function syncSteps() {
+    stepping = mqSheet.matches && !editing;
+    f.classList.toggle('steps', stepping);
+    stepEls.forEach(x => x.classList.toggle('s-off', stepping && +x.dataset.s !== step));
+    const last = step === STEPS;
+    prevB.hidden = !stepping || step === 1; nextB.hidden = !stepping || last; save.hidden = stepping && !last;
+    nextB.disabled = !stepOk();
+    shN.hidden = !stepping; shN.textContent = step + ' / ' + STEPS;
+  }
+  function goStep(n) {
+    if (n > step) {
+      if (!stepOk()) return;
+      // a link already in the list is said here, not at the end
+      if (step === 1) { const u = cleanUrl(F.url.value); F.url.value = u; if (items.some(it => it.url === u)) { showErr('This article is already in the list. Edit it there.'); return } }
+    }
+    showErr('');
+    f.classList.toggle('back', n < step);
+    step = Math.max(1, Math.min(STEPS, n)); syncSteps(); preview();
+    const el = stepField(); if (el) el.focus({ preventScroll: true });
+  }
+  nextB.addEventListener('click', () => goStep(step + 1));
+  prevB.addEventListener('click', () => goStep(step - 1));
+  // Enter moves on instead of saving, until the last step
+  f.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && stepping && step < STEPS && e.target.matches('input,textarea')) { e.preventDefault(); goStep(step + 1) } });
+
+  // closing leaves a new article's draft as typed; an edit is given up
+  const dismissSheet = () => { if (editing) reset(); else closeSheet() };
+  addBtn.addEventListener('click', () => openSheet());
+  $('#sh-x').addEventListener('click', dismissSheet);
+  $('#scrim').addEventListener('click', dismissSheet);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && shOpen && !document.querySelector('dialog[open]')) { e.preventDefault(); dismissSheet() } });
+  mqSheet.addEventListener('change', () => { if (!mqSheet.matches && shOpen) { shOpen = false; shFrom = null; document.body.classList.remove('sheet', 'sheet-out'); behind().forEach(x => { x.inert = false }) } syncSteps() });
+  // the on-screen keyboard: the sheet rides above it and fits what is left
+  if (window.visualViewport) {
+    const vv = visualViewport, fit = () => { const kb = shOpen ? innerHeight - vv.height - vv.offsetTop : 0; side.style.setProperty('--kb', (kb > 120 ? kb : 0) + 'px') };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+  }
 
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
   const say = (text, tone) => { st.textContent = text || ''; st.hidden = !text; st.dataset.tone = tone || '' };
@@ -356,6 +543,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     return v.lang === 'both' ? one('ko', 'Korean') + ' / ' + one('en', 'English') : one(v.lang === 'en' ? 'en' : 'ko', v.lang === 'en' ? 'English' : 'Korean');
   };
   function preview() {
+    wake();
     const v = val();
     const li = P.card({ url: v.url, outlet: v.outlet || 'Outlet', title: v.title || 'The headline goes here', date: v.date || '' });
     if (!v.outlet) li.querySelector('.pr-o').classList.add('ph');
@@ -378,6 +566,16 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   function land(id) {
     const card = pv.firstElementChild, r0 = card && pvBox.classList.contains('open') ? card.getBoundingClientRect() : null;
     const ghost = r0 && !matchMedia('(prefers-reduced-motion:reduce)').matches ? card.cloneNode(true) : null;
+    // the tray under the card does not vanish with the slot: a copy of it (label and wine ground, the card left out)
+    // stays where it stood and fades while the card travels
+    const tray = ghost && pvBox.querySelector('.draft-tray'), tr = tray && tray.getBoundingClientRect();
+    if (tray && tr.width) {
+      const tg = tray.cloneNode(true); tg.querySelector('.pr-list').style.visibility = 'hidden';
+      Object.assign(tg.style, { position: 'fixed', zIndex: 8, margin: 0, boxSizing: 'border-box', left: tr.left + 'px', top: tr.top + 'px', width: tr.width + 'px', height: tr.height + 'px', pointerEvents: 'none', background: 'color-mix(in srgb,var(--wine-m) 11%,transparent)' });
+      document.body.append(tg);
+      tg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished.then(() => tg.remove(), () => tg.remove());
+      setTimeout(() => tg.remove(), 800);
+    }
     if (ghost) { ghost.classList.add('pr-fly'); Object.assign(ghost.style, { left: r0.left + 'px', top: r0.top + 'px', width: r0.width + 'px', height: r0.height + 'px' }); document.body.append(ghost) }
     landId = id || null;
     // where every row stands now, to glide each from there once the slot has closed and the new row is in
@@ -501,11 +699,13 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     .then(r => r.ok ? r.json() : null)
     .then(j => { if (j && j.service === 'press-meta') { metaOn = true; if (!editing && canWrite) { idle(); readSoon() } } })
     .catch(() => {});
-  f.addEventListener('input', () => { preview(); if (f.classList.contains('tried')) showErr(check(val())) });
-  f.addEventListener('change', () => { preview(); if (f.classList.contains('tried')) showErr(check(val())) });
+  f.addEventListener('input', () => { wake(); preview(); if (f.classList.contains('tried')) showErr(check(val())) });
+  f.addEventListener('change', () => { wake(); preview(); if (f.classList.contains('tried')) showErr(check(val())) });
   f.addEventListener('keydown', e => { if (e.key === 'Escape' && editing) { e.preventDefault(); reset() } });
 
-  function setBusy(on) { busy = on; save.disabled = on || !canWrite; save.setAttribute('aria-busy', on); save.textContent = on ? 'Saving…' : !unlocked() ? (editing ? 'Unlock to save' : 'Unlock to add') : editing ? 'Save' : 'Add' }
+  const filled = () => !!(F.url.value.trim() && F.outlet.value.trim() && F.headline.value.trim() && F.date.value);
+  const wake = () => { save.disabled = busy || !canWrite || !filled(); syncSteps() };
+  function setBusy(on) { busy = on; save.disabled = on || !canWrite || !filled(); save.setAttribute('aria-busy', on); save.textContent = on ? 'Saving…' : !unlocked() ? (editing ? 'Unlock to save' : 'Unlock to add') : editing ? 'Save' : 'Add' }
 
   function writeFailed(e) {
     const code = e && e.code;
@@ -581,7 +781,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     f.classList.add('tried');
     const v = val(), m = check(v);
     showErr(m);
-    if (m) { const bad = f.querySelector(':invalid'); (bad || F.url).focus(); return }
+    if (m) { const bad = f.querySelector(':invalid'); if (stepping && bad) { const g = bad.closest('[data-s]'); if (g && +g.dataset.s !== step) { step = +g.dataset.s; syncSteps() } } (bad || F.url).focus(); return }
     if (!col) { showErr('Can’t save right now.'); return }
     if (!unlocked()) { needPw(); return }
 
@@ -594,19 +794,19 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
       await ref.set(body);
       const go = land(was || ref.id);
       reset(); go();
-      toast(was ? 'Saved' : 'Added. It’s on the company page now.');
+      toast(was ? 'Saved' : 'Added', null, true);
     } catch (e2) { writeFailed(e2) }
     setBusy(false);
   });
 
   function reset() {
-    editing = null;
+    editing = null; step = 1;
     f.reset(); f.classList.remove('tried'); F.outlet.dataset.auto = ''; F.headline.dataset.auto = ''; F.date.dataset.auto = '1'; f.dataset.langAuto = '1';
     clearTimeout(metaTimer); if (metaCtl) { metaCtl.abort(); metaCtl = null } metaFor = ''; idle();
     [F.url, F.outlet, F.headline].forEach(x => x.setCustomValidity(''));
     F.date.value = today();
     head.textContent = 'Add an article'; cancel.hidden = true; showErr('');
-    setBusy(false); preview(); renderList();
+    setBusy(false); preview(); renderList(); closeSheet();
   }
   cancel.addEventListener('click', reset);
 
@@ -619,8 +819,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     F.show.value = it.lang || 'ko';
     head.textContent = 'Edit article'; cancel.hidden = false; f.classList.remove('tried'); showErr('');
     setBusy(false); preview(); renderList();
-    if (matchMedia('(max-width:960px)').matches) head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    F.headline.focus({ preventScroll: true });
+    if (!openSheet(F.headline)) F.headline.focus({ preventScroll: true });
   }
 
   async function remove(id) {
@@ -656,7 +855,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     } else t.textContent = it.title || 'No headline';
     t.title = it.title || '';
     m.append(t, o);
-    if (!it.ok) { const x = document.createElement('p'); x.className = 'r-x'; x.textContent = why(it) + ' not on the company page.'; m.append(x) }
+    if (!it.ok) { const x = document.createElement('p'); x.className = 'r-x'; x.textContent = why(it) + ' not on the website.'; m.append(x) }
     const a = document.createElement('div'); a.className = 'r-a';
     for (const [act, label] of [['edit', 'Edit'], ['del', 'Delete']]) {
       const b = document.createElement('button'); b.type = 'button'; b.dataset.act = act; b.textContent = label; b.disabled = !canWrite;
@@ -681,8 +880,8 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     if (fid && fact) { const b = rowsEl.querySelector(`.row[data-id="${CSS.escape(fid)}"] [data-act="${fact}"]`); if (b) b.focus({ preventScroll: true }) }
     empty.hidden = loaded ? view.length > 0 : false;
     if (loaded && !view.length) empty.textContent = items.length
-      ? (filter === 'en' ? 'Nothing on the English page yet: it shows placeholder cards for now.' : 'Nothing on the Korean page yet: it shows placeholder cards for now.')
-      : 'No articles yet: the company page shows placeholder cards for now.';
+      ? (filter === 'en' ? 'Nothing on the English page yet.\nIt shows placeholder cards for now.' : 'Nothing on the Korean page yet.\nIt shows placeholder cards for now.')
+      : 'No articles yet.\nThe website shows placeholder cards for now.';
   }
   rowsEl.addEventListener('click', e => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
@@ -707,11 +906,11 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
     tEl.classList.add('out');
     setTimeout(() => { tEl.hidden = true; tEl.classList.remove('out') }, 160);
   }
-  function toast(text, fn) {
+  function toast(text, fn, go) {
     clearTimeout(tTimer);
-    tTxt.textContent = text; undoFn = fn || null; undo.hidden = !fn;
+    tTxt.textContent = text; undoFn = fn || null; undo.hidden = !fn; $('#toast-go').hidden = !go;
     tEl.classList.remove('out'); tEl.hidden = false;
-    tTimer = setTimeout(hideToast, fn ? 8000 : 2800);
+    tTimer = setTimeout(hideToast, fn ? 8000 : go ? 5000 : 2800);
   }
   undo.addEventListener('click', async () => {
     const fn = undoFn; hideToast(); if (!fn) return;
@@ -720,7 +919,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 
   /* ---- connect ---- */
   function lock(msg) {
-    canWrite = false; fs.disabled = true; save.disabled = true;
+    canWrite = false; fs.disabled = true; save.disabled = true; addBtn.disabled = true;
     metaOn = false; setAuto('');
     if (msg) say(msg, 'warn');
     renderList();
