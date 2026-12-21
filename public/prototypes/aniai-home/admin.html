@@ -89,26 +89,27 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
    page's own stroke (Chromium and desktop Safari; elsewhere the browser's own stays) */
 .f input[type=date]::-webkit-calendar-picker-indicator{width:16px;height:16px;margin:0 -2px 0 6px;padding:4px;border-radius:5px;background:var(--mute);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.25' y='3.25' width='11.5' height='10.5' rx='2.75'/%3E%3Cpath d='M5 3.25h6a2.75 2.75 0 0 1 2.75 2.75v1H2.25V6A2.75 2.75 0 0 1 5 3.25z' fill='%23000'/%3E%3Cpath d='M5.5 1.6v2M10.5 1.6v2'/%3E%3C/svg%3E") center/16px 16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.25' y='3.25' width='11.5' height='10.5' rx='2.75'/%3E%3Cpath d='M5 3.25h6a2.75 2.75 0 0 1 2.75 2.75v1H2.25V6A2.75 2.75 0 0 1 5 3.25z' fill='%23000'/%3E%3Cpath d='M5.5 1.6v2M10.5 1.6v2'/%3E%3C/svg%3E") center/16px 16px no-repeat;opacity:.55;cursor:pointer;transition:opacity .15s}
 .f input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1;background:var(--ink)}
-.seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--ph)}
+/* ("take the wine out of the segmented control too") the filter is neutral: grey track, white plate with a grey hairline, grey counts */
+.seg{--seg-sh:0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent),0 1px 2px rgb(9 9 11/.06);display:flex;gap:2px;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--ink) 4.5%,var(--bg))}
 .seg label{flex:1;position:relative;cursor:pointer}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 10px;border-radius:6px;font-size:14px;color:var(--mute);white-space:nowrap;transition:background-color .15s,color .15s,box-shadow .15s,scale .16s var(--ease-out)}
 .seg label:active span{scale:.97}
-.seg input:checked+span{background:var(--bg);color:var(--ink);box-shadow:var(--in-sh)}
+.seg input:checked+span{background:var(--bg);color:var(--ink);box-shadow:var(--seg-sh)}
 .seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
 /* (2026-12-21 "slide on click") the chosen tab's white plate is one element that slides between the tabs (script below sets
    its place); without the script each tab keeps its own plate */
 .seg.sl{position:relative}
 .seg.sl span{position:relative;z-index:1}
 .seg.sl input:checked+span{background:none;box-shadow:none}
-.seg-th{position:absolute;z-index:0;top:0;left:0;width:var(--w);height:var(--h);translate:var(--x) var(--y);border-radius:var(--r,6px);background:var(--bg);box-shadow:var(--in-sh);pointer-events:none}
+.seg-th{position:absolute;z-index:0;top:0;left:0;width:var(--w);height:var(--h);translate:var(--x) var(--y);border-radius:var(--r,6px);background:var(--bg);box-shadow:var(--seg-sh);pointer-events:none}
 .seg.sl.go .seg-th{transition:translate .32s var(--ease-out),width .32s var(--ease-out)}
 @media(prefers-reduced-motion:reduce){.seg.sl.go .seg-th{transition:none}}
 @media(hover:hover) and (pointer:fine){.seg label:hover input:not(:checked)+span{color:var(--ink)}}
 /* the counts in the label's own weight and colour, a step quieter (2026-12-21 "the counts’ weight and colour"): bold in a
    cooler grey they read as a separate badge */
-.seg .c{font-weight:400;color:var(--wine-m);font-variant-numeric:tabular-nums;transition:color .15s}
-.seg input:checked+span .c{color:color-mix(in srgb,var(--wine) 70%,var(--wine-m))}
+.seg .c{font-weight:400;color:var(--faint);font-variant-numeric:tabular-nums;transition:color .15s}
+.seg input:checked+span .c{color:var(--mute)}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 .f2 .f input[type=date]{max-width:none}
 .sel{position:relative;display:block}
@@ -173,12 +174,13 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
    everything saved lies flat. It comes up 10px as the slot opens; the slot's own padding gives the shadow room */
 .draft-in{margin-inline:-24px;padding-inline:24px}
 /* (2026-12-21 "a preview label over the card, set in a little from the heading") a small label over the card, set in 12px from the heading's line */
-.draft-cap{margin:0;padding:0 0 0 12px;font-size:13px;font-weight:400;line-height:20px;color:color-mix(in srgb,var(--wine-m) 78%,var(--bg))}
+.draft-cap{margin:0;padding:0 0 0 12px;font-size:13px;font-weight:400;line-height:20px;color:var(--faint)}
 /* ("not a label alone: a pale wine area") the label and the card share a pale wine tray, 4px out past the list's lines so
    the card keeps the list's width */
-.draft-tray{margin:6px -4px 30px;padding:9.5px 4px 4px;border-radius:12px;background:color-mix(in srgb,var(--wine-m) 11%,var(--bg))}
+.draft-tray{margin:6px -4px 30px;padding:9.5px 4px 4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4.5%,var(--bg))}
+/* ("try taking the wine out of the preview") the preview's tray and its label are neutral grey */
 .draft .pr-list{padding:5.5px 0 0;margin:0}
-.draft .pr,.pr-fly.pr{box-sizing:border-box;min-height:0;background:var(--bg);border:0;border-radius:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 11%,transparent),0 2px 5px rgb(9 9 11/.06),0 10px 22px -10px rgb(9 9 11/.24)}
+.draft .pr,.pr-fly.pr{box-sizing:border-box;min-height:0;background:var(--bg);border:0;border-radius:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent),0 2px 5px rgb(9 9 11/.04),0 10px 22px -10px rgb(9 9 11/.14)}
 .draft .pr{height:200px;translate:0 10px;transition:translate .2s ease-in}
 .draft.open .pr{translate:none;transition:translate .46s var(--ease-out) .04s}
 .draft.snap .pr{transition:none}
@@ -198,6 +200,15 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @keyframes row-in{from{opacity:0;translate:0 4px}}
 @media(prefers-reduced-motion:reduce){.row.landed>*{animation:none}}
 /* list */
+/* (2026-12-21 "drop the segmented control and move the website link under the list") no filter on any width: the list always
+   shows every article (the markup stays, hidden, so the list code still reads 'all'); the link to the website goes back
+   under the list */
+.lh .seg{display:none!important}
+@media(min-width:601px) and (max-width:960px){.lh .add{margin-left:auto}}
+@media(max-width:600px){main .lh{margin-bottom:0}}
+/* ("right-align the website link") the link sits at the list's right end on every width */
+main .lfoot{text-align:right}
+@media(max-width:600px){main p.lfoot{justify-content:flex-end}}
 .lh{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 /* each tab as wide as its own words, the same 12px either side: shared out evenly, the longest ('English 3') ran tight
    to its edge while 'All' had room to spare (2026-12-19 "too little room beside English 3") */
@@ -218,18 +229,22 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   .grid>section:last-child{display:flex;flex-flow:row wrap;align-content:flex-start}
   .grid>section:last-child>*{order:5;flex:0 0 100%;min-width:0}
   .lh{display:contents}
-  .lh h2{order:1;margin:0 0 28px}
+  /* ("line up the link label and the preview here too: the link a touch lower, the preview a touch higher")
+     the form starts 2.5px lower and the preview 2.75px higher: the preview's label sits on the first field label's
+     baseline, with a list and without one */
+  .lh h2{order:1;margin:0 0 25.25px}
+  .side form{margin-top:22.5px}
   .grid>section:last-child>.draft{order:2}
   .draft-tray{margin-top:0}
   .lh .seg{order:3;flex:none;align-self:center;margin-bottom:12px}
   /* ("move the website link next to the segmented control") the way out to the live page sits on the filter's line, at its right end */
-  .grid>section:last-child>.lfoot{order:3;flex:none;align-self:center;margin:0 0 13.75px auto}
+  .grid>section:last-child>.lfoot{order:6;flex:none;margin:18px 0 0 auto}
   .none .lfoot{display:none}
   /* ("indent just the text so it starts on the same line as ‘All’") each row's words start where the filter's first tab's words
      do (track 2px + tab 12px), the rules between rows still run edge to edge */
   .rows .row{padding-left:8px}
   /* ("line the preview up with the link field’s baseline") with no list the preview's label sits on the first form label's baseline */
-  .none .lh h2{position:static;width:auto;height:auto;margin:0 0 22.75px;overflow:visible;clip-path:none;opacity:0}
+  .none .lh h2{position:static;width:auto;height:auto;margin:0 0 25.25px;overflow:visible;clip-path:none;opacity:0}
 }
 /* (2026-12-21 "with no articles this area isn’t needed at all") with no articles at all the list's side says nothing on two
    columns: it stays clear until the form is being filled (the preview comes up there), and when the first article lands
@@ -321,7 +336,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .toast[hidden]{display:none}
 /* (2026-12-21 "a concentric-circle icon on the toast" + "and a micro-animation for the icon") a ring and a dot before the words: as the toast comes up
    the dot lands first, then the ring opens out around it and settles */
-.toast{padding-left:14px}
+.toast{padding-left:16px}
 .t-ic{flex:none;margin-right:2px;color:color-mix(in srgb,var(--bg) 88%,transparent);overflow:visible}
 .t-ring,.t-dot{transform-box:fill-box;transform-origin:center}
 .toast.pop .t-dot{animation:t-dot .32s var(--ease-out) .08s both}
@@ -342,7 +357,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @keyframes t-draw{from{stroke-dashoffset:1}}
 @media(prefers-reduced-motion:reduce){.toast.pop .t-dot,.toast.pop .t-ring,.toast.ok.pop .t-ring,.toast.ok.pop .t-chk{animation:none}}
 .toast.out{animation:t-out .16s ease-in forwards}
-.toast button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--bg);transition:background-color .15s,scale .16s var(--ease-out)}
+.toast button{all:unset;position:relative;margin-left:8px;box-sizing:border-box;cursor:pointer;height:32px;padding:0 10px;border-radius:999px;font-weight:600;color:var(--bg);transition:background-color .15s,scale .16s var(--ease-out)}
 .toast button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
 .toast button:active{scale:.96}
 .toast button:focus-visible{outline:2px solid var(--bg);outline-offset:1px}
@@ -435,7 +450,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   /* the sheet takes the page's wine ground too, so its fields read as white boxes like the cards */
   .side{background:var(--page)}
   .acts .btn.ghost{background:var(--bg)}
-  .lh .seg{background:color-mix(in srgb,var(--wine-m) 17%,var(--bg))}
+  .lh .seg{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
   .rows{border-top:0;display:grid;gap:8px}
   .row{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "o" "x";gap:2px;padding:12px 16px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 1px 2px color-mix(in srgb,var(--wine) 4%,transparent);cursor:pointer;transition:scale .16s var(--ease-out),box-shadow .2s;-webkit-tap-highlight-color:transparent}
   .row:active{scale:.985}
@@ -479,8 +494,11 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   .lfoot .go{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;line-height:20px;color:var(--mute);text-decoration:underline dotted 1.5px color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
   .lfoot .go:hover,.lfoot .go:focus-visible{color:var(--ink);text-decoration-color:currentColor}
   .lfoot .go .ext-i{flex:none;color:var(--faint)}
-  .toast a{box-sizing:border-box;display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--bg);text-decoration:none;white-space:nowrap;transition:background-color .15s}
+  .toast a{position:relative;margin-left:8px;box-sizing:border-box;display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:999px;font-weight:600;color:var(--bg);text-decoration:none;white-space:nowrap;transition:background-color .15s}
   .toast a:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
+/* ("tidy the spacing around the toast message") the message and the link are two things: a short hairline halfway between
+   them (12px each side), and the toast's ends even, 16px to the icon and 16px past the link */
+.toast button::before,.toast a::before{content:"";position:absolute;left:-2px;top:50%;width:1px;height:12px;translate:0 -50%;background:color-mix(in srgb,var(--bg) 28%,transparent);pointer-events:none}
   .toast a:focus-visible{outline:2px solid var(--bg);outline-offset:1px}
   .toast a[hidden]{display:none}
   .toast.toast:has(a:not([hidden])){padding-right:6px}
@@ -747,7 +765,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     const tray = ghost && pvBox.querySelector('.draft-tray'), tr = tray && tray.getBoundingClientRect();
     if (tray && tr.width) {
       const tg = tray.cloneNode(true); tg.querySelector('.pr-list').style.visibility = 'hidden';
-      Object.assign(tg.style, { position: 'fixed', zIndex: 8, margin: 0, boxSizing: 'border-box', left: tr.left + 'px', top: tr.top + 'px', width: tr.width + 'px', height: tr.height + 'px', pointerEvents: 'none', background: 'color-mix(in srgb,var(--wine-m) 11%,transparent)' });
+      Object.assign(tg.style, { position: 'fixed', zIndex: 8, margin: 0, boxSizing: 'border-box', left: tr.left + 'px', top: tr.top + 'px', width: tr.width + 'px', height: tr.height + 'px', pointerEvents: 'none', background: 'color-mix(in srgb,var(--ink) 4.5%,transparent)' });
       document.body.append(tg);
       tg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished.then(() => tg.remove(), () => tg.remove());
       setTimeout(() => tg.remove(), 800);
