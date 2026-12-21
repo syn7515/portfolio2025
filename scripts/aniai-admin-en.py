@@ -191,6 +191,11 @@ STRINGS = {
     '이 화면에서도 기사 링크 라벨이랑 미리보기 베이스라인 맞추고 싶은데, 기사 링크 살짝 낮추고 미리보기 살짝 올려서': 'line up the link label and the preview here too: the link a touch lower, the preview a touch higher',
     '토스트 문구 근처 스페이싱 좀 다듬어야겠다': 'tidy the spacing around the toast message',
     '세그먼트 컨트롤 아예 빼고 홈페이지 확인하기 버튼 기사 리스트 아래로': 'drop the segmented control and move the website link under the list',
+    '모바일에서 잠그기랑 홈페이지에서 확인하기 케밥 버튼으로 만들어서 GNB 상단에 넣자': 'on mobile, put Lock and See it on the website in a kebab button at the top of the header',
+    '모바일 카드의 화살표도 빼줘': 'drop the arrow on the mobile cards too',
+    '기사 열기 넣어 줘': 'add Open article',
+    '기사 열기': 'Open article',
+    '메뉴': 'Menu',
 }
 
 p = sys.argv[1]

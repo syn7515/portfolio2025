@@ -199,6 +199,30 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @keyframes row-land{0%,30%{background:var(--ph);box-shadow:-12px 0 var(--ph),12px 0 var(--ph)}}
 @keyframes row-in{from{opacity:0;translate:0 4px}}
 @media(prefers-reduced-motion:reduce){.row.landed>*{animation:none}}
+/* ("add Open article") the original article's link sits at the right end of the link label's line, in the edit sheet on the phone */
+.f-url{position:relative}
+.open-a{display:none}
+@media(max-width:600px){
+  .open-a:not([hidden]){display:block;position:absolute;top:0;right:0;line-height:20px;font-size:13px;color:var(--mute);text-decoration:underline dotted 1.5px;text-decoration-color:color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:2.5px}
+  .open-a:active{color:var(--ink)}
+}
+/* ("on mobile, put Lock and See it on the website in a kebab button at the top of the header") */
+.kb{display:none}
+@media(max-width:600px){
+  .top .relock,main p.lfoot{display:none!important}
+  .kb{display:block;position:relative;margin-left:auto;margin-right:-11.25px}
+  .kb-b{display:grid;place-content:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s,scale .16s var(--ease-out)}
+  .kb-b:active{scale:.94}
+  .kb-b[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+  .kb-m{position:absolute;top:calc(100% + 6px);right:0;z-index:40;min-width:196px;padding:6px;border-radius:12px;background:var(--bg);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent),0 12px 28px -12px rgb(9 9 11/.22);transform-origin:top right;animation:kb-in .2s var(--ease-out)}
+  .kb-m[hidden]{display:none}
+  .kb-m>*{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;height:44px;padding:0 12px;border-radius:8px;font-size:15px;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .kb-m>[hidden]{display:none}
+  .kb-m>*:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .kb-m>*:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+}
+@keyframes kb-in{from{opacity:0;scale:.96;translate:0 -4px}}
+@media(prefers-reduced-motion:reduce){.kb-m{animation:none}}
 /* list */
 /* (2026-12-21 "drop the segmented control and move the website link under the list") no filter on any width: the list always
    shows every article (the markup stays, hidden, so the list code still reads 'all'); the link to the website goes back
@@ -452,14 +476,15 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   .acts .btn.ghost{background:var(--bg)}
   .lh .seg{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
   .rows{border-top:0;display:grid;gap:8px}
-  .row{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "o" "x";gap:2px;padding:12px 16px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 1px 2px color-mix(in srgb,var(--wine) 4%,transparent);cursor:pointer;transition:scale .16s var(--ease-out),box-shadow .2s;-webkit-tap-highlight-color:transparent}
+  .row{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "o" "x";gap:2px;padding:14px 16px 12px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 1px 2px color-mix(in srgb,var(--wine) 4%,transparent);cursor:pointer;transition:scale .16s var(--ease-out),box-shadow .2s;-webkit-tap-highlight-color:transparent}
   .row:active{scale:.985}
   .row.on{background:var(--bg);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--wine) 45%,transparent)}
   .row.landed{animation-name:row-land-c}
   @keyframes row-land-c{0%,30%{background:color-mix(in srgb,var(--wine-m) 16%,var(--bg))}}
   .r-t{font-size:16px;line-height:23px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty}
   .r-t a{display:inline;pointer-events:none}.r-t .tt{overflow:visible}
-  .r-t a .ext-i{display:inline-block;box-sizing:content-box;vertical-align:middle;pointer-events:auto;padding:8px;margin:-10px -8px -8px -2px}
+  /* ("drop the arrow on the mobile cards too") no ↗ on the phone cards either: the whole card opens the edit sheet */
+  .r-t a .ext-i{display:none}
   .r-o{font-size:13.5px}
   .r-a{display:none}
   .acts #cancel{display:none}
@@ -537,6 +562,8 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     <a class="logo" href="index.html" aria-label="Aniai home"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
     <span class="nm">Press</span>
     <button class="relock" id="relock" type="button" aria-label="Lock" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.75h7a2 2 0 0 1 2 2v3.75a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V8.75a2 2 0 0 1 2-2zM8 9.45a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4z" fill="currentColor" stroke="none" fill-rule="evenodd"/><path class="sk" d="M5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25" pathLength="100"/></svg></button>
+    <div class="kb" id="kb"><button class="kb-b" id="kb-b" type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="kb-m"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><circle cx="3.75" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="14.25" cy="9" r="1.5"/></svg></button>
+      <div class="kb-m" id="kb-m" role="menu" hidden><a role="menuitem" href="company.html#press" target="_blank" rel="noopener">See it on the website<span class="sr"> (opens in a new tab)</span></a><button role="menuitem" type="button" id="kb-lock" hidden>Lock</button></div></div>
   </div>
 </header>
 
@@ -548,7 +575,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
       <div class="sh-h"><h1 id="f-h">Add an article</h1><span class="sh-n" id="sh-n" aria-live="polite" hidden></span><button class="sh-x" id="sh-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></div>
       <form id="f" novalidate autocomplete="off">
         <fieldset class="fs" id="fs">
-          <label class="f" data-s="1"><span class="fl">Article link</span><input name="url" type="url" inputmode="url" placeholder="https://" required spellcheck="false" aria-describedby="auto"></label>
+          <div class="f-url"><label class="f" data-s="1"><span class="fl">Article link</span><input name="url" type="url" inputmode="url" placeholder="https://" required spellcheck="false" aria-describedby="auto"></label><a class="open-a" id="open-a" href="#" target="_blank" rel="noopener" hidden>Open article<span class="sr"> (opens in a new tab)</span></a></div>
           <p class="auto" id="auto" role="status" data-s="1" hidden></p>
           <label class="f" data-s="2"><span class="fl">Outlet</span><input name="outlet" required placeholder="e.g. TechCrunch"></label>
           <label class="f" data-s="3"><span class="fl">Headline</span><textarea name="headline" rows="2" required placeholder="As it appears in the article"></textarea></label>
@@ -933,6 +960,14 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     if (!busy) setBusy(false);
   };
   rl.addEventListener('click', () => { sessionStorage.removeItem('aniai-press-ok'); showUnlock() });
+  // ("on mobile, put Lock and See it on the website in a kebab button at the top of the header") on the phone both live in a ⋮ menu at the header's right end
+  const kbB = $('#kb-b'), kbM = $('#kb-m'), kbL = $('#kb-lock');
+  function kbSet(o) { kbM.hidden = !o; kbB.setAttribute('aria-expanded', o ? 'true' : 'false') }
+  kbB.addEventListener('click', e => { e.stopPropagation(); kbL.hidden = rl.hidden; kbSet(kbM.hidden) });
+  kbM.addEventListener('click', () => kbSet(false));
+  kbL.addEventListener('click', () => rl.click());
+  document.addEventListener('click', e => { if (!kbM.hidden && !e.target.closest('#kb')) kbSet(false) });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !kbM.hidden) { kbSet(false); kbB.focus() } });
   function needPw() { showUnlock(); ue.textContent = 'Unlock with the password first.'; bx[0].focus() }
   // no way out but the right code (or the link back): Esc is refused, and a forced close reopens
   ub.addEventListener('cancel', e => e.preventDefault());
@@ -1011,9 +1046,13 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     [F.url, F.outlet, F.headline].forEach(x => x.setCustomValidity(''));
     F.date.value = today();
     head.textContent = 'Add an article'; cancel.hidden = true; del.hidden = true; showErr('');
-    setBusy(false); preview(); renderList(); closeSheet();
+    setBusy(false); preview(); renderList(); closeSheet(); syncOpen();
   }
   cancel.addEventListener('click', reset);
+  // ("add Open article") on the phone a card opens the edit sheet, so the original article opens from there, beside the link label
+  const openA = $('#open-a');
+  function syncOpen() { const u = editing && F.url.value.trim(); openA.hidden = !u; if (u) openA.href = u }
+  F.url.addEventListener('input', syncOpen);
   del.addEventListener('click', () => { if (editing) remove(editing) });
 
   function edit(id) {
@@ -1024,7 +1063,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     clearTimeout(metaTimer); if (metaCtl) { metaCtl.abort(); metaCtl = null } metaFor = it.url; idle();
     F.show.value = it.lang || 'ko';
     head.textContent = 'Edit article'; cancel.hidden = false; del.hidden = false; f.classList.remove('tried'); showErr('');
-    setBusy(false); preview(); renderList();
+    setBusy(false); preview(); renderList(); syncOpen();
     if (!openSheet(F.headline)) F.headline.focus({ preventScroll: true });
   }
 
