@@ -50,7 +50,9 @@ main{padding-block:clamp(20px,2.2vw,28px) 120px}
 .st[hidden]{display:none}
 /* the frame's rules (under the header, the centre divider, the header's own divider) are in the wine tone, --rule; the
    list's rules stay the neutral grey (2026-12-21 "the lines between articles back to grey") */
-body.adm{--gap:clamp(48px,7vw,104px);--rule:color-mix(in srgb,var(--wine-m) 30%,var(--bg))}
+body.adm{--gap:clamp(48px,7vw,104px);--rule:var(--line)}
+/* ...only where the wine side panel shows: on one column there is none, and the header's rules are grey too (2026-12-21) */
+@media(min-width:961px){body.adm{--rule:color-mix(in srgb,var(--wine-m) 30%,var(--bg))}}
 .grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:var(--gap);align-items:start}
 /* the two halves told apart (2026-12-19 "the two halves set clearly apart, by a line or a surface", "the page kept open rather than the form
    boxed", "a line up to the header", "a light tint too"): the form's side of the page, from the window's left edge to the middle
@@ -119,6 +121,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .acts .btn{height:42px;font-size:15px;border-radius:8px}
 .acts #save{flex:1}
 .acts .btn[hidden]{display:none}
+.acts #prev{flex:none;width:42px;padding:0;display:grid;place-content:center}.acts #prev[hidden]{display:none}
 .btn:disabled{opacity:.4;cursor:default;transform:none}
 /* (2026-12-21) the save button wakes once the link, outlet, headline and date are all in */
 .acts #save:disabled:not([aria-busy=true]){opacity:1;background:color-mix(in srgb,var(--wine) 12%,var(--bg));color:var(--mute)}
@@ -282,15 +285,25 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
 @media(max-width:600px){
   .lh{gap:14px 12px;margin-bottom:16px}
   .lh .seg{flex-basis:100%;order:2;margin-left:0;padding:3px;border-radius:10px}
-  .lh .add{margin-left:auto}
+  /* (2026-12-21) on a phone the add button is the page's call to action: a full-width bar pinned to the bottom, over a fade of
+     the page colour. The list heading is left to screen readers, the filter says what the list is */
+  .lh h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .lh .add{position:fixed;z-index:5;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));justify-content:center;gap:8px;height:52px;margin:0;padding:0 20px;border-radius:12px;font-size:16px;font-weight:560;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--wine) 55%,transparent)}
+  .lh .add svg{width:16px;height:16px}
+  .lh::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 44px);pointer-events:none;background:linear-gradient(to top,var(--bg) 0,var(--bg) 46%,color-mix(in srgb,var(--bg) 82%,transparent) 62%,color-mix(in srgb,var(--bg) 46%,transparent) 78%,color-mix(in srgb,var(--bg) 14%,transparent) 91%,transparent)}
+  main{padding-bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 96px)}
+  .dock{z-index:6;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 10px)}
+  main .lfoot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  main .empty:not([hidden])~.lfoot{display:flex;justify-content:center;margin-top:0}main .empty:not([hidden])~.lfoot .go{display:none}
+  main .lfoot .relock{margin:-4px -2px;font-size:13.5px}
   .lh .seg label{flex:1}
   .lh .seg span{height:36px;padding:0 8px;border-radius:7px;font-size:14px}
-  .add{height:36px;font-size:14.5px}
   .f{margin-bottom:16px}
   .f input,.sel select{height:46px;border-radius:8px}
   .f textarea{min-height:76px;padding:11px 12px;border-radius:8px}
   .hint{margin-top:-8px}
   .acts .btn{height:48px;font-size:16px;border-radius:10px}
+  .acts #prev{width:48px}
   .row{column-gap:8px;padding:18px 0}
   .r-t{font-size:15.5px}
   .r-a{gap:0;margin:-7px -10px -7px 0}
@@ -298,9 +311,8 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   .empty{font-size:14.5px}
   /* the toast on one line, and above the status note when that is showing */
   .toast{white-space:nowrap;max-width:calc(100vw - 24px);box-sizing:border-box}
-  body:has(.st:not([hidden])) .toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px)}
-  body:has(.relock:not([hidden])) .toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 40px)}
-  body:has(.st:not([hidden])):has(.relock:not([hidden])) .toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 104px)}
+  .toast{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 12px)}
+  body:has(.st:not([hidden])) .toast{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 80px)}
 }
   /* (2026-12-19 "the lock as a modal, a one-time-code field") the lock is a modal over the page: four one-digit boxes, checked as soon as the fourth
      is in. The modal makes the page behind inert; it cannot be dismissed while locked */
@@ -375,7 +387,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
           <p class="hint" data-s="4">Articles in Korean can’t go on the English page.</p>
           <p class="err" id="err" role="alert" hidden></p>
           <div class="acts">
-            <button class="btn ghost" type="button" id="prev" hidden>Back</button>
+            <button class="btn ghost" type="button" id="prev" aria-label="Back" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.75 4.25L6 9l4.75 4.75"/></svg></button>
             <button class="btn" type="button" id="next" hidden>Next</button>
             <button class="btn" type="submit" id="save">Add</button>
             <button class="btn ghost" type="button" id="cancel" hidden>Cancel</button>
@@ -721,6 +733,9 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   const unlocked = () => !PW_H || sessionStorage.getItem('aniai-press-ok') === '1';
   const ub = document.getElementById('unlock'), otp = document.getElementById('otp'), ue = document.getElementById('ul-e');
   const bx = [...otp.querySelectorAll('input')], rl = document.getElementById('relock');
+  // on a phone the bottom edge belongs to the add bar, so "lock again" sits at the end of the list instead of in the dock
+  const mqRl = matchMedia('(max-width:600px)'), putRl = () => (mqRl.matches ? document.querySelector('.lfoot') : document.getElementById('dock')).append(rl);
+  putRl(); mqRl.addEventListener('change', putRl);
   const wipe = () => { bx.forEach(b => b.value = ''); otp.classList.remove('err', 'busy') };
   // locked: the modal is up (the page behind is inert by the modal itself) and the save label says what is needed
   const showUnlock = () => {
