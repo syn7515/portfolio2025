@@ -23,7 +23,7 @@
     press    two windows, the company page's in front of the admin's corner: the press admin (admin.html, 1120×690, so its Add button is on screen; its UI in English in the copy) and the
              company page's press section (company.html, 600 wide). An article link pasted, the outlet read from it, the
              headline and date filled in (the card being written rises at the head of the admin's list as soon as the
-             form is in use: the admin's own), English picked from the menu, Add: the admin folds the card into its new
+             form is in use: the admin's own), English pressed on the two-button toggle, Add: the admin folds the card into its new
              row (its own motion), and the article comes in at the top of the company page's press (both read the
              copy's localStorage stand-in, which tells the other page through the storage event). The articles are set
              back to three real ones before each take; the admin opens unlocked (its lock is not part of the take,
@@ -428,11 +428,10 @@ const TAKES = {
     await wait(300);
     F.date.value = PRESS_ADD.date; F.date.dispatchEvent(new win.Event('input', { bubbles: true }));
     await wait(500);
-    // the page it goes on: a menu (2026-12-19), picked the way a hand would, its list being the browser's own
-    await moveTo(F.show, 600, -boxOf(F.show).r.width * 0.2); await wait(200); await press(F.show); focus(F.show);
-    await wait(500);
-    F.show.value = 'en';
-    for (const t of ['input', 'change']) F.show.dispatchEvent(new win.Event(t, { bubbles: true }));
+    // the page it goes on: two joined toggle buttons, Korean | English, neither on to begin with (2026-12-21); the card
+    // presses English, without which the admin won't save
+    const enB = doc.querySelector('#show-b .tg[data-l="en"]');
+    await moveTo(enB, 600); await wait(200); await press(enB);
     focus(null);
     await wait(1600);
     const save = doc.getElementById('save');

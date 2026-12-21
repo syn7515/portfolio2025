@@ -196,7 +196,7 @@ html .kitchen .copy p.ko-line.sr{position:absolute;left:0;top:0;translate:none;s
 /* (2026-12-16 "두 텍스트 사이즈가 너무 차이나는 뷰포인트 없었으면") the lede follows the title instead of its own curve: title / lede stays
    about 2.5 everywhere (was 2.3-3.0 - the gap was widest on phones and tablets, where the title stacks in three lines) */
 html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}html[data-wide] .kitchen .copy .lede{font-size:clamp(17px,calc(var(--title-size) / 2.1),31px)}/* (same day "보낸 화면도 이미 차이가 큼") ratio ~2.1: title a step down, lede up */
-@media(max-width:820px){html[data-wide] .kitchen .copy{--title-size:min(10.6vw,8svh,52px)}html[data-wide] .kitchen .copy .lede{font-size:clamp(15px,min(calc(var(--title-size) / 2.05),5vw),26px)}}/* phones: the three-line title a step smaller (13.4vw -> 11.6vw) and the lede a step larger, capped at 4.7vw so each sentence keeps its line */
+@media(max-width:820px){html[data-wide] .kitchen .copy{--title-size:min(8.8vw,6.8svh,40px)}html[data-wide] .kitchen .copy h1{line-height:1.08}html[data-wide] .kitchen h1 .narrow{display:none}html[data-wide] .kitchen .copy .lede{font-size:clamp(15px,min(calc(var(--title-size) / 2.3),5vw),26px)}}/* phones: the three-line title a step smaller (13.4vw -> 11.6vw) and the lede a step larger, capped at 4.7vw so each sentence keeps its line */
 </style>
 <script defer src="js/home-kitchen.js?v=14bb332e"></script>
 </head>

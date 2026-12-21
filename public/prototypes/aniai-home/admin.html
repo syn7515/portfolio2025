@@ -92,6 +92,14 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .seg label:active span{scale:.97}
 .seg input:checked+span{background:var(--bg);color:var(--ink);box-shadow:var(--in-sh)}
 .seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
+/* (2026-12-21 "slide on click") the chosen tab's white plate is one element that slides between the tabs (script below sets
+   its place); without the script each tab keeps its own plate */
+.seg.sl{position:relative}
+.seg.sl span{position:relative;z-index:1}
+.seg.sl input:checked+span{background:none;box-shadow:none}
+.seg-th{position:absolute;z-index:0;top:0;left:0;width:var(--w);height:var(--h);translate:var(--x) var(--y);border-radius:var(--r,6px);background:var(--bg);box-shadow:var(--in-sh);pointer-events:none}
+.seg.sl.go .seg-th{transition:translate .32s var(--ease-out),width .32s var(--ease-out)}
+@media(prefers-reduced-motion:reduce){.seg.sl.go .seg-th{transition:none}}
 @media(hover:hover) and (pointer:fine){.seg label:hover input:not(:checked)+span{color:var(--ink)}}
 /* the counts in the label's own weight and colour, a step quieter (2026-12-21 "the counts’ weight and colour"): bold in a
    cooler grey they read as a separate badge */
@@ -104,6 +112,24 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .sel select:focus{box-shadow:var(--in-focus)}
 .sel svg{position:absolute;right:12px;top:50%;translate:0 -50%;color:var(--mute);pointer-events:none}
 @media(pointer:coarse){.sel select{font-size:16px}}
+/* (2026-12-21 "a button group, more than one on") which screens show the article: two toggle buttons, either or both, never neither */
+.tgs{--tl:var(--in-ring);display:flex;gap:0;border-radius:6px;box-shadow:0 0 0 1px var(--tl),0 2px 4px color-mix(in srgb,var(--sh) 7%,transparent),0 1px 1.5px color-mix(in srgb,var(--sh) 5%,transparent);transition:background-color .15s,box-shadow .15s}
+/* ("the middle line and the outline should not differ") the outline and the middle line are one colour, drawn once by the group: the
+   outline as its ring, the middle line as its ground showing through a 1px gap. With a half on, both take the deeper wine */
+.tgs:has(.tg[aria-pressed=true]){--tl:color-mix(in srgb,var(--wine) 22%,transparent)}
+/* ("no line needed where the halves differ") the middle line is there only between two halves of the same fill (both off, both on), in the
+   outline's colour: an on half beside an off one is already parted by the fills;
+   it is drawn inside the second half, so nothing moves when it comes and goes */
+.tg[aria-pressed=true]+.tg[aria-pressed=true],.tg[aria-pressed=false]+.tg[aria-pressed=false]{box-shadow:inset 1px 0 0 var(--tl)}
+.tg{flex:1;display:flex;align-items:center;justify-content:center;gap:0;box-sizing:border-box;height:40px;padding:0 10px;border:0;border-radius:6px;background:var(--bg);box-shadow:none;color:var(--mute);font:15px/1 var(--body);white-space:nowrap;cursor:pointer;transition:background-color .15s,color .15s,box-shadow .15s,scale .16s var(--ease-out);-webkit-tap-highlight-color:transparent}
+.tg[aria-pressed=true]{background:color-mix(in srgb,var(--wine-m) 16%,var(--bg));color:var(--wine)}
+/* ("Korean and English joined as one") one joined control: the two halves share the middle line, only the outer corners are round */
+.tg{position:relative}
+.tg:first-child{border-radius:6px 0 0 6px}.tg:last-child{border-radius:0 6px 6px 0}
+.tg[aria-pressed=true]{z-index:1}.tg:focus-visible{z-index:2}
+.tg:active{scale:1;opacity:.75}
+.tg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(pointer:coarse){.tg{font-size:16px}}
 .hint{margin:-6px 0 14px;font-size:12.5px;color:var(--faint)}
 .hint[hidden]{display:none}
 /* what the server read from the link */
@@ -121,10 +147,11 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .acts .btn{height:42px;font-size:15px;border-radius:8px}
 .acts #save{flex:1}
 .acts .btn[hidden]{display:none}
+.acts #del{display:none}
 .acts #prev{flex:none;width:42px;padding:0;display:grid;place-content:center}.acts #prev[hidden]{display:none}
 .btn:disabled{opacity:.4;cursor:default;transform:none}
 /* (2026-12-21) the save button wakes once the link, outlet, headline and date are all in */
-.acts #save:disabled:not([aria-busy=true]){opacity:1;background:color-mix(in srgb,var(--wine) 12%,var(--bg));color:var(--mute)}
+.acts #save:disabled:not([aria-busy=true]){opacity:1;background:color-mix(in srgb,var(--wine) 9%,var(--bg));color:color-mix(in srgb,var(--wine) 30%,var(--bg))}
 /* preview: the company page card at the head of the list (2026-12-19 "a transition only while the article form is being filled" + "the list
    left as it is"). Closed while the form is idle; when the form is being filled the slot opens, as wide as the list and one
    fixed height, and the list glides down under it, untouched. On save the card closes down into its row */
@@ -172,6 +199,10 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
    to its edge while 'All' had room to spare (2026-12-19 "too little room beside English 3") */
 .lh .seg{flex:none}.lh .seg label{flex:none}.lh .seg span{height:30px;padding:0 12px;font-size:13.5px}
 .lh{margin-bottom:20px}
+.none .lh h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.none .lh .seg{display:none}
+.none .lh .add{margin-left:auto}
+@media(min-width:961px){.none .lh{margin-bottom:0}.none .draft:has(~.empty:not([hidden])){top:0}}
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 /* a row (2026-12-19 "the rows’ hierarchy is hard to read"): the headline first, the row's buttons beside it, and under it
    one quiet line, the outlet and date with the page it's on. The date was in the ink and the tag outlined, so the line
@@ -237,7 +268,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .sh-n{margin-left:auto;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}.sh-n[hidden]{display:none}
 .s-off{display:none!important}
 .acts #next{flex:1;background:var(--wine)}
-.acts #next:disabled{opacity:1;background:color-mix(in srgb,var(--wine) 12%,var(--bg));color:var(--mute)}
+.acts #next:disabled{opacity:1;background:color-mix(in srgb,var(--wine) 9%,var(--bg));color:color-mix(in srgb,var(--wine) 30%,var(--bg))}
 form.steps{display:flex;flex-direction:column;min-height:214px}
 form.steps .fs{display:contents}
 form.steps .acts{margin-top:auto;padding-top:16px}
@@ -290,24 +321,43 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   .lh h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .lh .add{position:fixed;z-index:5;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));justify-content:center;gap:8px;height:52px;margin:0;padding:0 20px;border-radius:12px;font-size:16px;font-weight:560;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--wine) 55%,transparent)}
   .lh .add svg{width:16px;height:16px}
-  .lh::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 44px);pointer-events:none;background:linear-gradient(to top,var(--bg) 0,var(--bg) 46%,color-mix(in srgb,var(--bg) 82%,transparent) 62%,color-mix(in srgb,var(--bg) 46%,transparent) 78%,color-mix(in srgb,var(--bg) 14%,transparent) 91%,transparent)}
+  .lh::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 44px);pointer-events:none;background:linear-gradient(to top,var(--page) 0,var(--page) 46%,color-mix(in srgb,var(--page) 82%,transparent) 62%,color-mix(in srgb,var(--page) 46%,transparent) 78%,color-mix(in srgb,var(--page) 14%,transparent) 91%,transparent)}
   main{padding-bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 96px)}
   .dock{z-index:6;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 10px)}
-  main .lfoot{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  main .lfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:16px;margin-top:14px}
   main .empty:not([hidden])~.lfoot{display:flex;justify-content:center;margin-top:0}main .empty:not([hidden])~.lfoot .go{display:none}
   main .lfoot .relock{margin:-4px -2px;font-size:13.5px}
   .lh .seg label{flex:1}
-  .lh .seg span{height:36px;padding:0 8px;border-radius:7px;font-size:14px}
+  .lh .seg span{height:30px;padding:0 8px;border-radius:7px;font-size:14px}
   .f{margin-bottom:16px}
   .f input,.sel select{height:46px;border-radius:8px}
+  .tgs{border-radius:8px}.tg{height:46px}.tg:first-child{border-radius:8px 0 0 8px}.tg:last-child{border-radius:0 8px 8px 0}
   .f textarea{min-height:76px;padding:11px 12px;border-radius:8px}
   .hint{margin-top:-8px}
   .acts .btn{height:48px;font-size:16px;border-radius:10px}
   .acts #prev{width:48px}
-  .row{column-gap:8px;padding:18px 0}
-  .r-t{font-size:15.5px}
-  .r-a{gap:0;margin:-7px -10px -7px 0}
-  .r-a button{height:36px;padding:0 10px;font-size:14px}
+  /* (2026-12-21) a phone's page: a pale wine ground with each article on a white card. A card is one tap target that opens the
+     edit sheet (Delete is in the sheet); only the ↗ still opens the article. The headline has the card's width and two lines */
+  html:has(body.adm){background:color-mix(in srgb,var(--wine-m) 8%,var(--bg))}
+  body.adm{--page:color-mix(in srgb,var(--wine-m) 8%,var(--bg));--rule:color-mix(in srgb,var(--wine-m) 26%,var(--bg));background:var(--page)}
+  .top{background:var(--page)}
+  /* the sheet takes the page's wine ground too, so its fields read as white boxes like the cards */
+  .side{background:var(--page)}
+  .acts .btn.ghost{background:var(--bg)}
+  .lh .seg{background:color-mix(in srgb,var(--wine-m) 17%,var(--bg))}
+  .rows{border-top:0;display:grid;gap:8px}
+  .row{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "o" "x";gap:2px;padding:12px 16px;border:0;border-radius:12px;background:var(--bg);box-shadow:0 1px 2px color-mix(in srgb,var(--wine) 4%,transparent);cursor:pointer;transition:scale .16s var(--ease-out),box-shadow .2s;-webkit-tap-highlight-color:transparent}
+  .row:active{scale:.985}
+  .row.on{background:var(--bg);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--wine) 45%,transparent)}
+  .row.landed{animation-name:row-land-c}
+  @keyframes row-land-c{0%,30%{background:color-mix(in srgb,var(--wine-m) 16%,var(--bg))}}
+  .r-t{font-size:16px;line-height:23px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty}
+  .r-t a{display:inline;pointer-events:none}.r-t .tt{overflow:visible}
+  .r-t a .ext-i{display:inline-block;box-sizing:content-box;vertical-align:middle;pointer-events:auto;padding:8px;margin:-10px -8px -8px -2px}
+  .r-o{font-size:13.5px}
+  .r-a{display:none}
+  .acts #cancel{display:none}
+  .acts #del:not([hidden]){display:inline-flex;order:-1;flex:none;padding-inline:18px;color:var(--wine)}
   .empty{font-size:14.5px}
   /* the toast on one line, and above the status note when that is showing */
   .toast{white-space:nowrap;max-width:calc(100vw - 24px);box-sizing:border-box}
@@ -382,15 +432,15 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
                select beside the date, so the form keeps one rhythm and loses two rows -->
           <div class="f2" data-s="4">
             <label class="f"><span class="fl">Date</span><input name="date" type="date" required></label>
-            <label class="f"><span class="fl">Show on</span><span class="sel"><select name="show"><option value="ko" selected>Korean</option><option value="en">English</option><option value="both">Both</option></select><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></span></label>
+            <div class="f" role="group" aria-labelledby="show-l"><span class="fl" id="show-l">Show on</span><input type="hidden" name="show" value=""><span class="tgs" id="show-b"><button type="button" class="tg" data-l="ko" aria-pressed="false">Korean</button><button type="button" class="tg" data-l="en" aria-pressed="false">English</button></span></div>
           </div>
-          <p class="hint" data-s="4">Articles in Korean can’t go on the English page.</p>
           <p class="err" id="err" role="alert" hidden></p>
           <div class="acts">
             <button class="btn ghost" type="button" id="prev" aria-label="Back" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.75 4.25L6 9l4.75 4.75"/></svg></button>
             <button class="btn" type="button" id="next" hidden>Next</button>
             <button class="btn" type="submit" id="save">Add</button>
             <button class="btn ghost" type="button" id="cancel" hidden>Cancel</button>
+            <button class="btn ghost" type="button" id="del" hidden>Delete</button>
           </div>
         </fieldset>
       </form>
@@ -437,7 +487,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
 {
   const P = window.AniaiPress;
   const $ = s => document.querySelector(s);
-  const f = $('#f'), F = f.elements, fs = $('#fs'), st = $('#st'), err = $('#err'), save = $('#save'), cancel = $('#cancel');
+  const f = $('#f'), F = f.elements, fs = $('#fs'), st = $('#st'), err = $('#err'), save = $('#save'), cancel = $('#cancel'), del = $('#del');
   const head = $('#f-h'), pv = $('#pv'), pvBox = $('#pv-box'), rowsEl = $('#rows'), empty = $('#empty');
   const EXT = '<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg>';
   // the page(s) a row is on, said in words after its date (2026-12-19 "B, good": rather than a chip)
@@ -532,20 +582,18 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   function check(v) {
     const badUrl = !!v.url && !/^https:\/\/[^\s/]+\.[^\s]+/.test(v.url);
     const dup = !!v.url && items.some(it => it.url === v.url && it.id !== editing);
-    const en = v.lang !== 'ko';
+    const en = v.lang === 'en' || v.lang === 'both';
     const koT = en && P.HANGUL.test(v.title), koO = en && P.HANGUL.test(v.outlet);
     F.url.setCustomValidity(badUrl || dup ? 'x' : '');
     F.headline.setCustomValidity(koT ? 'x' : '');
     F.outlet.setCustomValidity(koO ? 'x' : '');
-    if (!v.url || !v.outlet || !v.title || !v.date) return 'Fill in the empty fields.';
+    if (!v.url || !v.outlet || !v.title || !v.date || !v.lang) return 'Fill in the empty fields.';
     if (badUrl) return 'The article link has to start with https://.';
     if (dup) return 'This article is already in the list. Edit it there.';
     if (koT || koO) return 'The English page can’t show Korean. Show it on ‘Korean’, or use the English outlet and headline.';
     return '';
   }
-  const hint = document.querySelector('.hint');
-  // the Korean-on-English error repeats the hint under the switch, so the hint steps aside while it shows
-  const showErr = m => { err.textContent = m; err.hidden = !m; hint.hidden = m.startsWith('The English page can') };
+  const showErr = m => { err.textContent = m; err.hidden = !m };
 
   // which place the card takes on a language's page (newest first; a tie goes to the card being written)
   const place = (v, l) => 1 + P.forLang(items, l).filter(it => it.id !== editing && it.date > v.date).length;
@@ -555,7 +603,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     return v.lang === 'both' ? one('ko', 'Korean') + ' / ' + one('en', 'English') : one(v.lang === 'en' ? 'en' : 'ko', v.lang === 'en' ? 'English' : 'Korean');
   };
   function preview() {
-    wake();
+    wake(); syncShow();
     const v = val();
     const li = P.card({ url: v.url, outlet: v.outlet || 'Outlet', title: v.title || 'The headline goes here', date: v.date || '' });
     if (!v.outlet) li.querySelector('.pr-o').classList.add('ph');
@@ -569,7 +617,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   let landing = false;
   function slot() {
     if (landing) return;
-    const open = !!(editing || F.url.value.trim() || F.outlet.value.trim() || F.headline.value.trim() || f.contains(document.activeElement));
+    const open = !!(editing || F.url.value.trim() || F.outlet.value.trim() || F.headline.value.trim() || (document.hasFocus() && f.contains(document.activeElement)));
     pvBox.classList.remove('snap'); pvBox.classList.toggle('open', open); pvBox.inert = true;
   }
   f.addEventListener('focusin', slot); f.addEventListener('focusout', () => setTimeout(slot, 0));
@@ -706,7 +754,15 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   F.url.addEventListener('blur', readSoon);
   F.headline.addEventListener('input', () => { F.headline.dataset.auto = '' });
   F.date.addEventListener('input', () => { F.date.dataset.auto = '' });
-  F.show.addEventListener('change', () => { f.dataset.langAuto = '' });
+  // the two screen buttons write ko / en / both into the hidden field; none is on to begin with, and one must be on to save
+  const showB = [...document.querySelectorAll('#show-b .tg')];
+  function syncShow() { const v = F.show.value; document.querySelectorAll('#show-b .tg').forEach(x => x.setAttribute('aria-pressed', v === 'both' || v === x.dataset.l)) }
+  showB.forEach(x => x.addEventListener('click', () => {
+    const on = new Set(showB.filter(y => y.getAttribute('aria-pressed') === 'true').map(y => y.dataset.l));
+    on.has(x.dataset.l) ? on.delete(x.dataset.l) : on.add(x.dataset.l);
+    F.show.value = on.size === 2 ? 'both' : [...on][0] || ''; f.dataset.langAuto = '';
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+  }));
   if (META) fetch(META, { headers: { accept: 'application/json' } })
     .then(r => r.ok ? r.json() : null)
     .then(j => { if (j && j.service === 'press-meta') { metaOn = true; if (!editing && canWrite) { idle(); readSoon() } } })
@@ -715,7 +771,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   f.addEventListener('change', () => { wake(); preview(); if (f.classList.contains('tried')) showErr(check(val())) });
   f.addEventListener('keydown', e => { if (e.key === 'Escape' && editing) { e.preventDefault(); reset() } });
 
-  const filled = () => !!(F.url.value.trim() && F.outlet.value.trim() && F.headline.value.trim() && F.date.value);
+  const filled = () => !!(F.url.value.trim() && F.outlet.value.trim() && F.headline.value.trim() && F.date.value && F.show.value);
   const wake = () => { save.disabled = busy || !canWrite || !filled(); syncSteps() };
   function setBusy(on) { busy = on; save.disabled = on || !canWrite || !filled(); save.setAttribute('aria-busy', on); save.textContent = on ? 'Saving…' : !unlocked() ? (editing ? 'Unlock to save' : 'Unlock to add') : editing ? 'Save' : 'Add' }
 
@@ -816,14 +872,15 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
 
   function reset() {
     editing = null; step = 1;
-    f.reset(); f.classList.remove('tried'); F.outlet.dataset.auto = ''; F.headline.dataset.auto = ''; F.date.dataset.auto = '1'; f.dataset.langAuto = '1';
+    f.reset(); F.show.value = ''; f.classList.remove('tried'); F.outlet.dataset.auto = ''; F.headline.dataset.auto = ''; F.date.dataset.auto = '1'; f.dataset.langAuto = '1';
     clearTimeout(metaTimer); if (metaCtl) { metaCtl.abort(); metaCtl = null } metaFor = ''; idle();
     [F.url, F.outlet, F.headline].forEach(x => x.setCustomValidity(''));
     F.date.value = today();
-    head.textContent = 'Add an article'; cancel.hidden = true; showErr('');
+    head.textContent = 'Add an article'; cancel.hidden = true; del.hidden = true; showErr('');
     setBusy(false); preview(); renderList(); closeSheet();
   }
   cancel.addEventListener('click', reset);
+  del.addEventListener('click', () => { if (editing) remove(editing) });
 
   function edit(id) {
     const it = items.find(x => x.id === id); if (!it) return;
@@ -832,7 +889,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     F.headline.dataset.auto = ''; F.date.dataset.auto = ''; f.dataset.langAuto = '';
     clearTimeout(metaTimer); if (metaCtl) { metaCtl.abort(); metaCtl = null } metaFor = it.url; idle();
     F.show.value = it.lang || 'ko';
-    head.textContent = 'Edit article'; cancel.hidden = false; f.classList.remove('tried'); showErr('');
+    head.textContent = 'Edit article'; cancel.hidden = false; del.hidden = false; f.classList.remove('tried'); showErr('');
     setBusy(false); preview(); renderList();
     if (!openSheet(F.headline)) F.headline.focus({ preventScroll: true });
   }
@@ -893,17 +950,35 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     });
     rowsEl.replaceChildren(...out);
     if (fid && fact) { const b = rowsEl.querySelector(`.row[data-id="${CSS.escape(fid)}"] [data-act="${fact}"]`); if (b) b.focus({ preventScroll: true }) }
+    // no articles at all: nothing to filter and nothing to head, so the filter and the list's label step aside
+    const none = loaded && !items.length; rowsEl.closest('section').classList.toggle('none', none);
+    if (none && filter !== 'all') { filter = 'all'; const r0 = document.querySelector('input[name=flt][value=all]'); r0.checked = true; r0.dispatchEvent(new Event('change', { bubbles: true })); return }
     empty.hidden = loaded ? view.length > 0 : false;
     if (loaded && !view.length) empty.textContent = items.length
       ? (filter === 'en' ? 'Nothing on the English page yet.\nIt shows placeholder cards for now.' : 'Nothing on the Korean page yet.\nIt shows placeholder cards for now.')
       : 'No articles yet.\nThe website shows placeholder cards for now.';
   }
   rowsEl.addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const b = e.target.closest('button[data-act]');
+    // on a phone the whole card opens the edit sheet (the ↗ link aside)
+    if (!b) { const r = e.target.closest('.row'); if (r && !e.target.closest('a') && matchMedia('(max-width:600px)').matches) edit(r.dataset.id); return }
     const id = b.closest('.row').dataset.id;
     b.dataset.act === 'edit' ? edit(id) : remove(id);
   });
   document.querySelectorAll('input[name=flt]').forEach(r => r.addEventListener('change', () => { filter = r.value; renderList() }));
+  // the filter's sliding plate: placed under the checked tab, and placed again whenever a tab changes size
+  document.querySelectorAll('.seg').forEach(seg => {
+    const th = document.createElement('i'); th.className = 'seg-th'; th.setAttribute('aria-hidden', 'true'); seg.prepend(th); seg.classList.add('sl');
+    const put = () => {
+      const sp = seg.querySelector('input:checked+span'); if (!sp || !sp.offsetWidth) return;
+      const a = seg.getBoundingClientRect(), b = sp.getBoundingClientRect(), st = th.style;
+      st.setProperty('--x', (b.left - a.left) + 'px'); st.setProperty('--y', (b.top - a.top) + 'px');
+      st.setProperty('--w', b.width + 'px'); st.setProperty('--h', b.height + 'px'); st.setProperty('--r', getComputedStyle(sp).borderRadius);
+    };
+    put(); requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.add('go')));
+    seg.addEventListener('change', put);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(put); ro.observe(seg); seg.querySelectorAll('span').forEach(x => ro.observe(x)) }
+  });
   // a drag's selection kept to the half it began in: the press decides, before any selection starts
   const halves = [...document.querySelectorAll('.grid > section')];
   document.addEventListener('pointerdown', e => {
