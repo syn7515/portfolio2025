@@ -179,6 +179,12 @@ STRINGS = {
     "'전체' 라벨이랑 같은 선에서 시작하도록 텍스트만 들여써 줘": 'indent just the text so it starts on the same line as ‘All’',
     '밑줄 생겼으니까 제목이랑 하단 디스크립션 사이 갭 살짝 키워 줘': 'now there’s an underline, a little more room between the title and the line below',
     '수정/삭제 호버 시 스크림 말고 텍스트 색, 사이에 디바이더, 간격 살짝 타이트하게': 'edit/delete: text colour on hover, not a plate; a divider between; a touch tighter',
+    '기사 링크랑 미리보기 베이스라인 맞춰 줘': 'line the preview up with the link field’s baseline',
+    '추가했어요 뒤에 원 위에 체크 마크 마이크로 인터랙션': 'a check mark on a circle with a micro-interaction for ‘Added’',
+    '원은 면으로 깔아 줘': 'make the circle a filled disc',
+    '토스트는 와인색 말고 뉴트럴로': 'neutral for the toast, not wine',
+    '토스트에 동심원 아이콘': 'a concentric-circle icon on the toast',
+    '아이콘 마이크로 애니메이션도': 'and a micro-animation for the icon',
 }
 
 p = sys.argv[1]

@@ -53,7 +53,7 @@ main{padding-block:clamp(20px,2.2vw,28px) 120px}
 body.adm{--gap:clamp(48px,7vw,104px);--rule:var(--line)}
 /* ...only where the wine side panel shows: on one column there is none, and the header's rules are grey too (2026-12-21) */
 @media(min-width:961px){body.adm{--rule:color-mix(in srgb,var(--wine-m) 30%,var(--bg))}}
-.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:var(--gap);align-items:start}
+.grid{--side-w:368px;display:grid;grid-template-columns:minmax(0,var(--side-w)) minmax(0,1fr);gap:var(--gap);align-items:start}
 /* the two halves told apart (2026-12-19 "the two halves set clearly apart, by a line or a surface", "the page kept open rather than the form
    boxed", "a line up to the header", "a light tint too"): the form's side of the page, from the window's left edge to the middle
    of the gap and from the header down, softly tinted, its edge a line that meets the header's; no box round the form.
@@ -69,7 +69,7 @@ body.adm{--gap:clamp(48px,7vw,104px);--rule:var(--line)}
    when it’s pulled down past its top"): fixed, it stayed put while a pull past the top moved the page down, and showed above the header; on the
    page it moves with it, under the header (which covers its top) and down to the page's end, the page at least a
    window tall */
-@media(min-width:961px){body.adm{min-height:100vh}body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + 400px + var(--gap) / 2);background:color-mix(in srgb,var(--wine-m) 6%,var(--bg));border-right:1px solid var(--rule)}}
+@media(min-width:961px){body.adm{min-height:100vh}body.adm main{position:relative;z-index:1}body.adm::before{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc((100% - min(100%,1240px)) / 2 + max(5vw,16px) + var(--side-w,368px) + var(--gap) / 2);background:color-mix(in srgb,var(--wine-m) 6%,var(--bg));border-right:1px solid color-mix(in srgb,var(--wine-m) 11%,var(--bg))}}
 /* the two headings a step quieter (2026-12-19 "Add an article and Articles still louder than they need to be"): 16px at 500, a
    point over the rows' 15px headlines, their place at the head of each half doing the rest */
 h1,h2{font-size:16px;font-weight:500;letter-spacing:-.005em;line-height:34px;margin:0}
@@ -228,7 +228,8 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   /* ("indent just the text so it starts on the same line as ‘All’") each row's words start where the filter's first tab's words
      do (track 2px + tab 12px), the rules between rows still run edge to edge */
   .rows .row{padding-left:8px}
-  .none .lh h2{position:static;width:auto;height:auto;margin:0 0 28px;overflow:visible;clip-path:none;opacity:0}
+  /* ("line the preview up with the link field’s baseline") with no list the preview's label sits on the first form label's baseline */
+  .none .lh h2{position:static;width:auto;height:auto;margin:0 0 22.75px;overflow:visible;clip-path:none;opacity:0}
 }
 /* (2026-12-21 "with no articles this area isn’t needed at all") with no articles at all the list's side says nothing on two
    columns: it stays clear until the form is being filled (the preview comes up there), and when the first article lands
@@ -316,8 +317,30 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @media(max-width:960px){.empty{min-height:0;padding:56px 16px}}
 .empty[hidden]{display:none}
 /* toast */
-.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 18px;border-radius:999px;background:var(--wine);color:var(--bg);font-size:14px;translate:-50% 0;box-shadow:0 8px 24px -8px rgb(0 0 0 / .3);animation:t-in .24s var(--ease-out)}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;translate:-50% 0;box-shadow:0 8px 24px -8px rgb(0 0 0 / .3);animation:t-in .24s var(--ease-out)}
 .toast[hidden]{display:none}
+/* (2026-12-21 "a concentric-circle icon on the toast" + "and a micro-animation for the icon") a ring and a dot before the words: as the toast comes up
+   the dot lands first, then the ring opens out around it and settles */
+.toast{padding-left:14px}
+.t-ic{flex:none;margin-right:2px;color:color-mix(in srgb,var(--bg) 88%,transparent);overflow:visible}
+.t-ring,.t-dot{transform-box:fill-box;transform-origin:center}
+.toast.pop .t-dot{animation:t-dot .32s var(--ease-out) .08s both}
+.toast.pop .t-ring{animation:t-ring .5s var(--ease-out) .2s both}
+@keyframes t-dot{from{scale:0}60%{scale:1.25}to{scale:1}}
+@keyframes t-ring{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
+/* ("a check mark on a circle with a micro-interaction for ‘Added’") when an article is added or saved the dot gives way to a check:
+   the ring draws itself round from the top, then the check is drawn inside it */
+.t-chk{display:none;stroke-dasharray:1;stroke-dashoffset:0}
+.toast.ok .t-dot{display:none}
+.toast.ok .t-chk{display:inline}
+/* ("make the circle a filled disc") the circle is a filled disc that pops in, and the check is drawn on it in the toast's own wine */
+.toast.ok .t-ring{fill:currentColor}
+/* ("neutral for the toast, not wine") the toast is the neutral ink, not wine; the check takes the same colour */
+.toast.ok .t-chk{stroke:var(--ink)}
+.toast.ok.pop .t-ring{animation:t-dot .34s var(--ease-out) .08s both}
+.toast.ok.pop .t-chk{animation:t-draw .3s var(--ease-out) .3s both}
+@keyframes t-draw{from{stroke-dashoffset:1}}
+@media(prefers-reduced-motion:reduce){.toast.pop .t-dot,.toast.pop .t-ring,.toast.ok.pop .t-ring,.toast.ok.pop .t-chk{animation:none}}
 .toast.out{animation:t-out .16s ease-in forwards}
 .toast button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;padding:0 12px;border-radius:999px;font-weight:600;color:var(--bg);transition:background-color .15s,scale .16s var(--ease-out)}
 .toast button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
@@ -563,7 +586,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   </form>
 </dialog>
 
-<div class="toast" id="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="undo" hidden>Undo</button><a id="toast-go" href="company.html#press" target="_blank" rel="noopener" hidden>View on the website</a></div>
+<div class="toast" id="toast" role="status" hidden><svg class="t-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle class="t-ring" cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" pathLength="1"/><circle class="t-dot" cx="8" cy="8" r="2.75" fill="currentColor"/><path class="t-chk" d="M5.4 8.2l1.8 1.8 3.5-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg><span id="toast-t"></span><button type="button" id="undo" hidden>Undo</button><a id="toast-go" href="company.html#press" target="_blank" rel="noopener" hidden>View on the website</a></div>
 
 <script src="js/press.js?v=f38bc503"></script>
 <script>
@@ -1096,7 +1119,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   function toast(text, fn, go) {
     clearTimeout(tTimer);
     tTxt.textContent = text; undoFn = fn || null; undo.hidden = !fn; $('#toast-go').hidden = !go;
-    tEl.classList.remove('out'); tEl.hidden = false;
+    tEl.classList.remove('out', 'pop'); tEl.classList.toggle('ok', !!go); tEl.hidden = false; void tEl.offsetWidth; tEl.classList.add('pop');
     tTimer = setTimeout(hideToast, fn ? 8000 : go ? 5000 : 2800);
   }
   undo.addEventListener('click', async () => {

@@ -240,7 +240,7 @@ function load(cover = false) {
       const st = doc.createElement('style');
       // (the press admin's line about being a local preview is about the draft, not the tool: not on the card)
       // (nor its header's Lock and View on company page: 2026-12-19 "이거는 프로토타입에서만 일단 생략하자", the card only)
-      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_AUTOSIZE + NO_FADE + NO_RINGS + (SCENE === 'press' ? '#dock,.lfoot,#toast-go{display:none!important}.toast:not(:has(#undo:not([hidden]))){padding-right:16px!important}' : '');
+      st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' + NO_AUTOSIZE + NO_FADE + NO_RINGS + (SCENE === 'press' ? '#dock,.lfoot,#toast-go{display:none!important}.toast:not(:has(#undo:not([hidden]))){padding-right:14px!important}' : '');
       doc.head.appendChild(st);
       asDesktop(doc);
       emulatePseudo();
