@@ -85,6 +85,10 @@ form{margin-top:20px}
 .f input[type=date]{max-width:200px}
 form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @media(pointer:coarse){.f input,.f textarea{font-size:16px}}
+/* (2026-12-21 "a different calendar icon") the date field's picker button: the browser's solid glyph swapped for a line icon in the
+   page's own stroke (Chromium and desktop Safari; elsewhere the browser's own stays) */
+.f input[type=date]::-webkit-calendar-picker-indicator{width:16px;height:16px;margin:0 -2px 0 6px;padding:4px;border-radius:5px;background:var(--mute);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.25' y='3.25' width='11.5' height='10.5' rx='2.75'/%3E%3Cpath d='M5 3.25h6a2.75 2.75 0 0 1 2.75 2.75v1H2.25V6A2.75 2.75 0 0 1 5 3.25z' fill='%23000'/%3E%3Cpath d='M5.5 1.6v2M10.5 1.6v2'/%3E%3C/svg%3E") center/16px 16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.25' y='3.25' width='11.5' height='10.5' rx='2.75'/%3E%3Cpath d='M5 3.25h6a2.75 2.75 0 0 1 2.75 2.75v1H2.25V6A2.75 2.75 0 0 1 5 3.25z' fill='%23000'/%3E%3Cpath d='M5.5 1.6v2M10.5 1.6v2'/%3E%3C/svg%3E") center/16px 16px no-repeat;opacity:.55;cursor:pointer;transition:opacity .15s}
+.f input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1;background:var(--ink)}
 .seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--ph)}
 .seg label{flex:1;position:relative;cursor:pointer}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
@@ -202,7 +206,59 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .none .lh h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .none .lh .seg{display:none}
 .none .lh .add{margin-left:auto}
-@media(min-width:961px){.none .lh{margin-bottom:0}.none .draft:has(~.empty:not([hidden])){top:0}}
+/* the head keeps its room while it is hidden, so the preview stands exactly where it does once there is a list: when the
+   first article is saved the card folds into its row in place and the label and filter come in above it, in clear space */
+/* (2026-12-21 "put the segmented control under the ‘Articles’ label instead") on two columns the filter sits under the label, left-aligned */
+/* the filter belongs to the list it filters: more room above it, less below */
+/* (2026-12-21 "shouldn’t the preview card sit above the segmented control, by hierarchy") the card being written is not one of the
+   list's articles, so it does not sit under the list's filter: the head opens up (display:contents) and the column runs
+   label → preview → filter → rows → footer link. With no articles the label keeps its room (invisible, still read), so
+   the preview stands where it will stand once there is a list */
+@media(min-width:961px){
+  .grid>section:last-child{display:flex;flex-flow:row wrap;align-content:flex-start}
+  .grid>section:last-child>*{order:5;flex:0 0 100%;min-width:0}
+  .lh{display:contents}
+  .lh h2{order:1;margin:0 0 28px}
+  .grid>section:last-child>.draft{order:2}
+  .draft-tray{margin-top:0}
+  .lh .seg{order:3;flex:none;align-self:center;margin-bottom:12px}
+  /* ("move the website link next to the segmented control") the way out to the live page sits on the filter's line, at its right end */
+  .grid>section:last-child>.lfoot{order:3;flex:none;align-self:center;margin:0 0 13.75px auto}
+  .none .lfoot{display:none}
+  .none .lh h2{position:static;width:auto;height:auto;margin:0 0 28px;overflow:visible;clip-path:none;opacity:0}
+}
+/* (2026-12-21 "with no articles this area isn’t needed at all") with no articles at all the list's side says nothing on two
+   columns: it stays clear until the form is being filled (the preview comes up there), and when the first article lands
+   the label, the filter and the footer link come in around it */
+@media(min-width:961px){.none .empty{display:none}}
+/* ("let the add area take the whole width, then get pushed aside as the preview comes in") while there is nothing in the list and nothing to
+   preview, the add form has the whole page: the wine ground runs edge to edge and the form sits in the middle. As soon as
+   there is something to preview the ground draws back to its column, the form slides with it and the list's side comes
+   in from the right. No motion on the first paint (solo-go is added once the list has loaded) */
+/* ("no new area for the preview: let it rise on the wine") while there are no articles the wine ground stays edge to edge even
+   with a preview up (solo): the form slides to its column and the preview rises beside it on the same ground (solo-c =
+   nothing to preview yet, form centred). The white list side only comes in once the first article is saved */
+@media(min-width:961px){
+  body.solo::before{width:100%;border-right-color:transparent}
+  body.solo-c .side{translate:var(--solo-x,0px) 0}
+  body.solo-c .grid>section:last-child{opacity:0;translate:0 28px;pointer-events:none}
+  body.solo-go::before{transition:width .6s var(--ease-drawer),border-color .3s}
+  body.solo-go .side{transition:translate .6s var(--ease-drawer)}
+  body.solo-go .grid>section:last-child{transition:opacity .45s var(--ease-out) .18s,translate .6s var(--ease-drawer) .1s}
+  body.solo-c.solo-go .grid>section:last-child{transition:opacity .18s ease-in,translate .3s ease-in}
+}
+@media(min-width:961px) and (prefers-reduced-motion:reduce){body.solo-go::before,body.solo-go .side,body.solo-go .grid>section:last-child{transition:none}}
+/* ("I don’t like how it comes in") nothing moves but the card: the head fades in where it stands once the card has started
+   down, the list's top rule with it, and the footer link last, after the row's own words */
+.born .lh>*{animation:born .45s ease-out .16s both}
+.born .rows{animation:born-rule .45s ease-out .16s both}
+.born .lfoot{animation:born .45s ease-out .46s both}
+/* first article from the wide form: one thing at a time. The card lands on the wine (0–.52s), the wine draws back
+   (.58–1.18s), and only then do the head, the rule and the footer link come in on the white */
+.born.late .lh>*,.born.late .rows{animation-delay:1s}.born.late .lfoot{animation-delay:1.2s}
+@keyframes born{from{opacity:0}}
+@keyframes born-rule{from{border-top-color:transparent}}
+@media(prefers-reduced-motion:reduce){.born .lh>*,.born .rows,.born .lfoot{animation:none}}
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 /* a row (2026-12-19 "the rows’ hierarchy is hard to read"): the headline first, the row's buttons beside it, and under it
    one quiet line, the outlet and date with the page it's on. The date was in the ink and the tag outlined, so the line
@@ -223,7 +279,12 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 .r-t a{display:flex;align-items:center;width:fit-content;max-width:100%;color:inherit;text-decoration:none}
 .r-t .tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .r-t a .ext-i{flex:none;margin-left:6px;color:var(--faint);transition:color .15s}
-@media(hover:hover) and (pointer:fine){.r-t a:hover{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;text-decoration-thickness:1.5px}.r-t a:hover .ext-i{color:var(--ink)}}
+/* (2026-12-21 "article titles too: drop the arrow, use the underline") the title link reads like the footer link: dotted underline, no arrow */
+@media(min-width:601px){
+  .r-t a .ext-i{display:none}
+  .r-t .tt{text-decoration:underline dotted 1.5px color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;transition:text-decoration-color .15s}
+  .r-t a:hover .tt,.r-t a:focus-visible .tt{text-decoration-color:currentColor}
+}
 .r-x{grid-area:x;margin:4px 0 0;font-size:13px;line-height:20px;color:#FF5349}
 .r-a{grid-area:a;display:flex;gap:2px;margin:-4px -6px -4px 0}
 .r-a button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 10px;border-radius:6px;font-size:13.5px;color:var(--mute);transition:background-color .15s,color .15s,scale .16s var(--ease-out)}
@@ -242,7 +303,6 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 @media(min-width:961px){
   .draft.open~.empty{opacity:0}
   .grid>section:last-child{position:relative}
-  .draft:has(~.empty:not([hidden])){position:absolute;z-index:1;left:0;right:0;top:54px}
 }
 @media(max-width:960px){.empty{min-height:0;padding:56px 16px}}
 .empty[hidden]{display:none}
@@ -325,8 +385,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   main{padding-bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 96px)}
   .dock{z-index:6;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px + 10px)}
   main .lfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-inline:16px;margin-top:14px}
-  main .empty:not([hidden])~.lfoot{display:flex;justify-content:center;margin-top:0}main .empty:not([hidden])~.lfoot .go{display:none}
-  main .lfoot .relock{margin:-4px -2px;font-size:13.5px}
+  main .empty:not([hidden])~.lfoot{display:none}
   .lh .seg label{flex:1}
   .lh .seg span{height:30px;padding:0 8px;border-radius:7px;font-size:14px}
   .f{margin-bottom:16px}
@@ -367,7 +426,21 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   /* (2026-12-19 "the lock as a modal, a one-time-code field") the lock is a modal over the page: four one-digit boxes, checked as soon as the fourth
      is in. The modal makes the page behind inert; it cannot be dismissed while locked */
   .pw-locked #save{background:color-mix(in srgb,var(--wine) 12%,var(--bg));color:var(--mute);border-color:transparent}
-  .relock{font:inherit;font-size:13px;line-height:20px;color:var(--mute);background:none;border:0;margin:0;padding:4px 2px;cursor:pointer;transition:color .15s;-webkit-tap-highlight-color:transparent}.relock:hover{color:var(--ink)}.relock:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-radius:4px}.relock[hidden]{display:none}
+  .relock{font:inherit;font-size:13px;line-height:20px;color:var(--mute);background:none;border:0;margin:0;padding:4px 2px;cursor:pointer;transition:color .15s;-webkit-tap-highlight-color:transparent}.relock:hover{color:var(--ink)}.relock:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-radius:4px}.relock[hidden]{display:none}.top .relock{display:grid;place-content:center;width:24px;height:24px;margin:0 0 0 -9px;padding:0;border-radius:5px;color:var(--faint);transition:color .15s,background-color .15s,scale .16s var(--ease-out)}.top .relock[hidden]{display:none}.top .relock:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}.top .relock:active{scale:.94}
+/* (2026-12-21 "a micro-interaction on the icon") the padlock is open at rest: the shackle is drawn short of its right leg and sits
+   raised. On hover or focus it drops and the leg draws in, the lock closing as a preview of what a press does */
+.top .relock .sk{stroke-dasharray:79 100;translate:0 -1px;transition:stroke-dasharray .28s var(--ease-out),translate .28s var(--ease-out)}
+.top .relock:focus-visible .sk{stroke-dasharray:100 100;translate:0 0}
+@media(hover:hover) and (pointer:fine){.top .relock:hover .sk{stroke-dasharray:100 100;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.top .relock .sk{transition:none}}
+/* (2026-12-21 "smaller hover plate, closer to the text, bigger hit area") the visible hover plate is small and close to the name, the
+   hit area reaches 10px past it on every side (40px square) */
+.top .relock::before{content:"";position:absolute;inset:-8px}
+/* the icon's name on hover or keyboard focus, read from its label */
+.top .relock{position:relative}
+.top .relock::after{content:attr(aria-label);position:absolute;left:50%;top:calc(100% + 6px);translate:-50% -3px;padding:5px 9px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.3;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s,translate .16s var(--ease-out)}
+.top .relock:focus-visible::after{opacity:1;translate:-50% 0}
+@media(hover:hover) and (pointer:fine){.top .relock:hover::after{opacity:1;translate:-50% 0;transition-delay:.25s}}
   /* (2026-12-21 "the link beside the heading reads as one with it") the way to the company page is a quiet line under the list, and a
      link on the toast right after an article is added: beside the heading it read as part of it */
   .lfoot{margin:18px 0 0}.empty:not([hidden])~.lfoot{display:none}
@@ -413,11 +486,12 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   <div class="aw">
     <a class="logo" href="index.html" aria-label="Aniai home"><span class="logo-m" style="-webkit-mask-image:url(logos/aniai.png?v=ee29ab75);mask-image:url(logos/aniai.png?v=ee29ab75)"></span></a>
     <span class="nm">Press</span>
+    <button class="relock" id="relock" type="button" aria-label="Lock" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.75h7a2 2 0 0 1 2 2v3.75a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V8.75a2 2 0 0 1 2-2zM8 9.45a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4z" fill="currentColor" stroke="none" fill-rule="evenodd"/><path class="sk" d="M5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25" pathLength="100"/></svg></button>
   </div>
 </header>
 
 <main class="aw">
-  <div class="dock" id="dock"><p class="st" id="st" role="status" hidden></p><button class="relock" id="relock" type="button" hidden>Lock</button></div>
+  <div class="dock" id="dock"><p class="st" id="st" role="status" hidden></p></div>
   <div class="sh-scrim" id="scrim"></div>
   <div class="grid">
     <section class="side" aria-labelledby="f-h">
@@ -466,7 +540,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
       </div></div>
       <ol class="rows" id="rows"></ol>
       <p class="empty" id="empty">Loading…</p>
-      <p class="lfoot"><a class="go" href="company.html#press" target="_blank" rel="noopener">See it on the website<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr"> (opens in a new tab)</span></a></p>
+      <p class="lfoot"><a class="go" href="company.html#press" target="_blank" rel="noopener">See it on the website<span class="sr"> (opens in a new tab)</span></a></p>
     </section>
   </div>
 </main>
@@ -615,11 +689,21 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   }
   // the card shows only while the form is being filled: the focus is in it, something is typed, or a row is being edited
   let landing = false;
+  // the first article saved from the wide form: the wine ground holds until the card has landed, then draws back
+  let soloHold = false;
+  const unhold = () => { if (!soloHold) return; soloHold = false; slot() };
   function slot() {
     if (landing) return;
-    const open = !!(editing || F.url.value.trim() || F.outlet.value.trim() || F.headline.value.trim() || (document.hasFocus() && f.contains(document.activeElement)));
+    // with no articles the form has the page to itself (body.solo) until there is something to preview: there, a click
+    // into a field alone does not open the slot, or the form would slide away from under the pointer
+    const none = rowsEl.closest('section').classList.contains('none');
+    const open = !!(editing || F.url.value.trim() || F.outlet.value.trim() || F.headline.value.trim() || (!none && document.hasFocus() && f.contains(document.activeElement)));
     pvBox.classList.remove('snap'); pvBox.classList.toggle('open', open); pvBox.inert = true;
+    if (!soloHold) document.body.classList.toggle('solo', none); document.body.classList.toggle('solo-c', none && !open);
   }
+  // how far the form sits from its column while it has the page: half the room beside it
+  const gridEl = document.querySelector('.grid'), soloX = () => gridEl.style.setProperty('--solo-x', Math.max(0, (gridEl.clientWidth - side.offsetWidth) / 2) + 'px');
+  soloX(); if (window.ResizeObserver) new ResizeObserver(soloX).observe(gridEl);
   f.addEventListener('focusin', slot); f.addEventListener('focusout', () => setTimeout(slot, 0));
   // on save the card folds down into its row: a copy of it, fixed where it stood, shrinks onto the row once the list has it
   let landId = null;
@@ -640,6 +724,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     landId = id || null;
     // where every row stands now, to glide each from there once the slot has closed and the new row is in
     const was = new Map([...rowsEl.querySelectorAll('.row')].map(r => [r.dataset.id, r.getBoundingClientRect().top]));
+    const segEl = document.querySelector('.lh .seg'), segTop = segEl && segEl.offsetParent ? segEl.getBoundingClientRect().top : null;
     landing = true;
     return () => {
       // saved: the form lets go of the focus; the slot stays as it is until the list has the row, then closes in one step
@@ -655,17 +740,18 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
           const dy = t0 - r.getBoundingClientRect().top;
           if (dy) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' });
         });
+        if (!still && segTop != null && segEl.offsetParent) { const dy = segTop - segEl.getBoundingClientRect().top; if (dy) segEl.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.32,.72,0,1)' }) }
         if (row) { row.classList.remove('landed'); void row.offsetWidth; row.classList.add('landed') }
-        if (!ghost) return;
-        if (!r0.width) { ghost.remove(); return }
+        if (!ghost || !r0.width) { if (ghost) ghost.remove(); unhold(); return }
         // the card is as wide as a row, so it only has to travel and close down to the row's height: its words go first
         // (a scaled card squashes them), the frame follows, and the row's own words come up as it arrives
         const r1 = row ? row.getBoundingClientRect() : null, seen = r1 && r1.bottom > 0 && r1.top < innerHeight;
         const ez = 'cubic-bezier(.32,.72,0,1)', D = 520;
         [...ghost.children].forEach(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out', fill: 'forwards' }));
         const to = seen ? { transform: `translate(${r1.left - r0.left}px,${r1.top - r0.top}px)`, width: r1.width + 'px', height: r1.height + 'px' } : { transform: 'translateY(10px)', height: r0.height + 'px' };
-        ghost.animate([{ transform: 'none', width: r0.width + 'px', height: r0.height + 'px', opacity: 1 }, { opacity: 1, offset: .55 }, { ...to, opacity: 0, borderRadius: '0px', boxShadow: '0 0 0 1px rgb(9 9 11/0), 0 0 0 rgb(9 9 11/0), 0 0 0 0 rgb(9 9 11/0)' }], { duration: D, easing: ez, fill: 'forwards' }).finished.then(() => ghost.remove(), () => ghost.remove());
+        ghost.animate([{ transform: 'none', width: r0.width + 'px', height: r0.height + 'px', opacity: 1 }, { opacity: 1, offset: .55 }, { ...to, opacity: 0, borderRadius: '0px', boxShadow: '0 0 0 1px rgb(9 9 11/0), 0 0 0 rgb(9 9 11/0), 0 0 0 0 rgb(9 9 11/0)' }], { duration: D, easing: ez, fill: 'forwards' }).finished.then(() => { ghost.remove(); unhold() }, () => { ghost.remove(); unhold() });
         setTimeout(() => ghost.remove(), 1000);
+        setTimeout(unhold, D + 400);
       })();
     };
   }
@@ -789,9 +875,6 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
   const unlocked = () => !PW_H || sessionStorage.getItem('aniai-press-ok') === '1';
   const ub = document.getElementById('unlock'), otp = document.getElementById('otp'), ue = document.getElementById('ul-e');
   const bx = [...otp.querySelectorAll('input')], rl = document.getElementById('relock');
-  // on a phone the bottom edge belongs to the add bar, so "lock again" sits at the end of the list instead of in the dock
-  const mqRl = matchMedia('(max-width:600px)'), putRl = () => (mqRl.matches ? document.querySelector('.lfoot') : document.getElementById('dock')).append(rl);
-  putRl(); mqRl.addEventListener('change', putRl);
   const wipe = () => { bx.forEach(b => b.value = ''); otp.classList.remove('err', 'busy') };
   // locked: the modal is up (the page behind is inert by the modal itself) and the save label says what is needed
   const showUnlock = () => {
@@ -858,6 +941,7 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
 
     const now = new Date().toISOString();
     const was = editing;
+    soloHold = document.body.classList.contains('solo') && !mqSheet.matches;
     const body = { ...v, created: (was && raw[was] && raw[was].created) || now, updated: now };
     setBusy(true);
     try {
@@ -951,7 +1035,11 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
     rowsEl.replaceChildren(...out);
     if (fid && fact) { const b = rowsEl.querySelector(`.row[data-id="${CSS.escape(fid)}"] [data-act="${fact}"]`); if (b) b.focus({ preventScroll: true }) }
     // no articles at all: nothing to filter and nothing to head, so the filter and the list's label step aside
-    const none = loaded && !items.length; rowsEl.closest('section').classList.toggle('none', none);
+    const none = loaded && !items.length, sec = rowsEl.closest('section'), wasNone = sec.classList.contains('none');
+    sec.classList.toggle('none', none);
+    if (wasNone && !none) { sec.classList.add('born'); sec.classList.toggle('late', soloHold); setTimeout(() => sec.classList.remove('born', 'late'), soloHold ? 1900 : 1100) }
+    if (wasNone !== none) slot();
+    if (loaded && !document.body.classList.contains('solo-go')) requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('solo-go')));
     if (none && filter !== 'all') { filter = 'all'; const r0 = document.querySelector('input[name=flt][value=all]'); r0.checked = true; r0.dispatchEvent(new Event('change', { bubbles: true })); return }
     empty.hidden = loaded ? view.length > 0 : false;
     if (loaded && !view.length) empty.textContent = items.length

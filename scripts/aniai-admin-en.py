@@ -164,6 +164,18 @@ STRINGS = {
     '보기 권한만 있어요. 편집자만 기사를 추가하고 고칠 수 있어요.': 'View only: only editors can add and edit articles.',
     '수정하던 기사가 다른 곳에서 삭제됐어요': 'The article you were editing was deleted elsewhere',
     '기사 목록을 불러오지 못했어요. 페이지를 새로 열어 주세요.': 'Couldn’t load the articles. Reload the page.',
+    # comment quotes (2026-12-21, later in the day)
+    '캘린더 아이콘 다른 거': 'a different calendar icon',
+    "세그먼트 컨트롤 차라리 '기사' 라벨 아래에": "put the segmented control under the ‘Articles’ label instead",
+    '미리보기 카드는 세그먼트 컨트롤 위로 올라오는 게 정보 위계상 맞지 않을까': 'shouldn’t the preview card sit above the segmented control, by hierarchy',
+    '홈페이지에서 확인하기 세그먼트 컨트롤 옆으로': 'move the website link next to the segmented control',
+    '아무런 기사 없을 때 이 영역이 아예 필요 없을 것 같아': 'with no articles this area isn’t needed at all',
+    '기사 추가 영역을 다 확장했다가 프리뷰 생기면서 밀려서 들어오는 느낌으로': 'let the add area take the whole width, then get pushed aside as the preview comes in',
+    '프리뷰는 새로운 영역 안 들어오고 와인 위에서 올라오게': 'no new area for the preview: let it rise on the wine',
+    '들어오는 트랜지션 마음에 안 들어': 'I don’t like how it comes in',
+    '기사 제목도 화살표 빼고 밑줄 형태로 통일': 'article titles too: drop the arrow, use the underline',
+    '아이콘 마이크로 인터랙션': 'a micro-interaction on the icon',
+    '스크림 줄여서 옆 텍스트랑 붙이고 클릭 영역은 더 크게': 'smaller hover plate, closer to the text, bigger hit area',
 }
 
 p = sys.argv[1]
