@@ -223,20 +223,26 @@ let win = null, doc = null, pendingLoad = null;
 function load(cover = false) {
   english();
   if (pendingLoad) pendingLoad();
-  if (!cover) {
-    const old = frame.contentDocument, t0 = performance.now();
-    const hide = () => {
-      const d = frame.contentDocument;
-      if (d && d !== old && d.head) { const st = d.createElement('style'); st.textContent = '#boot{display:none!important}'; d.head.appendChild(st); return; }
-      if (performance.now() - t0 < 4000) setTimeout(hide, 8);
-    };
-    setTimeout(hide, 0);
-  }
+  heldLift = null; settled = false;
+  // as soon as the new page exists: the cover hidden (on a reload), and its lift watched (holdLift)
+  const old = frame.contentDocument, t0 = performance.now();
+  const early = () => {
+    const d = frame.contentDocument;
+    if (d && d !== old && d.head) {
+      if (!cover) { const st = d.createElement('style'); st.textContent = '#boot{display:none!important}'; d.head.appendChild(st); }
+      holdLift(d); skipFilm(d);
+      return;
+    }
+    if (performance.now() - t0 < 4000) setTimeout(early, 8);
+  };
+  setTimeout(early, 0);
   return new Promise(resolve => {
     pendingLoad = resolve;
     frame.onload = () => {
       pendingLoad = null;
       win = frame.contentWindow; doc = frame.contentDocument;
+      // (the product page says when its intro is over; a page that has none is settled as it loads)
+      const d0 = doc; Promise.resolve(win.__heroDone).then(() => { if (doc === d0) settled = true; });
       const st = doc.createElement('style');
       // (the press admin's line about being a local preview is about the draft, not the tool: not on the card)
       // (nor its header's Lock and View on company page: 2026-12-19 "이거는 프로토타입에서만 일단 생략하자", the card only)
@@ -250,6 +256,45 @@ function load(cover = false) {
     frame.src = SITE + PAGES[SCENE] + (SCENE === 'press' ? '?db=' + DB : '');
   });
 }
+
+// (2026-12-21 "스크롤로 dimmed 되면 플레이 멈춰야 할 거 같은데") A card at rest holds one still frame: its page at the take's
+// start, with nothing of it playing. The page is put back there while its card rests (reloaded under a veil, dip), and
+// the veil lifts, and a card resting as it first loads is shown, only once the page is still (atRest). Before, the veil
+// lifted as soon as the page was ready and its intro played out under the dimmed card (the home kitchen's opening, the
+// product page's film and the grill's turn, its headline coming in).
+//   hero     held on its first frame: the opening is the take. The site starts it as it lifts its loading cover
+//            (html.booting coming off, which the kitchen waits for); a page loaded while its card rests has that lift
+//            held, so the kitchen waits at the opening's start, as it does behind the cover, and its headline with it,
+//            until the take starts (releaseLift) and plays the opening in view. At rest the card is the page's wine
+//            under its header, the colour the veil is.
+//   contact  settled: its first frame is a loading bar, and its headline comes in on a timer of its own after 6s, so the
+//            card rests on the grill, settled, with its copy, and the take then starts from it. A page loaded while its
+//            card rests takes the product page's own way for a hero without its film (skipFilm): the finished grill's
+//            still and the copy, in a moment, rather than the film played out under the veil for 8s or so.
+//   press    as it loads: nothing of the admin's plays by itself.
+const REST = { hero: 'first', contact: 'settled', press: 'loaded' }[SCENE];
+let heldLift = null, settled = false;
+function holdLift(d) {
+  if (REST !== 'first') return;
+  const w = d.defaultView, cl = d.documentElement.classList, remove = cl.remove;
+  cl.remove = function (...names) {
+    if (!names.includes('booting') || cue !== null || live) return remove.apply(cl, names);
+    const rest = names.filter(n => n !== 'booting'); if (rest.length) remove.apply(cl, rest);
+    // the site calls window.__bootLift?.() right after this: held too
+    const lift = w.__bootLift; w.__bootLift = undefined;
+    heldLift = () => { heldLift = null; remove.call(cl, 'booting'); if (lift) { w.__bootLift = lift; lift(); } };
+  };
+}
+function releaseLift() { if (heldLift) heldLift(); }
+// (the film is window.__intro, started by the hero's inline script and read by its module at the end of the page: taken
+// from it, the page shows the still, as it does where no film can play)
+function skipFilm(d) {
+  if (REST !== 'settled' || cue !== null || live) return;
+  try { Object.defineProperty(d.defaultView, '__intro', { configurable: true, get: () => undefined, set: () => {} }); } catch {}
+}
+// the page is at its resting frame: held (its cover gone too, 900ms after the lift), or settled (its copy risen)
+const atRest = () => REST === 'first' ? !!heldLift && !doc.getElementById('boot')
+  : REST === 'settled' ? settled && !doc.querySelector('.copy-in') : true;
 
 // :hover, :focus and :active, as attributes a script can set: every rule that uses one is copied with the attribute in
 // its place, in the same @media block.
@@ -530,10 +575,11 @@ const bgOf = f => {
   return f === frame && SCENE === 'hero' ? HERO_BG : '#fff';
 };
 function clearVeils() { veils.forEach(v => v.remove()); veils = []; }
-// instant: shut at once, for a page reset while its card is off screen (2026-12-18 "리사이즈할때 ... 뒷 빈 zinc 프레임"): if the
-// card is back before the page has loaded again, it shows the veil, not a page half drawn over a clear background. Veils
-// a stopped dip left are taken over where they are rather than drawn again.
-async function dip(reset, instant = false) {
+// (2026-12-18 "리사이즈할때 ... 뒷 빈 zinc 프레임") if the card is back before the page has loaded again, it shows the veil, not a
+// page half drawn over a clear background. Veils a stopped dip left are taken over where they are rather than drawn again.
+// (2026-12-21) A page reset as its card goes to rest is veiled as gently as one in view, not shut at once as it was: the
+// card is often still on screen, dimmed, and the cut read as a blink there.
+async function dip(reset) {
   showCursor(false);
   if (!veils.length) veils = [frame, ...(SIDE ? [side] : [])].map(f => {
     const v = document.createElement('div');
@@ -543,14 +589,17 @@ async function dip(reset, instant = false) {
   });
   // (on the veils' own finish, not a timer: a busy frame can hold an animation's start back)
   const shut = veils.map(v => {
-    const from = instant ? 1 : +getComputedStyle(v).opacity;
+    const from = +getComputedStyle(v).opacity;
     v.getAnimations().forEach(a => a.cancel()); v.style.opacity = 1;
     return from < 1 ? v.animate([{ opacity: from }, { opacity: 1 }], { duration: 320 * (1 - from), easing: 'ease-in' }) : null;
   }).filter(Boolean);
   await until(() => shut.every(a => a.playState === 'finished'), 1500);
   shut.forEach(a => a.finish());
   await reset();
-  await until(() => !doc.documentElement.classList.contains('booting'), 6000);
+  // (the page is ready to show once its cover would lift, held or not; for a card at rest, once it's still)
+  await until(() => heldLift || !doc.documentElement.classList.contains('booting'), 6000);
+  // (a cue that comes meanwhile ends the wait: the take starts from the page as it is)
+  await until(() => cue !== null || live || atRest(), 12000);
   await wait(SCENE === 'hero' ? 100 : 300);
   const out = veils;
   out.forEach(v => v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }));
@@ -560,10 +609,11 @@ async function dip(reset, instant = false) {
 async function loop(reset) {
   try {
     if (reset && live) { clearVeils(); await SET[SCENE](false); }
-    else if (reset) await dip(() => SET[SCENE](false), cue === null);
+    else if (reset) await dip(() => SET[SCENE](false));
     check();
     if (cue === null || live) { showCursor(false); fresh = true; return; }
     fresh = false;
+    releaseLift(); // the page's intro, held while the card rested, opens the take
     while (true) { await TAKES[SCENE](); await dip(() => SET[SCENE](false)); }
   } catch (e) { if (e !== 'abort') console.error(e); }
 }
@@ -607,6 +657,7 @@ function watchRealPointer() {
     clearTimeout(backTimer);
     if (live) return;
     live = true; root.classList.add('live');
+    releaseLift();
     restart(false, false);
   };
   win.addEventListener('pointermove', take, { passive: true });
@@ -664,6 +715,9 @@ Promise.all([load(true), sideReady]).then(async () => {
   // the page's own entrance (loading cover, fonts) before the take's first frame
   await new Promise(r => setTimeout(r, SCENE === 'hero' ? 300 : 1400));
   await SET[SCENE](true);
+  // a card resting as it first loads is shown once its page is still (atRest): until then, unless it's cued, its skeleton
+  const t0 = performance.now();
+  while (cue === null && !live && !atRest() && performance.now() - t0 < 12000) await new Promise(r => setTimeout(r, 50));
   ready = true; fresh = true;
   requestAnimationFrame(() => requestAnimationFrame(() => { shown = true; announce(); }));
   if (cue !== null) current = loop(false);
