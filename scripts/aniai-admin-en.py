@@ -176,6 +176,9 @@ STRINGS = {
     '기사 제목도 화살표 빼고 밑줄 형태로 통일': 'article titles too: drop the arrow, use the underline',
     '아이콘 마이크로 인터랙션': 'a micro-interaction on the icon',
     '스크림 줄여서 옆 텍스트랑 붙이고 클릭 영역은 더 크게': 'smaller hover plate, closer to the text, bigger hit area',
+    "'전체' 라벨이랑 같은 선에서 시작하도록 텍스트만 들여써 줘": 'indent just the text so it starts on the same line as ‘All’',
+    '밑줄 생겼으니까 제목이랑 하단 디스크립션 사이 갭 살짝 키워 줘': 'now there’s an underline, a little more room between the title and the line below',
+    '수정/삭제 호버 시 스크림 말고 텍스트 색, 사이에 디바이더, 간격 살짝 타이트하게': 'edit/delete: text colour on hover, not a plate; a divider between; a touch tighter',
 }
 
 p = sys.argv[1]

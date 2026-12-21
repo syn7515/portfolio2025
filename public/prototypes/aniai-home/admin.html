@@ -225,6 +225,9 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
   /* ("move the website link next to the segmented control") the way out to the live page sits on the filter's line, at its right end */
   .grid>section:last-child>.lfoot{order:3;flex:none;align-self:center;margin:0 0 13.75px auto}
   .none .lfoot{display:none}
+  /* ("indent just the text so it starts on the same line as ‘All’") each row's words start where the filter's first tab's words
+     do (track 2px + tab 12px), the rules between rows still run edge to edge */
+  .rows .row{padding-left:8px}
   .none .lh h2{position:static;width:auto;height:auto;margin:0 0 28px;overflow:visible;clip-path:none;opacity:0}
 }
 /* (2026-12-21 "with no articles this area isn’t needed at all") with no articles at all the list's side says nothing on two
@@ -265,7 +268,7 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
    above the headline read as loud as it. Spacing ("the rows’ spacing"): the headline and its line held together (2px
    between a 22px and a 20px line), 16px above and below; the buttons, 30px, kept from stretching the headline's line
    (4px out top and bottom), which had set the two lines as far apart as the rows */
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "o o" "x x";gap:2px 16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line);transition:background-color .2s,box-shadow .2s}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t a" "o o" "x x";gap:2px 16px;align-items:start;padding:16px 0 12px;border-bottom:1px solid var(--line);transition:background-color .2s,box-shadow .2s}
 /* the text starts on the heading's line (2026-12-19 "the rows starting on the heading’s line"), so a row being edited is
    lit 12px past it on either side */
 .row.on{background:var(--ph);box-shadow:-12px 0 var(--ph),12px 0 var(--ph)}
@@ -282,16 +285,22 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 /* (2026-12-21 "article titles too: drop the arrow, use the underline") the title link reads like the footer link: dotted underline, no arrow */
 @media(min-width:601px){
   .r-t a .ext-i{display:none}
-  .r-t .tt{text-decoration:underline dotted 1.5px color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;transition:text-decoration-color .15s}
+  .r-t .tt{text-decoration:underline dotted 1.5px color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:2.5px;transition:text-decoration-color .15s}
   .r-t a:hover .tt,.r-t a:focus-visible .tt{text-decoration-color:currentColor}
+  /* ("now there’s an underline, a little more room between the title and the line below") the underline sits 4px under the title; the line below gets room from it */
+  .r-o{margin-top:4px}
 }
 .r-x{grid-area:x;margin:4px 0 0;font-size:13px;line-height:20px;color:#FF5349}
-.r-a{grid-area:a;display:flex;gap:2px;margin:-4px -6px -4px 0}
-.r-a button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 10px;border-radius:6px;font-size:13.5px;color:var(--mute);transition:background-color .15s,color .15s,scale .16s var(--ease-out)}
+.r-a{grid-area:a;display:flex;align-items:center;gap:0;margin:-4px -8px -4px 0}
+/* ("edit/delete: text colour on hover, not a plate; a divider between; a touch tighter") no plate on hover, only the word darkens;
+   a short hairline between the two, and the pair a little closer */
+.r-a button{all:unset;box-sizing:border-box;cursor:pointer;height:30px;padding:0 8px;border-radius:6px;font-size:13.5px;color:var(--mute);transition:color .15s,scale .16s var(--ease-out)}
+.r-a button+button{position:relative}
+.r-a button+button::before{content:"";position:absolute;left:0;top:50%;width:1px;height:11px;translate:0 -50%;background:var(--line)}
 .r-a button:active{scale:.94}
 .r-a button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .r-a button:disabled{opacity:.35;cursor:default}
-@media(hover:hover) and (pointer:fine){.r-a button:not(:disabled):hover{background:var(--hover);color:var(--ink)}}
+@media(hover:hover) and (pointer:fine){.r-a button:not(:disabled):hover{color:var(--ink)}}
 .fold{padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--faint)}
 /* the empty note sits in the middle of the list area, with no rules above or below (2026-12-21) */
 .empty{display:grid;place-content:center;box-sizing:border-box;min-height:clamp(200px,calc(100svh - 320px),520px);margin:0;padding:32px 16px;font-size:14px;line-height:1.6;white-space:pre-line;color:var(--faint);text-align:center;text-wrap:balance}
