@@ -205,6 +205,7 @@ STRINGS = {
     '한국어 기준에서는 위쪽 패딩이 더 넓어 보여': 'in Korean the top padding looks wider',
     '토스트 호버 스크림 안 맞는 거 거슬려': 'the toast hover pill sits off and it bugs me',
     '스크림 오른쪽 왼쪽 패딩 다른 거': 'the pill pads left and right differently',
+    '미리보기 뒷배경 와인 위에서만 와인으로': 'the preview backing goes wine only on the wine ground',
 }
 
 p = sys.argv[1]

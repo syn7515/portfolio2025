@@ -178,6 +178,10 @@ form.tried :is(input,textarea):invalid{box-shadow:var(--in-err)}
 /* ("not a label alone: a pale wine area") the label and the card share a pale wine tray, 4px out past the list's lines so
    the card keeps the list's width */
 .draft-tray{margin:6px -4px 30px;padding:9.5px 4px 4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4.5%,var(--bg))}
+/* ("the preview backing goes wine only on the wine ground") on the wine ground (no articles yet) the tray takes a wine tint; on the white list it stays grey */
+body.solo .draft-tray{background:color-mix(in srgb,var(--wine-m) 13%,var(--bg))}
+body.solo .draft-cap{color:color-mix(in srgb,var(--wine-m) 85%,var(--bg))}
+body.solo :is(.draft .pr,.pr-fly.pr){box-shadow:0 0 0 1px color-mix(in srgb,var(--wine-m) 26%,transparent),0 2px 5px rgb(74 16 14/.04),0 10px 22px -10px rgb(74 16 14/.14)}
 /* ("try taking the wine out of the preview") the preview's tray and its label are neutral grey */
 .draft .pr-list{padding:5.5px 0 0;margin:0}
 .draft .pr,.pr-fly.pr{box-sizing:border-box;min-height:0;background:var(--bg);border:0;border-radius:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent),0 2px 5px rgb(9 9 11/.04),0 10px 22px -10px rgb(9 9 11/.14)}
@@ -835,7 +839,7 @@ html .toast.toast:is(:has(button:not([hidden])),:has(a:not([hidden]))){padding-r
     const tray = ghost && pvBox.querySelector('.draft-tray'), tr = tray && tray.getBoundingClientRect();
     if (tray && tr.width) {
       const tg = tray.cloneNode(true); tg.querySelector('.pr-list').style.visibility = 'hidden';
-      Object.assign(tg.style, { position: 'fixed', zIndex: 8, margin: 0, boxSizing: 'border-box', left: tr.left + 'px', top: tr.top + 'px', width: tr.width + 'px', height: tr.height + 'px', pointerEvents: 'none', background: 'color-mix(in srgb,var(--ink) 4.5%,transparent)' });
+      Object.assign(tg.style, { position: 'fixed', zIndex: 8, margin: 0, boxSizing: 'border-box', left: tr.left + 'px', top: tr.top + 'px', width: tr.width + 'px', height: tr.height + 'px', pointerEvents: 'none', background: getComputedStyle(tray).backgroundColor });
       document.body.append(tg);
       tg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).finished.then(() => tg.remove(), () => tg.remove());
       setTimeout(() => tg.remove(), 800);
