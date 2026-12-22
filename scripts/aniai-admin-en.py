@@ -197,6 +197,12 @@ STRINGS = {
     '기사 열기': 'Open article',
     '메뉴': 'Menu',
     '토스트에 생뚱맞은 아이콘 업데이트해 줘': 'replace the out-of-place icons in the toast',
+    '아이콘이랑 텍스트 가로 중앙선 기준 시각보정': 'optically centre the icon and text on the horizontal axis',
+    '오른쪽 텍스트에서 끝나는 부분 빡빡': 'tight where it ends on text, on the right',
+    '오히려 내려야지': 'it should go down, not up',
+    '컨텐츠 길이 기준으로 너비 조정': 'size the width to the content',
+    '토스트 스페이싱 조금 더 타이트하게': 'tighten the toast spacing a little',
+    '한국어 기준에서는 위쪽 패딩이 더 넓어 보여': 'in Korean the top padding looks wider',
 }
 
 p = sys.argv[1]

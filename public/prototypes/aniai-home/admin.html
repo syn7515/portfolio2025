@@ -540,6 +540,27 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
 /* ("tidy the spacing around the toast message") the message and the link are two things: a short hairline halfway between
    them (12px each side), and the toast's ends even, 16px to the icon and 16px past the link */
 .toast button::before,.toast a::before{content:"";position:absolute;left:-2px;top:50%;width:1px;height:12px;translate:0 -50%;background:color-mix(in srgb,var(--bg) 28%,transparent);pointer-events:none}
+/* ("tighten the toast spacing a little") a smaller pill: 40px tall, 14px to the icon, 6px icon to text, about 8px either side
+   of the hairline, 14px past the link; a toast with nothing after the text closes at 16px */
+.toast{height:40px;padding-left:14px;padding-right:6px;width:max-content}
+/* ("size the width to the content") the pill is as wide as its content; left:50% alone capped it at half the window */
+.t-ic{margin-right:0}
+.toast a,.toast button{height:30px;padding:0 8px;margin-left:3px}
+.toast button::before,.toast a::before{left:-1px}
+.toast:not(:has(button:not([hidden]))):not(:has(a:not([hidden]))){padding-right:20px}
+/* ("tight where it ends on text, on the right") text needs more air than the icon side: link/undo text → edge 18px */
+html .toast.toast:is(:has(button:not([hidden])),:has(a:not([hidden]))){padding-right:10px}
+/* ("optically centre the icon and text on the horizontal axis") measured ink centres at 14px: Hangul ink sits .45px above the pill's
+   centre line, so the words go down .45px (the hairline stays put); icons whose drawing isn't centred in their 16px box
+   are nudged so their ink centre meets it — trash +.13, undo arrow +.38, padlock −.14 (all measured, in px) */
+.toast>span,.toast>a,.toast>button{translate:0 .95px}
+.toast>a::before,.toast>button::before{translate:0 calc(-50% - .45px)}
+.toast .t-ic{translate:0 .5px}
+.toast[data-k=del] .t-ic{translate:0 .37px}
+.toast[data-k=undo] .t-ic{translate:0 .12px}
+.toast[data-k=unlock] .t-ic{translate:0 .64px}
+/* ("in Korean the top padding looks wider") Hangul's visual mass sits low in its ink box, so the whole row — words,
+   hairline and icon — sits .5px below the pill's geometric centre ("it should go down, not up") */
   .toast a:focus-visible{outline:2px solid var(--bg);outline-offset:1px}
   .toast a[hidden]{display:none}
   .toast.toast:has(a:not([hidden])){padding-right:6px}
