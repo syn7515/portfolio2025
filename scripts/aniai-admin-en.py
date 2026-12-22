@@ -203,6 +203,8 @@ STRINGS = {
     '컨텐츠 길이 기준으로 너비 조정': 'size the width to the content',
     '토스트 스페이싱 조금 더 타이트하게': 'tighten the toast spacing a little',
     '한국어 기준에서는 위쪽 패딩이 더 넓어 보여': 'in Korean the top padding looks wider',
+    '토스트 호버 스크림 안 맞는 거 거슬려': 'the toast hover pill sits off and it bugs me',
+    '스크림 오른쪽 왼쪽 패딩 다른 거': 'the pill pads left and right differently',
 }
 
 p = sys.argv[1]

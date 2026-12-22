@@ -549,12 +549,18 @@ form.steps.back [data-s]:not(.s-off){animation-name:st-back}
 .toast button::before,.toast a::before{left:-1px}
 .toast:not(:has(button:not([hidden]))):not(:has(a:not([hidden]))){padding-right:20px}
 /* ("tight where it ends on text, on the right") text needs more air than the icon side: link/undo text → edge 18px */
-html .toast.toast:is(:has(button:not([hidden])),:has(a:not([hidden]))){padding-right:10px}
+html .toast.toast:is(:has(button:not([hidden])),:has(a:not([hidden]))){padding-right:5px}
+/* ("the toast hover pill sits off and it bugs me") the link/undo hover pill sits concentric in the toast: 5px clear top, bottom
+   and right; the text keeps 18px to the edge through its own right padding, and is nudged down inside the pill
+   (padding-top) so the pill itself stays centred */
+.toast>a,.toast>button{padding:1.9px 10px 0;margin-left:5px;translate:none}
+/* ("the pill pads left and right differently") the hover pill pads its text 10px on both sides; text → hairline and hairline →
+   link text are both 10–11px; link text → edge 15px */
 /* ("optically centre the icon and text on the horizontal axis") measured ink centres at 14px: Hangul ink sits .45px above the pill's
    centre line, so the words go down .45px (the hairline stays put); icons whose drawing isn't centred in their 16px box
    are nudged so their ink centre meets it — trash +.13, undo arrow +.38, padlock −.14 (all measured, in px) */
-.toast>span,.toast>a,.toast>button{translate:0 .95px}
-.toast>a::before,.toast>button::before{translate:0 calc(-50% - .45px)}
+.toast>span{translate:0 .95px}
+.toast>a::before,.toast>button::before{translate:0 calc(-50% + .5px)}
 .toast .t-ic{translate:0 .5px}
 .toast[data-k=del] .t-ic{translate:0 .37px}
 .toast[data-k=undo] .t-ic{translate:0 .12px}
