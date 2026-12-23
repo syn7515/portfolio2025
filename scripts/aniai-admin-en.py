@@ -206,6 +206,8 @@ STRINGS = {
     '토스트 호버 스크림 안 맞는 거 거슬려': 'the toast hover pill sits off and it bugs me',
     '스크림 오른쪽 왼쪽 패딩 다른 거': 'the pill pads left and right differently',
     '미리보기 뒷배경 와인 위에서만 와인으로': 'the preview backing goes wine only on the wine ground',
+    '이 사이즈 뷰에서 … 버튼 GNB에 넣자': 'at this width … put the button in the top bar',
+    '기사 있을 때도': 'when there are articles too',
 }
 
 p = sys.argv[1]

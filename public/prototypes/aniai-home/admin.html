@@ -34,6 +34,7 @@ body.adm::after{display:none}
 .aw{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
 .top .aw{display:flex;align-items:center;gap:14px;height:60px}
+.top .add{margin-left:auto}
 .top .nm{padding-left:14px;border-left:1px solid var(--rule);font-size:15px;font-weight:600;line-height:20px;color:var(--ink)}
 .top .go{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);text-decoration:none;transition:color .15s}
 .top .go:hover{color:var(--ink)}
@@ -749,6 +750,15 @@ html .toast.toast:is(:has(button:not([hidden])),:has(a:not([hidden]))){padding-r
   // closing leaves a new article's draft as typed; an edit is given up
   const dismissSheet = () => { if (editing) reset(); else closeSheet() };
   addBtn.addEventListener('click', () => openSheet());
+  // ("at this width … put the button in the top bar" → "when there are articles too") on the tablet width the add button always sits at the
+  // header's right end; on other widths it goes back beside the list's label
+  const addHome = [addBtn.parentNode, addBtn.nextSibling], mqTab = matchMedia('(min-width:601px) and (max-width:960px)');
+  function putAdd() {
+    const up = mqTab.matches, top = $('.top .aw');
+    if (up && addBtn.parentNode !== top) top.append(addBtn);
+    else if (!up && addBtn.parentNode === top) addHome[0].insertBefore(addBtn, addHome[1]);
+  }
+  mqTab.addEventListener('change', putAdd);
   $('#sh-x').addEventListener('click', dismissSheet);
   $('#scrim').addEventListener('click', dismissSheet);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && shOpen && !document.querySelector('dialog[open]')) { e.preventDefault(); dismissSheet() } });
@@ -1173,6 +1183,7 @@ html .toast.toast:is(:has(button:not([hidden])),:has(a:not([hidden]))){padding-r
     // no articles at all: nothing to filter and nothing to head, so the filter and the list's label step aside
     const none = loaded && !items.length, sec = rowsEl.closest('section'), wasNone = sec.classList.contains('none');
     sec.classList.toggle('none', none);
+    putAdd();
     if (wasNone && !none) { sec.classList.add('born'); sec.classList.toggle('late', soloHold); setTimeout(() => sec.classList.remove('born', 'late'), soloHold ? 1900 : 1100) }
     if (wasNone !== none) slot();
     if (loaded && !document.body.classList.contains('solo-go')) requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('solo-go')));
