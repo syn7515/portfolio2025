@@ -1424,7 +1424,7 @@ html:not([data-scheme=dark]) .dlg{--in-sh:0 0 0 1px var(--in-ring),0 2px 4px col
 /* product hero copy on narrow screens (2026-12-16): the grill grows with the width, so the title and button do too - the title stays
    about 4.5-5% of the grill's height, as on wide screens (it had stopped at 28px up to 600px wide: 3% of the grill at 520-768px) */
 @media(max-width:999px){
-  .p-hero .p-copy h1{font-size:clamp(30px,7.2vw,56px)}
+  .p-hero .p-copy h1{font-size:clamp(28px,calc(2.4vw + 20px),40px)}
   .p-copy .btn{height:clamp(44px,6.4vw,54px);padding:0 clamp(22px,3.2vw,30px);font-size:clamp(15px,2.1vw,18px)}
 }
 /* home manifesto (2026-12-16): its opacity follows the scroll (index.html), so the one-time reveal is off for it */
@@ -1438,7 +1438,7 @@ html[data-lang=ko] .ch.wide>.txt :is(h2,.lede){line-height:1.34}
    Its height follows the copy's own top (bottom offset + two title lines + gap + button), x2.2, never below the old 48%,
    so the title always sits at about the same depth of the fade as it did when it was smaller */
 @media(max-width:999.98px){
-  .p-hero .hero-fig.has-3d::after{height:max(48%,calc((clamp(72px,7.4vw,104px) + 2.55*clamp(30px,7.2vw,56px) + clamp(44px,6.4vw,54px) + 34px + 1.3*clamp(16px,3.4vw,24px) + 12px)*2.2))}
+  .p-hero .hero-fig.has-3d::after{height:max(48%,calc((clamp(72px,7.4vw,104px) + 2.55*clamp(28px,calc(2.4vw + 20px),40px) + clamp(44px,6.4vw,54px) + 34px + 1.3*clamp(16px,calc(1.2vw + 11.5px),21px) + 12px)*2.2))}
 }
 /* Product features as rows (2026-12-16, reference: a spec-style list - title on the left, a longer description on the right, hairlines
    between rows). Replaces the four columns with big x-ray numerals (.feats.num, styles left in place but unused). A small faint number
@@ -2103,7 +2103,7 @@ html .investors h2 [lang]{font-weight:500;letter-spacing:-.005em}
 
 /* product hero: the product's name above the title (2026-12-28), one step down in size and tone so the title still leads.
    Pulled toward the title: the copy column's gap is meant for the button */
-.p-copy .p-name{margin:0 0 calc(clamp(8px,.8vw,12px) - clamp(20px,2.2vw,28px));font-size:clamp(16px,3.4vw,24px);font-weight:560;line-height:1.3;letter-spacing:-.02em;color:color-mix(in srgb,var(--ink) 72%,var(--bg))}
+.p-copy .p-name{margin:0 0 calc(clamp(8px,.8vw,12px) - clamp(20px,2.2vw,28px));font-size:clamp(16px,calc(1.2vw + 11.5px),21px);font-weight:560;line-height:1.3;letter-spacing:-.02em;color:color-mix(in srgb,var(--ink) 72%,var(--bg))}
 @media(max-width:999px){.p-copy .p-name{color:color-mix(in srgb,var(--ink) 88%,var(--bg))}}/* over the grill */
 @media(min-width:1000px){.p-copy .p-name{margin-left:.1em;/* optical: lines up with the title's own side bearing */font-size:clamp(16px,min(1.7vw,2.25svh),24px)}}
 .p-hero.seq.copy-in .p-copy>.p-name~h1{transition-delay:.06s}
@@ -2128,3 +2128,5 @@ html .investors h2 [lang]{font-weight:500;letter-spacing:-.005em}
 @media(min-width:821px){html .spec-wrap:not(.offices) .certs{min-height:52px;margin:0 0 16px}}
 /* specs carry pictures now: a little more air above and below (2026-12-28 "이미지 들어가게 되면서 조금 복잡해 보이네") */
 html .spec-wrap:not(.offices){padding-block:clamp(76px,9vw,128px) clamp(92px,11.2vw,160px)}
+/* Phone sheet: the fields scrolled past below the sticky submit area showed through a few pixels under it (2026-12-28) - its own colour carries on below */
+@media(max-width:600px){.dlg .inq-foot{box-shadow:0 24px 0 var(--dlg-bg)}}

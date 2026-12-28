@@ -519,10 +519,10 @@ const TAKES = {
     const fs = d.querySelector('fieldset[data-lang=en]') || d.querySelector('form');
     const q = n => fs.querySelector(`[name=${n}]`);
     // (2026-12-18 "모달 하나하나 다 키보드로 다 채우는데 너무 오래걸리는") the details come as a browser's autofill gives them:
-    // the first letters of the first name typed, then every field at once, each tinted for a moment as autofill tints it
-    const fill = [['first_name', 'Jamie'], ['last_name', 'Rivera'], ['email', 'jamie@burgerco.com'], ['phone', '(212) 555-0147'], ['company', 'Burger Co.'], ['job_title', 'Director of Operations'], ['city', 'New York'], ['state', 'NY']];
+    // the first letters of the name typed, then every field at once, each tinted for a moment as autofill tints it
+    const fill = [['name', 'Jamie Rivera'], ['company', 'Burger Co.'], ['phone', '(212) 555-0147'], ['email', 'jamie@burgerco.com']];
     fill.forEach(([n]) => { const el = q(n); if (el) el.value = ''; });
-    const first = q('first_name');
+    const first = q('name');
     await reveal(first, d);
     await moveTo(first, 420, -boxOf(first).r.width * 0.25); await press(first);
     await type(first, 'Ja', 14);
@@ -535,8 +535,11 @@ const TAKES = {
       el.animate([{ backgroundColor: tint }, { backgroundColor: tint, offset: 0.55 }, { backgroundColor: bg }], { duration: 2200, easing: 'ease-out' });
     }
     await wait(800);
-    const chip = fs.querySelector('.chips .chip');
-    if (chip) { await reveal(chip, d); await moveTo(chip, 500); await press(chip); await wait(300); }
+    // (2026-12-28) the English form asks what the Korean one does: how they heard, typed, and the two consents it needs
+    const src = q('source');
+    await reveal(src, d); await moveTo(src, 450, -boxOf(src).r.width * 0.25); await press(src);
+    await type(src, 'LinkedIn', 14); await wait(200);
+    for (const n of ['age14', 'agree']) { const box = q(n); await reveal(box, d); await moveTo(box, 380); await press(box); await wait(140); }
     focus(null);
     const send = d.querySelector('[type=submit]');
     await reveal(send, d); await moveTo(send, 700); await wait(250); await press(send);

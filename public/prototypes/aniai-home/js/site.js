@@ -165,7 +165,8 @@ if (location.hash === '#dev') {
   document.body.appendChild(bar); apply();
 }
 /* 도입 문의 dialog (product hero). Native <dialog>: Esc closes, backdrop click closes, page scroll locked while open.
-   시안: the form does not send anywhere yet — submit only shows the thank-you state. */
+   Sending: when the page provides window.__inquiry (the Squarespace build: tools/squarespace/inquiry.js) submit really sends, and the thank-you view waits for
+   it to be confirmed. Without it (this draft, the artifact) nothing is sent and submit only shows the thank-you state. */
 // one binding per dialog; focus goes back to whichever button opened it, without scrolling the page
 document.querySelectorAll('dialog.dlg').forEach(dlg => {
   if (!dlg.showModal) return;
@@ -225,17 +226,23 @@ document.querySelectorAll('dialog.dlg').forEach(dlg => {
   }
   // only the visible language's fields take part (disabled controls skip validation and aren't sent)
   const syncLang = () => form.querySelectorAll('fieldset[data-lang]').forEach(fs => fs.disabled = fs.dataset.lang !== (document.documentElement.dataset.lang || 'ko'));
-  // 시안: nothing is sent. Submit shows a short sending state, then the dialog eases from the form's height to the thank-you card's.
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // Submit shows a short sending state, then the dialog eases from the form's height to the thank-you card's.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), errText = [...err.childNodes];
   form.addEventListener('submit', e => {
     e.preventDefault(); syncLang(); form.classList.add('tried');
+    err.replaceChildren(...errText);
     if (!form.checkValidity()) { err.hidden = false; form.querySelector(':invalid').focus(); return }
     err.hidden = true;
     const btn = form.querySelector('[type=submit]');
     if (btn.classList.contains('busy')) return;
     btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
     const fs = form.querySelector('fieldset:not([disabled])'), em = fs.querySelector('[name=email]').value.trim(), mail = em || fs.querySelector('[name=phone]').value.trim();
-    setTimeout(() => {
+    const Q = window.__inquiry;
+    const stop = x => {
+      btn.classList.remove('busy'); btn.removeAttribute('aria-busy');
+      err.textContent = Q.text(x, fs.dataset.lang); err.hidden = false; err.scrollIntoView({ block: 'nearest' });
+    };
+    Promise.all([Q && Q.send(fs), new Promise(ok => setTimeout(ok, 700))]).then(() => {
       const box = dlg.querySelector('.dlg-in'), h0 = box.offsetHeight, w0 = dlg.offsetWidth;
       dlg.querySelectorAll('.done-mail').forEach(b => { b.textContent = ''; mail.split(/(?=@)/).forEach((part, k) => { if (k) b.append(document.createElement('wbr')); b.append(part) }) }); /* a long address breaks before the @, not mid-word */ dlg.querySelectorAll('.done-u').forEach(u => u.textContent = em ? '주소로' : '번호로');
       form.hidden = true; done.hidden = false; dlg.scrollTop = 0;
@@ -250,7 +257,7 @@ document.querySelectorAll('dialog.dlg').forEach(dlg => {
       box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 360, easing: 'cubic-bezier(.23,1,.32,1)' })
         .finished.finally(() => { box.style.overflow = '' });
       done.classList.add('in');
-    }, 700);
+    }, stop);
   });
 });
 /* done view artwork (2026-12-17, 8번 "주문서 출력"): a kitchen ticket printer in glyphs. The ticket - with what was just sent printed on it - feeds

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=c751939c">
+<link rel="stylesheet" href="css/site.css?v=446a9d23">
 <script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
 <script>/* Wide trial (2026-12-15): products.html?wide = no grid lines, slim side padding (end of site.css). The dark red trial (?red) has no product version; site.js still carries it in the links so it comes back on the home and company pages. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('wide'))document.documentElement.dataset.wide='';if(q.has('red'))document.documentElement.dataset.ink='wine'/* red trial on this (light) page: type in wine instead of black */}</script>
 <script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
@@ -303,26 +303,18 @@ if(window.ResizeObserver)new ResizeObserver(function(){t.scrollTo({left:cur*t.cl
       </fieldset>
       <fieldset class="lset en-only" data-lang="en">
         <div class="fields">
-          <div class="f wide" role="group" aria-labelledby="inq-nm"><span class="fl" id="inq-nm" lang="en">Name</span>
-            <div class="grp"><input name="first_name" autocomplete="given-name" placeholder="First" aria-label="First name"><input name="last_name" autocomplete="family-name" placeholder="Last" aria-label="Last name"></div>
-          </div>
-          <label class="f"><span class="fl" lang="en">Email<span class="req" aria-hidden="true">*</span></span><input name="email" type="email" autocomplete="email" placeholder="jane@company.com" required></label>
-          <div class="f" role="group" aria-labelledby="inq-ph"><span class="fl" id="inq-ph" lang="en">Phone<span class="req" aria-hidden="true">*</span></span>
-            <div class="grp tel"><input name="phone_cc" autocomplete="tel-country-code" inputmode="tel" value="+1" aria-label="Country code" required><input name="phone" type="tel" autocomplete="tel-national" placeholder="212 555 0100" aria-label="Phone number" required></div>
-          </div>
+          <label class="f"><span class="fl" lang="en">Name<span class="req" aria-hidden="true">*</span></span><input name="name" autocomplete="name" required></label>
+          <label class="f"><span class="fl" lang="en">Restaurant or company<span class="req" aria-hidden="true">*</span></span><input name="company" autocomplete="organization" required></label>
+          <label class="f"><span class="fl" lang="en">Phone<span class="req" aria-hidden="true">*</span></span><input name="phone" type="tel" autocomplete="tel" required></label>
+          <label class="f"><span class="fl" lang="en">Email</span><input name="email" type="email" autocomplete="email"></label>
+          <label class="f wide"><span class="fl" lang="en">How did you hear about us?<span class="req" aria-hidden="true">*</span></span><input name="source" required placeholder="e.g. news article, online ad"></label>
+          <label class="f wide"><span class="fl" lang="en">Message</span><textarea name="msg" rows="4" placeholder="e.g. pricing, purchase, partnership"></textarea></label>
         </div>
-        <div class="fields">
-          <label class="f"><span class="fl" lang="en">Company<span class="req" aria-hidden="true">*</span></span><input name="company" autocomplete="organization" placeholder="Acme Inc." required></label>
-          <label class="f"><span class="fl" lang="en">Job title<span class="req" aria-hidden="true">*</span></span><input name="job_title" autocomplete="organization-title" placeholder="VP of Operations" required></label>
-          <div class="f wide" role="group" aria-labelledby="inq-loc"><span class="fl" id="inq-loc" lang="en">Location<span class="req" aria-hidden="true">*</span></span>
-            <div class="grp"><input name="city" autocomplete="address-level2" placeholder="City" aria-label="City" required><input name="state" autocomplete="address-level1" placeholder="State / Province" aria-label="State or province" required></div>
-          </div>
+        <div class="agrees" role="group" aria-label="Consent">
+          <label class="agree"><input type="checkbox" name="age14" required><span lang="en">I am 14 or older<span class="req" aria-hidden="true">*</span></span></label>
+          <div class="agree-row"><label class="agree"><input type="checkbox" name="agree" required><span lang="en">I agree to the collection and use of my personal information<span class="req" aria-hidden="true">*</span></span></label><button type="button" class="agree-v" data-pv aria-controls="inq-pv"><span lang="en">View</span><span class="sr" lang="en"> how we collect and use personal information</span></button></div>
+          <label class="agree"><input type="checkbox" name="marketing"><span lang="en">I agree to receive marketing messages</span></label>
         </div>
-        <div class="fields">
-          <div class="f wide" role="radiogroup" aria-labelledby="inq-src"><span class="fl" id="inq-src"><span lang="en">How did you hear about us?</span></span><div class="chips"><label class="chip"><input type="radio" name="source" value="LinkedIn"><span>LinkedIn</span></label><label class="chip"><input type="radio" name="source" value="Google"><span>Google</span></label><label class="chip"><input type="radio" name="source" value="Referral"><span>Referral</span></label><label class="chip"><input type="radio" name="source" value="Event"><span>Event</span></label><label class="chip"><input type="radio" name="source" value="Other"><span>Other</span></label></div></div>
-          <label class="f wide"><span class="fl"><span lang="en">Message</span></span><textarea name="msg" rows="3" placeholder="Tell us about your kitchen and how you’d use Alpha Grill."></textarea></label>
-        </div>
-        <label class="agree sms"><input type="checkbox" name="sms_opt_in"><span lang="en">I agree to receive marketing texts from Aniai.<small>Msg and data rates may apply. Reply STOP to opt out.</small></span></label>
       </fieldset>
       <p class="err" role="alert" hidden><span lang="ko">필수 항목을 확인해 주세요.</span><span lang="en">Please fill in the required fields.</span></p>
       <div class="inq-foot"><button type="submit" class="btn"><span class="b-t"><span lang="ko">보내기</span><span lang="en">Submit</span></span><span class="spin" aria-hidden="true"></span></button></div>
@@ -331,22 +323,29 @@ if(window.ResizeObserver)new ResizeObserver(function(){t.scrollTo({left:cur*t.cl
       <pre class="done-art" aria-hidden="true"></pre>
       <div class="done-msg">
       <h2><span lang="ko">문의가 접수되었습니다</span><span lang="en">Thanks for reaching out</span></h2>
-      <p class="dlg-sub"><span lang="ko">담당자가 <b class="done-mail"></b> <span class="done-u">주소로</span> 곧 연락드리겠습니다.</span><span lang="en">Our team will reach out to <b class="done-mail"></b> soon.</span></p>
+      <p class="dlg-sub"><span lang="ko">담당자가 <b class="done-mail"></b> <span class="done-u">주소로</span> 곧 연락드리겠습니다.</span><span lang="en">Our team will contact you at <b class="done-mail"></b> soon.</span></p>
       <button type="button" class="btn ghost" data-close><span lang="ko">닫기</span><span lang="en">Close</span></button>
       </div>
     </div>
-    <section class="pv" id="inq-pv" hidden tabindex="-1" aria-labelledby="pv-t" lang="ko">
-      <div class="pv-h"><button type="button" class="pv-back" data-pv-back aria-label="문의 양식으로 돌아가기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button><h2 id="pv-t">개인정보 수집 및 이용 동의</h2></div>
-      <p class="dlg-sub">도입 문의에 답변드리기 위해 아래와 같이 개인정보를 수집·이용합니다.</p>
-      <dl class="pv-l">
+    <section class="pv" id="inq-pv" hidden tabindex="-1" aria-labelledby="pv-t">
+      <div class="pv-h"><button type="button" class="pv-back" data-pv-back data-ko="문의 양식으로 돌아가기" data-en="Back to the form" aria-label="문의 양식으로 돌아가기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></button><h2 id="pv-t"><span lang="ko">개인정보 수집 및 이용 동의</span><span lang="en">Collection and use of personal information</span></h2></div>
+      <p class="dlg-sub"><span lang="ko">도입 문의에 답변드리기 위해 아래와 같이 개인정보를 수집·이용합니다.</span><span lang="en">We collect and use the following to answer your inquiry.</span></p>
+      <dl class="pv-l" lang="ko">
         <div><dt>수집 목적</dt><dd>문의하신 분 확인, 문의 내용 확인과 답변을 위한 연락, 요청 사항 처리 및 결과 안내</dd></div>
         <div><dt>수집 항목</dt><dd><span class="pv-k">필수</span>성함, 매장명(회사명), 연락처, 알게 된 경로<br><span class="pv-k">선택</span>이메일, 문의 사항</dd></div>
         <div><dt>보유 기간</dt><dd>문의와 후속 문의에 대한 응대가 끝날 때까지 보관합니다. 관계 법령에 보존 의무가 있으면 그 기간까지 보관합니다.</dd></div>
         <div><dt>처리 위탁 및 국외 이전</dt><dd>데이터 보관과 서버 운영은 Salesforce, Inc.에 위탁합니다. 재난·재해에 대비한 백업을 위해 미국 뉴욕의 Aniai, Inc.(에니아이 미국 본사)로 정보통신망을 통해 이전해 보관합니다.</dd></div>
         <div><dt>동의를 거부할 권리</dt><dd>동의를 거부할 수 있습니다. 다만 필수 항목 수집에 동의하지 않으시면 문의를 접수할 수 없습니다.</dd></div>
       </dl>
-      <p class="pv-more"><a href="https://kr.aniai.ai/privacy-policy" target="_blank" rel="noopener">개인정보 처리방침 전체 보기<span aria-hidden="true"> ↗</span><span class="sr"> (외부 사이트)</span></a></p>
-      <div class="inq-foot"><button type="button" class="btn" data-pv-agree>동의하고 돌아가기</button></div>
+      <dl class="pv-l" lang="en">
+        <div><dt>Purpose</dt><dd>To confirm who is asking, review and answer your inquiry, handle your request and let you know the outcome.</dd></div>
+        <div><dt>What we collect</dt><dd><span class="pv-k">Required</span>Name, restaurant or company, phone, how you heard about us<br><span class="pv-k">Optional</span>Email, message</dd></div>
+        <div><dt>How long we keep it</dt><dd>Until we have finished responding to your inquiry and any follow-ups. If the law requires us to keep it longer, we keep it for that period.</dd></div>
+        <div><dt>Processors and overseas transfer</dt><dd>Salesforce, Inc. stores the data and runs the servers for us. As a backup against disasters, the data is also sent over the network to Aniai, Inc., our US headquarters in New York, and stored there.</dd></div>
+        <div><dt>Your right to refuse</dt><dd>You may refuse. Without your consent to the required items, though, we cannot accept your inquiry.</dd></div>
+      </dl>
+      <p class="pv-more"><a href="https://kr.aniai.ai/privacy-policy" target="_blank" rel="noopener"><span lang="ko">개인정보 처리방침 전체 보기</span><span lang="en">Full privacy policy (in Korean)</span><span aria-hidden="true"> ↗</span><span class="sr" lang="ko"> (외부 사이트)</span><span class="sr" lang="en"> (external site)</span></a></p>
+      <div class="inq-foot"><button type="button" class="btn" data-pv-agree><span lang="ko">동의하고 돌아가기</span><span lang="en">Agree and go back</span></button></div>
     </section>
   </div>
 </dialog>
@@ -372,7 +371,7 @@ if(window.ResizeObserver)new ResizeObserver(function(){t.scrollTo({left:cur*t.cl
   </div>
 </footer>
 
-<script src="js/site.js?v=9d909a6a"></script>
+<script src="js/site.js?v=e6b23dbf"></script>
 <i id="ready" hidden></i>
 <!-- Product hero 3D (draft, local only: 3d/build is not published). Settings come from 3d/preview.html (localStorage grill3d-v5). -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
