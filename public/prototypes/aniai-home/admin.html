@@ -191,17 +191,25 @@ body.solo :is(.draft .pr,.pr-fly.pr){box-shadow:0 0 0 1px color-mix(in srgb,var(
 .draft.snap .pr{transition:none}
 @media(prefers-reduced-motion:reduce){.draft .pr{translate:none;transition:none}}
 .draft .ph{color:var(--faint)}
-.draft[data-l=en] .pr{font-weight:440}
+.draft .pr:has(.pr-t.latin),.pr-fly:has(.pr-t.latin){font-weight:440}
 /* (2026-12-19 "the headline’s weight and size too large") the headline a step down in the preview: 17px, 600 (English 520).
    The company page's own card keeps its size */
 .draft .pr-t,.pr-fly .pr-t{font-size:17px;line-height:1.45;font-weight:600;letter-spacing:-.008em}
 .draft .pr-t,.draft .pr-t *,.pr-fly .pr-t,.pr-fly .pr-t *{font-weight:600!important}
-.draft[data-l=en] .pr-t,.draft[data-l=en] .pr-t *{font-weight:520!important}
+/* the weight follows the title's own letters, not the screens picked, so picking one never reflows the title */
+.draft .pr-t.latin,.draft .pr-t.latin *,.pr-fly .pr-t.latin,.pr-fly .pr-t.latin *{font-weight:520!important}
 /* the saved card on its way into the list, and the row that receives it */
 .pr-fly.pr{position:fixed;z-index:9;margin:0;overflow:hidden;pointer-events:none;list-style:none}
 .row.landed{animation:row-land 1.6s var(--ease-out) both}
 .row.landed>*{animation:row-in .5s var(--ease-out) .22s both}
-@keyframes row-land{0%,30%{background:var(--ph);box-shadow:-12px 0 var(--ph),12px 0 var(--ph)}}
+@keyframes row-land{0%,30%{background:var(--ph);box-shadow:-12px 0 var(--ph),12px 0 var(--ph);border-bottom-color:transparent}}
+/* ("hide the rules above and below the added row while it is lit") while a row is lit the rules above and below it are gone, and come
+   back at the pace the light leaves: its own above, the row before's here, or the list's top rule when it lands first */
+.row:has(+.row.landed){animation:rule-b 1.6s var(--ease-out) both}
+.rows:has(>.row.landed:first-child){animation:rule-t 1.6s var(--ease-out) both}
+.born.late .rows:has(>.row.landed:first-child){animation-delay:.5s}
+@keyframes rule-b{0%,30%{border-bottom-color:transparent}}
+@keyframes rule-t{0%,30%{border-top-color:transparent}}
 @keyframes row-in{from{opacity:0;translate:0 4px}}
 @media(prefers-reduced-motion:reduce){.row.landed>*{animation:none}}
 /* ("add Open article") the original article's link sits at the right end of the link label's line, in the edit sheet on the phone */

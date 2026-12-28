@@ -193,6 +193,7 @@ STRINGS = {
     '세그먼트 컨트롤 아예 빼고 홈페이지 확인하기 버튼 기사 리스트 아래로': 'drop the segmented control and move the website link under the list',
     '모바일에서 잠그기랑 홈페이지에서 확인하기 케밥 버튼으로 만들어서 GNB 상단에 넣자': 'on mobile, put Lock and See it on the website in a kebab button at the top of the header',
     '모바일 카드의 화살표도 빼줘': 'drop the arrow on the mobile cards too',
+    '추가된 행 하이라이트 할 때 위아래 구분선 안보이게': 'hide the rules above and below the added row while it is lit',
     '기사 열기 넣어 줘': 'add Open article',
     '기사 열기': 'Open article',
     '메뉴': 'Menu',
