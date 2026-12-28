@@ -391,6 +391,8 @@ const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.
 [0,1,2].forEach(i=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,i===2?1:3,gl.FLOAT,false,28,i*12)});
 // Resolve the moving scene into a screen-aligned grid of monospace glyphs.
 // A small depth-tested target keeps geometry sampling independent of pixel ratio.
+// Cell width in CSS px = page width / per, within min-max (height 1.52x). 2026-12-28: smaller, so more of the kitchen's detail reads (was 205, 4.5, 8).
+const CELL=window.__cell={per:300,min:3.4,max:5.6};
 function asciiPass(){
  const glyphs=' .:-=+ox%#@',tile=32;
  const atlas=document.createElement('canvas');
@@ -406,6 +408,7 @@ function asciiPass(){
  }
  const font=texture();
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+ gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); // the small glyphs are drawn from a shrunk copy, not skipped texels
  const scene=texture(),fb=gl.createFramebuffer(),depth=gl.createRenderbuffer();
  const pass=program(`
  out vec2 uv;
@@ -416,6 +419,7 @@ function asciiPass(){
  in vec2 uv;
  uniform sampler2D scene,font;
  uniform vec2 cells;
+ uniform float lod;
  uniform vec3 paper;
  uniform vec4 lensU; // xy = cursor (uv), z = strength 0-1, w = width/height
  out vec4 result;
@@ -431,7 +435,7 @@ function asciiPass(){
   light=min(1.,light*(1.+.1*lens)+.012*lens); /* 2026-12-17 "밝아지는 양 너무 많아": was *(1+.55)+.07, tone *1.35, fade pulled to 1 */
   float id=floor(light*10.+.5);
   vec2 local=(fract(p)-.5)*vec2(.64,-1.)+.5;
-  float ink=texture(font,vec2((id+local.x)/11.,local.y)).a;
+  float ink=textureLod(font,vec2((id+local.x)/11.,local.y),lod).a;
   float mobile=1.-smoothstep(1.,1.7,cells.x/cells.y);
   float fade=mix(.16,1.,smoothstep(.12+.15*mobile,.34+.12*mobile,uv.y));
   fade*=1.-.76*smoothstep(.82,1.,uv.y);
@@ -441,8 +445,8 @@ function asciiPass(){
  }`);
  let cols=0,rows=0;
  return {
-  begin(W,H){
-   const size=clamp(W/205,4.5,8);
+  begin(W,H,res){
+   const size=max(clamp(W/CELL.per,CELL.min,CELL.max),6.4/res); // (never under 6.4 real pixels: below that a letter is a smudge, so an ordinary monitor shrinks less)
    const x=Math.round(W/size),y=Math.round(H/(size*1.52));
    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
    if(cols!==x||rows!==y){
@@ -463,6 +467,7 @@ function asciiPass(){
    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,scene);
    gl.uniform1i(gl.getUniformLocation(pass,'font'),1);
    gl.uniform2f(gl.getUniformLocation(pass,'cells'),cols,rows);
+   gl.uniform1f(gl.getUniformLocation(pass,'lod'),max(0,Math.log2(tile*rows/h)-.35));
    gl.uniform3fv(gl.getUniformLocation(pass,'paper'),base);
    gl.uniform4f(gl.getUniformLocation(pass,'lensU'),ptr.lx,ptr.ly,ptr.lk,w/h);
    gl.drawArrays(gl.TRIANGLES,0,3)
@@ -480,7 +485,9 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),toLin=c=>c<=.04045?
 let scanV=1;
 function draw(eye,target,fov,kitchenOpacity){
  const W=canvas.clientWidth,H=canvas.clientHeight;
- const res=min(2,max(1.15,devicePixelRatio),sqrt(3600000/(W*H)));
+ // (the letters are a flat pass over a small picture, so they can have the screen's own density)
+ const letters=!!root.dataset.tone&&root.hasAttribute('data-wide');
+ const res=min(2,max(1.15,devicePixelRatio),sqrt((letters?6400000:3600000)/(W*H)));
  let w=Math.round(W*res),h=Math.round(H*res);if(canvas.width!==w||canvas.height!==h)resize(w,h);
  const look=norm(sub(target,eye)),right=norm(cross(look,[0,1,0])),up=norm(cross(right,look)),f=1/Math.tan(fov*PI/360);
  const set=(pr)=>{
@@ -504,7 +511,7 @@ function draw(eye,target,fov,kitchenOpacity){
  gl.uniform1f(gl.getUniformLocation(mesh,'lettering'),lettering?1:0);
  if(lettering){
   if(!ascii)ascii=asciiPass();
-  ascii.begin(W,H);gl.clearColor(0,0,0,1)
+  ascii.begin(W,H,res);gl.clearColor(0,0,0,1)
  }else if(night)gl.clearColor(base[0],base[1],base[2],1);else gl.clearColor(1,1,1,1);
  gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,count/7);
  if(lettering)ascii.finish(w,h,base)
