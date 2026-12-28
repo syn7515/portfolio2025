@@ -10,7 +10,7 @@
 <!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>/* hidden door to the press admin: the artifact only opens index.html by URL, so <artifact url>#press-admin hops (the viewer may hand the hash over after load, hence hashchange) to admin.html */{const go=()=>{if(location.hash==='#press-admin')location.replace('admin.html')};go();addEventListener('hashchange',go)}</script>
-<link rel="stylesheet" href="css/site.css?v=2203cd7d">
+<link rel="stylesheet" href="css/site.css?v=c751939c">
 <script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
 <script>/* Dark red trial (2026-12-15): index.html?red / company.html?red (deep) or ?red=wine. Sets the dark scheme plus data-tone; palette at the end of site.css, home-only rules in index.html <style id="tone-red">, kitchen tints in home-kitchen.js (TONE); site.js carries the query across home and company links. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('red')){const r=document.documentElement;r.dataset.scheme='dark';r.dataset.tone=q.get('red')==='wine'?'wine':'red'}if(q.has('wide'))document.documentElement.dataset.wide=''/* &wide: no grid lines, slim side padding (end of site.css) */}</script>
 <script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
@@ -259,7 +259,7 @@ html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}h
 </section>
 
 <section class="sec investors" aria-labelledby="inv-t">
-  <!-- (2026-12-28) investor wall. One-tone marks (tools/investor_marks.py) drawn as masks; Lotte Ventures stays in type on the English screen (its lockup is Korean) -->
+  <!-- (2026-12-28) investor wall. One-tone marks (tools/investor_marks.py) drawn as masks; Lotte Ventures has a Korean and an English lockup -->
   <div class="wrap">
     <h2 id="inv-t"><span lang="ko">에니아이와 함께하는 투자사</span><span lang="en">Backed by</span></h2>
     <div class="inv-view"><div class="inv-run"><ul class="inv" role="list">
@@ -269,7 +269,7 @@ html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}h
       <li><span class="im" style="--h:22.5px;--y:-1px;--r:6.583;-webkit-mask-image:url(logos/investors/svinvestment.png?v=e714884a);mask-image:url(logos/investors/svinvestment.png?v=e714884a)"></span><span class="sr"><span lang="ko">SV인베스트먼트</span><span lang="en">SV Investment</span></span></li>
       <li><span class="im" style="--h:33.5px;--y:0.7px;--r:3.646;-webkit-mask-image:url(logos/investors/ignite.svg?v=bb06b50a);mask-image:url(logos/investors/ignite.svg?v=bb06b50a)"></span><span class="sr"><span lang="ko">Ignite Innovation</span><span lang="en">Ignite Innovation</span></span></li>
       <li><span class="im" style="--h:15.5px;--y:0.4px;--r:11.514;-webkit-mask-image:url(logos/investors/capstone.svg?v=26af543c);mask-image:url(logos/investors/capstone.svg?v=26af543c)"></span><span class="sr"><span lang="ko">캡스톤파트너스</span><span lang="en">Capstone Partners</span></span></li>
-      <li><span class="im ko-only" style="--h:33.5px;--y:0px;--r:3.587;-webkit-mask-image:url(logos/investors/lotteventures.png?v=44ea6407);mask-image:url(logos/investors/lotteventures.png?v=44ea6407)"></span><span class="sr" lang="ko">롯데벤처스</span><span lang="en">Lotte Ventures</span></li>
+      <li><span class="im ko-only" style="--h:33.5px;--y:0px;--r:3.587;-webkit-mask-image:url(logos/investors/lotteventures.png?v=44ea6407);mask-image:url(logos/investors/lotteventures.png?v=44ea6407)"></span><span class="im en-only" style="--h:25.5px;--y:0px;--r:6.774;-webkit-mask-image:url(logos/investors/lotteventures-en.png?v=d3546517);mask-image:url(logos/investors/lotteventures-en.png?v=d3546517)"></span><span class="sr" lang="ko">롯데벤처스</span><span class="sr" lang="en">Lotte Ventures</span></li>
     </ul></div></div>
   </div>
 </section>
