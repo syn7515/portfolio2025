@@ -2122,3 +2122,7 @@ html .investors h2 [lang]{font-weight:500;letter-spacing:-.005em}
 /* specs gallery: every view but the dimensioned drawing (its figures need the room below) sits a little lower,
    midway between the panel's top and the thumbnails (2026-12-28) */
 .sf-s:not(:has(.sf-d))>img{translate:0 4%}
+/* specs beside the picture: title and list start a little below the panel's top edge; the marks stay on its bottom edge (2026-12-28) */
+@media(min-width:821px){html .spec-wrap:not(.offices) h2{padding-top:clamp(12px,1.6vw,22px)}}
+/* the marks share a centre line with the thumbnails: same 52px row, same 16px off the panel's bottom (2026-12-28) */
+@media(min-width:821px){html .spec-wrap:not(.offices) .certs{min-height:52px;margin:0 0 16px}}
