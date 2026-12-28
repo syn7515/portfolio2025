@@ -2037,7 +2037,7 @@ body.locked .cta-bar{opacity:0;pointer-events:none}
 .sf-d path{stroke:color-mix(in srgb,var(--ink) 50%,var(--bg));stroke-width:1px;vector-effect:non-scaling-stroke}
 .sf-d text{fill:color-mix(in srgb,var(--ink) 82%,var(--bg));font-size:58px;font-weight:500;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.sf-s>*{top:4%;width:calc(100% - 52px)}.sf-d text{font-size:71px}}
-.sf-n{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}
+.sf-n{position:absolute;top:0;bottom:0;height:fit-content;margin-block:auto;/* the column stands in the panel's middle, level with the timer mark (2026-12-28) */right:12px;display:flex;flex-direction:column;gap:6px}
 .sf-n button{position:relative;display:block;width:44px;height:52px;padding:5px;border:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));box-shadow:inset 0 0 0 1px transparent;cursor:pointer;transition:box-shadow .2s ease,transform .16s var(--ease-out)}
 .sf-n img{display:block;width:100%;height:100%;object-fit:contain;opacity:.45;transition:opacity .2s ease}
 .sf-n button[aria-current]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 27%,var(--bg))}
@@ -2049,7 +2049,7 @@ body.locked .cta-bar{opacity:0;pointer-events:none}
   .sf-s>*{top:6%;height:84%}
   .sf-n{top:auto;right:0;left:0;bottom:16px;flex-direction:row;justify-content:center;gap:8px}
 }
-@media(max-width:360px){.sf-n{top:8px;right:8px;gap:4px}.sf-n button{width:40px;height:46px}}
+@media(max-width:360px){.sf-n{right:8px;gap:4px}.sf-n button{width:40px;height:46px}}
 @media(min-width:821px) and (max-width:900px){.sf-d text{font-size:81px}.sf-n{gap:4px}}
 @media(min-width:901px) and (max-width:1100px){.sf-d text{font-size:67px}}
 .specs .nb{white-space:nowrap}
