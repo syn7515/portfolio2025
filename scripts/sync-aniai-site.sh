@@ -13,6 +13,8 @@
 # and media/test-bento/ (another company's test clips standing in for Aniai's own films: never published). The script
 # on the home page that loads those clips is taken out, so the bento shows its placeholders.
 #
+# Also left out: logos/investors/original/, the investors' logo files as downloaded (the page uses the one-tone cuts).
+#
 # usage: scripts/sync-aniai-site.sh [path to aniai-home]
 set -euo pipefail
 SRC="${1:-$HOME/Documents/Claude/aniai-home}"
@@ -20,6 +22,7 @@ DEST="$(cd "$(dirname "$0")/.." && pwd)/public/prototypes/aniai-home"
 
 mkdir -p "$DEST"
 rsync -a --delete \
+  --exclude='/logos/investors/original/' \
   --include='/index.html' --include='/products.html' --include='/company.html' --include='/admin.html' \
   --include='/css/***' --include='/js/***' --include='/fonts/***' --include='/logos/***' --include='/certs/***' --include='/img/***' \
   --include='/media/' --exclude='/media/story/' --exclude='/media/test-bento/' --include='/media/***' \

@@ -1438,7 +1438,7 @@ html[data-lang=ko] .ch.wide>.txt :is(h2,.lede){line-height:1.34}
    Its height follows the copy's own top (bottom offset + two title lines + gap + button), x2.2, never below the old 48%,
    so the title always sits at about the same depth of the fade as it did when it was smaller */
 @media(max-width:999.98px){
-  .p-hero .hero-fig.has-3d::after{height:max(48%,calc((clamp(72px,7.4vw,104px) + 2.55*clamp(30px,7.2vw,56px) + clamp(44px,6.4vw,54px) + 24px)*2.2))}
+  .p-hero .hero-fig.has-3d::after{height:max(48%,calc((clamp(72px,7.4vw,104px) + 2.55*clamp(30px,7.2vw,56px) + clamp(44px,6.4vw,54px) + 34px + 1.3*clamp(16px,3.4vw,24px) + 12px)*2.2))}
 }
 /* Product features as rows (2026-12-16, reference: a spec-style list - title on the left, a longer description on the right, hairlines
    between rows). Replaces the four columns with big x-ray numerals (.feats.num, styles left in place but unused). A small faint number
@@ -2020,3 +2020,105 @@ body.locked .cta-bar{opacity:0;pointer-events:none}
    shrink so the tallest card (2nd, x1.4) and its copy fit between the header and the bar; products.html lay() centres the block in that space. */
 @media(max-width:600px){.points.films:not(.fits) .car{--cvh:max(150px,min(clamp(240px,70vw,330px),calc((100svh - 312px) / 1.4)))}}
 @media(min-width:601px) and (max-width:820px){.points.films:not(.fits) .car{--cvh:max(150px,min(clamp(280px,33.5vw,500px),calc((100svh - 312px) / 1.4)))}}
+
+/* specs with a line illustration of the grill (2026-12-28, reference: sunday.ai/technology hardware specs): picture panel on the left,
+   title, specs and marks on the right; the marks end on the panel's bottom edge. Up to 820px: title, picture, specs, marks in one column */
+.spec-fig{position:relative;margin:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));min-width:0}
+.spec-fig::before{content:"";display:block;padding-top:100%}/* the least height; from 821px the panel stretches when the specs run taller */
+/* three views in a snapping strip; thumbnails stand in the panel's top right corner up to 820px, in a row at its bottom from 821px */
+.sf-t{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.sf-t::-webkit-scrollbar{display:none}
+.sf-s{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.sf-s>*{position:absolute;top:5%;left:0;width:100%;height:84%}
+.sf-s img{object-fit:contain}
+/* dimension lines on the first drawing: same box and ratio as the picture, so its canvas pixels are the svg units; the type is set per width to stay ~11-12px */
+.sf-d{overflow:visible}
+.sf-s:has(.sf-d)>*{translate:-3% 2%;scale:.93}/* left: room for the height figure on the right. Smaller (2026-12-28): turned to show its side it is wider than the other views and read as larger; the figures below are set 1/.93 bigger to keep their size */
+.sf-d path{stroke:color-mix(in srgb,var(--ink) 50%,var(--bg));stroke-width:1px;vector-effect:non-scaling-stroke}
+.sf-d text{fill:color-mix(in srgb,var(--ink) 82%,var(--bg));font-size:58px;font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.sf-s>*{top:4%;width:calc(100% - 52px)}.sf-d text{font-size:71px}}
+.sf-n{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px}
+.sf-n button{position:relative;display:block;width:44px;height:52px;padding:5px;border:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));box-shadow:inset 0 0 0 1px transparent;cursor:pointer;transition:box-shadow .2s ease,transform .16s var(--ease-out)}
+.sf-n img{display:block;width:100%;height:100%;object-fit:contain;opacity:.45;transition:opacity .2s ease}
+.sf-n button[aria-current]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 45%,var(--bg))}
+.sf-n button[aria-current] img{opacity:1}
+.sf-n button:active{transform:scale(.96)}
+@media(hover:hover) and (pointer:fine){.sf-n button:not([aria-current]):hover img{opacity:.8}}
+@media(min-width:821px){
+  .sf-t{bottom:78px}
+  .sf-s>*{top:6%;height:84%}
+  .sf-n{top:auto;right:0;left:0;bottom:16px;flex-direction:row;justify-content:center;gap:8px}
+}
+@media(max-width:360px){.sf-n{top:8px;right:8px;gap:4px}.sf-n button{width:40px;height:46px}}
+@media(min-width:821px) and (max-width:900px){.sf-d text{font-size:81px}.sf-n{gap:4px}}
+@media(min-width:901px) and (max-width:1100px){.sf-d text{font-size:67px}}
+.specs .nb{white-space:nowrap}
+@media(min-width:601px) and (max-width:820px){.spec-fig::before{padding-top:72%}}
+@media(min-width:821px){
+  html .spec-wrap:not(.offices){grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;column-gap:clamp(32px,5vw,80px);row-gap:clamp(24px,2.6vw,36px)}
+  html .spec-wrap:not(.offices) .spec-fig{grid-column:1;grid-row:1 / span 3;align-self:stretch}
+  html .spec-wrap:not(.offices) .spec-fig::before{padding-top:116.67%}
+  html .spec-wrap:not(.offices) h2{grid-column:2;grid-row:1;margin-bottom:clamp(14px,1.7vw,26px)}
+  html .spec-wrap:not(.offices) .specs{grid-column:2;grid-row:2;row-gap:clamp(22px,2.4vw,34px)}
+  html .spec-wrap:not(.offices) .certs{grid-column:2;grid-row:3;align-self:end}
+}
+
+/* wider picture between 821 and ~1320px (2026-12-28): the block takes more of the page and the specs keep just the width their lines need
+   (second column a little wider: size and install run longest), so the panel gets the rest. From ~1330px it is capped and stays as it was */
+@media(min-width:821px){
+  html .spec-wrap:not(.offices){width:min(100% - 8vw,1175px);grid-template-columns:minmax(0,1fr) clamp(350px,43vw,568px);column-gap:clamp(28px,4.2vw,72px)}
+  html .spec-wrap:not(.offices) .specs{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+}
+
+/* home: investor row above the footer (2026-12-28): the caption stays put on the left, the one-tone marks drift past
+   at one even gap and melt into the page's own wine beside the caption. index.html clones the list three times;
+   without the script, or with reduced motion, it is one still row that can be scrolled */
+.investors{overflow:hidden}
+.investors .wrap{--row:44px;padding-block:clamp(40px,5vw,72px) clamp(80px,10vw,144px);display:flex;align-items:center}
+html .investors h2{position:relative;z-index:1;flex:none;margin:0;font-size:clamp(15px,1.2vw,17px);line-height:var(--row);letter-spacing:0;white-space:nowrap;color:color-mix(in srgb,var(--mute) 82%,var(--bg))}
+html .investors h2 [lang]{font-weight:500;letter-spacing:-.005em}
+.inv-view{flex:1;min-width:0;margin-right:calc(-1*var(--pad,0px));padding-left:clamp(20px,2.4vw,36px);overflow-x:auto;scrollbar-width:none}
+/* the marks melt into the wine beside the caption (--f0 start, --fl length) and at the window edge (--fr) */
+.inv-view.go{--f0:16px;--fl:clamp(64px,10vw,160px);--fr:clamp(32px,6vw,96px);padding-left:0;-webkit-mask-image:linear-gradient(90deg,transparent var(--f0),rgb(0 0 0/0.038) calc(var(--f0) + var(--fl)*0.125),rgb(0 0 0/0.146) calc(var(--f0) + var(--fl)*0.25),rgb(0 0 0/0.309) calc(var(--f0) + var(--fl)*0.375),rgb(0 0 0/0.500) calc(var(--f0) + var(--fl)*0.5),rgb(0 0 0/0.691) calc(var(--f0) + var(--fl)*0.625),rgb(0 0 0/0.854) calc(var(--f0) + var(--fl)*0.75),rgb(0 0 0/0.962) calc(var(--f0) + var(--fl)*0.875),#000 calc(var(--f0) + var(--fl)),#000 calc(100% - var(--fr)),rgb(0 0 0/0.933) calc(100% - var(--fr)*0.833),rgb(0 0 0/0.750) calc(100% - var(--fr)*0.667),rgb(0 0 0/0.500) calc(100% - var(--fr)*0.500),rgb(0 0 0/0.250) calc(100% - var(--fr)*0.333),rgb(0 0 0/0.067) calc(100% - var(--fr)*0.167),transparent);mask-image:linear-gradient(90deg,transparent var(--f0),rgb(0 0 0/0.038) calc(var(--f0) + var(--fl)*0.125),rgb(0 0 0/0.146) calc(var(--f0) + var(--fl)*0.25),rgb(0 0 0/0.309) calc(var(--f0) + var(--fl)*0.375),rgb(0 0 0/0.500) calc(var(--f0) + var(--fl)*0.5),rgb(0 0 0/0.691) calc(var(--f0) + var(--fl)*0.625),rgb(0 0 0/0.854) calc(var(--f0) + var(--fl)*0.75),rgb(0 0 0/0.962) calc(var(--f0) + var(--fl)*0.875),#000 calc(var(--f0) + var(--fl)),#000 calc(100% - var(--fr)),rgb(0 0 0/0.933) calc(100% - var(--fr)*0.833),rgb(0 0 0/0.750) calc(100% - var(--fr)*0.667),rgb(0 0 0/0.500) calc(100% - var(--fr)*0.500),rgb(0 0 0/0.250) calc(100% - var(--fr)*0.333),rgb(0 0 0/0.067) calc(100% - var(--fr)*0.167),transparent)}
+.inv-run{display:flex;width:max-content}
+.inv{--ls:.72;--gap:clamp(40px,3.9vw,60px);list-style:none;flex:none;margin:0;padding:0 var(--gap) 0 0;display:flex;gap:var(--gap)}
+.inv li{display:flex;align-items:center;height:var(--row);font-size:15px;font-weight:560;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;color:color-mix(in srgb,var(--ink) 72%,var(--bg))}
+/* --h evens out ink x area between the marks, --y moves each toward its centre of weight */
+.inv .im{height:calc(var(--h)*var(--ls));translate:0 calc(var(--y,0px)*var(--ls));aspect-ratio:var(--r);background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+@media(min-width:1700px){.inv{--ls:.8}.inv li{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){
+  .inv-view.go{overflow:hidden}
+  .inv-view.go .inv-run{animation:inv-drift 44s linear infinite}
+  @media(hover:hover) and (pointer:fine){.inv-view.go:hover .inv-run{animation-play-state:paused}}
+}
+@media(prefers-reduced-motion:reduce){.inv[aria-hidden]{display:none}}
+@keyframes inv-drift{to{transform:translateX(-25%)}}
+/* caption on its own line once there is no room beside it: the row runs edge to edge and fades at both ends */
+@media(max-width:700px){
+  .investors .wrap{display:block}
+  html .investors h2{line-height:1.5;margin-bottom:16px}
+  .inv-view{position:relative;margin-left:calc(-1*var(--pad,0px));padding-left:var(--pad,0px)}
+  .inv-view.go{--f0:0px;--fl:64px;--fr:64px}
+}
+
+/* product hero: the product's name above the title (2026-12-28), one step down in size and tone so the title still leads.
+   Pulled toward the title: the copy column's gap is meant for the button */
+.p-copy .p-name{margin:0 0 calc(clamp(8px,.8vw,12px) - clamp(20px,2.2vw,28px));font-size:clamp(16px,3.4vw,24px);font-weight:560;line-height:1.3;letter-spacing:-.02em;color:color-mix(in srgb,var(--ink) 72%,var(--bg))}
+@media(max-width:999px){.p-copy .p-name{color:color-mix(in srgb,var(--ink) 88%,var(--bg))}}/* over the grill */
+@media(min-width:1000px){.p-copy .p-name{margin-left:.1em;/* optical: lines up with the title's own side bearing */font-size:clamp(16px,min(1.7vw,2.25svh),24px)}}
+.p-hero.seq.copy-in .p-copy>.p-name~h1{transition-delay:.06s}
+.p-hero.seq.copy-in .p-copy>.p-name~.btn{transition-delay:.16s}
+
+/* product hero: the render (video and still, same frame) carries a floor shadow to the left of the grill. The page crops the grill's
+   foot, so only the shadow's straight top edge was left showing as a faint line: cut away the empty floor left of the body
+   (body starts at 29.4% of the frame, shadow at 76.2% down) (2026-12-28) */
+.p-hero .hero-fig .grill-canvas{clip-path:polygon(0 0,100% 0,100% 100%,29.38% 100%,29.38% 76%,0 76%)}
+/* Korean title: Hangul's side bearing is wider, so the name goes in a touch further (about 1.5px at 1440) */
+@media(min-width:1000px){html[data-lang=ko] .p-copy .p-name{margin-left:.18em}}
+/* product hero: more air between the title and the button (2026-12-28) */
+.p-hero .p-copy .btn{margin-top:clamp(8px,.95vw,16px)}
+/* a little more air between the name and the title, both languages (2026-12-28) */
+.p-copy .p-name{padding-bottom:clamp(4px,.45vw,7px)}
+/* specs gallery: every view but the dimensioned drawing (its figures need the room below) sits a little lower,
+   midway between the panel's top and the thumbnails (2026-12-28) */
+.sf-s:not(:has(.sf-d))>img{translate:0 4%}

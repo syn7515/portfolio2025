@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=5bb6532a">
+<link rel="stylesheet" href="css/site.css?v=593b6457">
 <script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
 <script>/* Wide trial (2026-12-15): products.html?wide = no grid lines, slim side padding (end of site.css). The dark red trial (?red) has no product version; site.js still carries it in the links so it comes back on the home and company pages. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('wide'))document.documentElement.dataset.wide='';if(q.has('red'))document.documentElement.dataset.ink='wine'/* red trial on this (light) page: type in wine instead of black */}</script>
 <script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
@@ -45,6 +45,7 @@
   <div class="stage">
     <div class="ph-box hero-fig"><span class="ph-label">Placeholder · <span lang="ko">제품 이미지 · 애니메이션</span><span lang="en">Product image · Animation</span></span><span class="ph-note"><span lang="ko">알파 그릴 3D 모델 또는 조리 애니메이션</span><span lang="en">Alpha Grill 3D model or cooking animation</span></span><div class="hero-load" role="progressbar" aria-labelledby="hero-load-t" aria-valuemin="0" aria-valuemax="100"><i></i><span class="sr" id="hero-load-t"><span lang="ko">제품 3D 불러오는 중</span><span lang="en">Loading the 3D model</span></span></div></div>
     <div class="p-copy">
+      <p class="p-name">Alpha Grill Single</p>
       <h1><span lang="ko">주방의 리듬을<br>지키는 그릴</span><span lang="en">The grill that<br>keeps the rhythm</span></h1>
       <button type="button" class="btn" data-open="inquiry" aria-haspopup="dialog"><span lang="ko">도입 문의</span><span lang="en">Contact sales</span></button>
     </div>
@@ -240,12 +241,41 @@ new IntersectionObserver(function(e){vis=e[0].isIntersecting;sync()},{threshold:
 <section class="sec" aria-label="Specs">
   <div class="wrap spec-wrap">
     <h2><span lang="ko">사양</span><span lang="en">Specs</span></h2>
+    <!-- line illustration drawn from the CAD (2026-12-28): 3d/tools/lineart.mjs -->
+    <figure class="spec-fig">
+      <div class="sf-t">
+        <div class="sf-s" role="img" data-ko="알파 그릴, 사진 정면" data-en="Alpha Grill. Photo, front" aria-label="알파 그릴, 사진 정면"><img src="img/grill-photo-front.webp?v=b6f9ae4c" width="900" height="1310" alt="" decoding="async" draggable="false"></div>
+        <div class="sf-s" role="img" data-ko="알파 그릴, 사진 측면" data-en="Alpha Grill. Photo, side" aria-label="알파 그릴, 사진 측면"><img src="img/grill-photo-side.webp?v=0570bf85" width="900" height="1310" alt="" decoding="async" draggable="false"></div>
+        <div class="sf-s" role="img" data-ko="알파 그릴, 치수 그림" data-en="Alpha Grill. Drawing with dimensions" aria-label="알파 그릴, 치수 그림"><img src="img/grill-line.png?v=f5c2ba01" width="1200" height="1746" alt="" decoding="async" draggable="false"><svg class="sf-d" viewBox="0 0 1200 1746" fill="none" aria-hidden="true"><path d="M-38.7 1742.8 702.6 1847M-26.6 1734.3-50.8 1751.3M714.7 1838.5 690.5 1855.5M827.3 1832 1280.1 1514.2V116.8M807.6 1829.2 847 1834.8M1260.4 1511.4 1299.8 1517M1212 107.2 1299.8 119.6"/><text x="322" y="1795" dy="1.3em" text-anchor="middle">610</text><text x="1066" y="1673" dy="1em">820</text><text x="1310" y="815" dy=".35em">1050</text></svg></div>
+        <div class="sf-s" role="img" data-ko="알파 그릴, 그림 정면" data-en="Alpha Grill. Drawing, front" aria-label="알파 그릴, 그림 정면"><img src="img/grill-line-front.png?v=a0aba9e1" width="1200" height="1746" alt="" decoding="async" draggable="false"></div>
+        <div class="sf-s" role="img" data-ko="알파 그릴, 그림 측면" data-en="Alpha Grill. Drawing, side" aria-label="알파 그릴, 그림 측면"><img src="img/grill-line-side.png?v=35ad31c8" width="1200" height="1746" alt="" decoding="async" draggable="false"></div>
+      </div>
+      <div class="sf-n">
+        <button type="button" data-ko="사진 정면" data-en="Photo, front" aria-label="사진 정면" aria-current="true"><img src="img/grill-photo-front-s.webp?v=595d22b7" width="165" height="240" alt="" decoding="async" draggable="false"></button>
+        <button type="button" data-ko="사진 측면" data-en="Photo, side" aria-label="사진 측면"><img src="img/grill-photo-side-s.webp?v=87945439" width="165" height="240" alt="" decoding="async" draggable="false"></button>
+        <button type="button" data-ko="치수 그림" data-en="Drawing with dimensions" aria-label="치수 그림"><img src="img/grill-line-s.png?v=a8262877" width="165" height="240" alt="" decoding="async" draggable="false"></button>
+        <button type="button" data-ko="그림 정면" data-en="Drawing, front" aria-label="그림 정면"><img src="img/grill-line-front-s.png?v=ba5f059f" width="165" height="240" alt="" decoding="async" draggable="false"></button>
+        <button type="button" data-ko="그림 측면" data-en="Drawing, side" aria-label="그림 측면"><img src="img/grill-line-side-s.png?v=1c5013bd" width="165" height="240" alt="" decoding="async" draggable="false"></button>
+      </div>
+    </figure>
     <dl class="specs">
-      <div><dt><span lang="ko">조리 속도</span><span lang="en">Output</span></dt><dd><span lang="ko">시간당 버거 패티 150장 이상</span><span lang="en">150+ burger patties per hour</span></dd></div><div><dt><span lang="ko">크기</span><span lang="en">Size</span></dt><dd><span lang="ko">W610 × D820 × H1050 mm</span><span lang="en">W610 × D820 × H1050 mm</span></dd></div><div><dt><span lang="ko">전원</span><span lang="en">Power</span></dt><dd><span lang="ko">단상 220V / 3상 4선 380V</span><span lang="en">Single-phase 220V / three-phase 380V</span></dd></div><div><dt><span lang="ko">소비 전력</span><span lang="en">Power draw</span></dt><dd><span lang="ko">7–9 kW</span><span lang="en">7–9 kW</span></dd></div><div><dt><span lang="ko">조작</span><span lang="en">Controls</span></dt><dd><span lang="ko">터치스크린</span><span lang="en">Touchscreen</span></dd></div><div><dt><span lang="ko">설치</span><span lang="en">Install</span></dt><dd><span lang="ko">저상 냉장고 또는 전용 베이스 위</span><span lang="en">On an undercounter fridge or a dedicated base</span></dd></div>
+      <div><dt><span lang="ko">조리 속도</span><span lang="en">Output</span></dt><dd><span lang="ko">시간당 버거 패티 150장 이상</span><span lang="en">150+ burger patties per hour</span></dd></div><div><dt><span lang="ko">크기</span><span lang="en">Size</span></dt><dd><span lang="ko">W610 × D820 × H1050 mm</span><span lang="en">W610 × D820 × H1050 mm</span></dd></div><div><dt><span lang="ko">전원</span><span lang="en">Power</span></dt><dd><span lang="ko">단상 220V / 3상 4선 380V</span><span lang="en"><span class="nb">Single-phase 220V /</span> <span class="nb">three-phase 380V</span></span></dd></div><div><dt><span lang="ko">소비 전력</span><span lang="en">Power draw</span></dt><dd><span lang="ko">7–9 kW</span><span lang="en">7–9 kW</span></dd></div><div><dt><span lang="ko">조작</span><span lang="en">Controls</span></dt><dd><span lang="ko">터치스크린</span><span lang="en">Touchscreen</span></dd></div><div><dt><span lang="ko">설치</span><span lang="en">Install</span></dt><dd><span lang="ko">저상 냉장고 또는 전용 베이스 위</span><span lang="en">On an undercounter fridge or a dedicated base</span></dd></div>
     </dl>
     <div class="certs"><span class="mark ko-only" role="img" aria-label="KC" title="KC" style="width:18.7px;height:28px;-webkit-mask-image:url(certs/kc.png?v=9e536caf);mask-image:url(certs/kc.png?v=9e536caf)"></span><span class="mark" role="img" aria-label="CE" title="CE" style="width:32.2px;height:23px;-webkit-mask-image:url(certs/ce.svg?v=c298c683);mask-image:url(certs/ce.svg?v=c298c683)"></span><span class="mark en-only" role="img" aria-label="cULus Listed" title="cULus Listed" style="width:39.5px;height:32px;-webkit-mask-image:url(certs/ul.png?v=ec772a31);mask-image:url(certs/ul.png?v=ec772a31)"></span><span class="mark en-only" role="img" aria-label="ETL Sanitation Listed (Intertek)" title="ETL Sanitation Listed (Intertek)" style="width:25.8px;height:35px;-webkit-mask-image:url(certs/etl.png?v=3e583873);mask-image:url(certs/etl.png?v=3e583873)"></span></div>
   </div>
 </section>
+<script>
+/* specs gallery (2026-12-28): the strip scrolls and snaps (swipe on touch), the thumbnails jump to a view and show which one is up */
+(function(){var f=document.querySelector('.spec-fig'),t=f&&f.querySelector('.sf-t');if(!t)return;var b=[].slice.call(f.querySelectorAll('.sf-n button')),cur=0,want=-1,tm=0;
+function mark(i){cur=i;b.forEach(function(e,k){if(k===i)e.setAttribute('aria-current','true');else e.removeAttribute('aria-current')})}
+function go(i){want=i;mark(i);t.scrollTo({left:i*t.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});clearTimeout(tm);tm=setTimeout(function(){want=-1},700)}
+b.forEach(function(e,i){var h=0;e.addEventListener('click',function(){clearTimeout(h);go(i)});
+/* a mouse resting on a thumbnail shows it too (2026-12-28); the short wait keeps a pointer that only crosses the row from flipping through */
+e.addEventListener('pointerenter',function(v){if(v.pointerType==='mouse'&&i!==cur)h=setTimeout(function(){go(i)},70)});e.addEventListener('pointerleave',function(){clearTimeout(h)})});
+t.addEventListener('scroll',function(){if(want>=0||!t.clientWidth)return;var i=Math.round(t.scrollLeft/t.clientWidth);if(i!==cur)mark(i)},{passive:true});
+t.addEventListener('pointerdown',function(){want=-1});
+if(window.ResizeObserver)new ResizeObserver(function(){t.scrollTo({left:cur*t.clientWidth,behavior:'instant'})}).observe(t)})();
+</script>
 
 <!-- (2026-12-19) mobile: the header keeps no CTA; one long floating button at the bottom carries it once the hero button has scrolled away -->
 <button type="button" class="cta-bar" id="cta-bar" data-open="inquiry" aria-haspopup="dialog" inert><span class="cta-l"><span lang="ko">알파 그릴 도입을 검토 중이신가요?</span><span lang="en">Ready for Alpha Grill?</span></span><span class="cta-a"><span lang="ko">도입 문의</span><span lang="en">Contact sales</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5"/></svg></span></button>

@@ -10,7 +10,7 @@
 <!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>/* hidden door to the press admin: the artifact only opens index.html by URL, so <artifact url>#press-admin hops (the viewer may hand the hash over after load, hence hashchange) to admin.html */{const go=()=>{if(location.hash==='#press-admin')location.replace('admin.html')};go();addEventListener('hashchange',go)}</script>
-<link rel="stylesheet" href="css/site.css?v=5bb6532a">
+<link rel="stylesheet" href="css/site.css?v=593b6457">
 <script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
 <script>/* Dark red trial (2026-12-15): index.html?red / company.html?red (deep) or ?red=wine. Sets the dark scheme plus data-tone; palette at the end of site.css, home-only rules in index.html <style id="tone-red">, kitchen tints in home-kitchen.js (TONE); site.js carries the query across home and company links. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('red')){const r=document.documentElement;r.dataset.scheme='dark';r.dataset.tone=q.get('red')==='wine'?'wine':'red'}if(q.has('wide'))document.documentElement.dataset.wide=''/* &wide: no grid lines, slim side padding (end of site.css) */}</script>
 <script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
@@ -239,7 +239,7 @@ html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}h
 
 <section class="band manifesto">
   <div class="wrap">
-    <p class="big"><span lang="ko"><span class="s">주방은 늘 바쁘고, 일손은 늘 모자랍니다.</span><span class="s">그 빈자리를 기술로 채웁니다.</span></span><span lang="en"><span class="s">Kitchens are busy and short-handed.</span><span class="s">That’s where our technology steps in.</span></span></p>
+    <p class="big"><span lang="ko"><span class="s">분주한 주방, 부족한 일손.</span><span class="s">에니아이의 로보틱스 기술은 이미 실제 외식산업 현장에서 그 가치를 증명하고 있습니다.</span></span><span lang="en"><span class="s">Busy kitchens, too few hands.</span><span class="s">Our robotics are already proving their worth in real restaurants.</span></span></p>
   </div>
 </section>
 
@@ -257,6 +257,23 @@ html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}h
     <h2><span lang="ko">푸드 서비스를 위한<br>피지컬 AI</span><span lang="en">Physical AI<br>for food service</span></h2>
   </div>
 </section>
+
+<section class="sec investors" aria-labelledby="inv-t">
+  <!-- (2026-12-28) investor wall. One-tone marks (tools/investor_marks.py) drawn as masks; Lotte Ventures stays in type on the English screen (its lockup is Korean) -->
+  <div class="wrap">
+    <h2 id="inv-t"><span lang="ko">에니아이와 함께하는 투자사</span><span lang="en">Backed by</span></h2>
+    <div class="inv-view"><div class="inv-run"><ul class="inv" role="list">
+      <li><span class="im" style="--h:36.5px;--y:-0.5px;--r:2.745;-webkit-mask-image:url(logos/investors/didongil.png?v=40840a00);mask-image:url(logos/investors/didongil.png?v=40840a00)"></span><span class="sr"><span lang="ko">DI동일</span><span lang="en">DI Dong Il</span></span></li>
+      <li><span class="im" style="--h:42px;--y:-2px;--r:2.395;-webkit-mask-image:url(logos/investors/kdb.png?v=baa50cc3);mask-image:url(logos/investors/kdb.png?v=baa50cc3)"></span><span class="sr"><span lang="ko">KDB산업은행</span><span lang="en">KDB</span></span></li>
+      <li><span class="im" style="--h:39.5px;--y:1.2px;--r:2.320;-webkit-mask-image:url(logos/investors/intervest.png?v=b44b1f78);mask-image:url(logos/investors/intervest.png?v=b44b1f78)"></span><span class="sr"><span lang="ko">인터베스트</span><span lang="en">InterVest</span></span></li>
+      <li><span class="im" style="--h:22.5px;--y:-1px;--r:6.583;-webkit-mask-image:url(logos/investors/svinvestment.png?v=e714884a);mask-image:url(logos/investors/svinvestment.png?v=e714884a)"></span><span class="sr"><span lang="ko">SV인베스트먼트</span><span lang="en">SV Investment</span></span></li>
+      <li><span class="im" style="--h:33.5px;--y:0.7px;--r:3.646;-webkit-mask-image:url(logos/investors/ignite.svg?v=bb06b50a);mask-image:url(logos/investors/ignite.svg?v=bb06b50a)"></span><span class="sr"><span lang="ko">Ignite Innovation</span><span lang="en">Ignite Innovation</span></span></li>
+      <li><span class="im" style="--h:15.5px;--y:0.4px;--r:11.514;-webkit-mask-image:url(logos/investors/capstone.svg?v=26af543c);mask-image:url(logos/investors/capstone.svg?v=26af543c)"></span><span class="sr"><span lang="ko">캡스톤파트너스</span><span lang="en">Capstone Partners</span></span></li>
+      <li><span class="im ko-only" style="--h:33.5px;--y:0px;--r:3.587;-webkit-mask-image:url(logos/investors/lotteventures.png?v=44ea6407);mask-image:url(logos/investors/lotteventures.png?v=44ea6407)"></span><span class="sr" lang="ko">롯데벤처스</span><span lang="en">Lotte Ventures</span></li>
+    </ul></div></div>
+  </div>
+</section>
+<script>(function(){var u=document.querySelector('.investors .inv');if(!u)return;for(var i=0;i<3;i++){var c=u.cloneNode(true);c.setAttribute('aria-hidden','true');u.parentNode.appendChild(c)}u.parentNode.parentNode.classList.add('go')})()</script>
 
 <footer>
   <div class="wrap">
