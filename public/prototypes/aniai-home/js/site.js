@@ -90,11 +90,24 @@ document.querySelectorAll('.points').forEach(sec => {
   // (2026-12-16) when every card fits in the window there is nothing to scroll: no buttons, the cards centred on the viewport,
   // and the title starts over the first card (--fit-x = the left edge of the centred cards, from the strip's left)
   const fit = () => {
-    sec.classList.remove('fits');
+    // (2026-12-29) measured in the fitting layout, at the row's widest (each card in turn once), transitions off:
+    // the sliding layout has larger cards, so measuring in that one kept the row from ever fitting again
+    document.documentElement.style.setProperty('--cw', car.clientWidth + 'px');
+    const was = sec.classList.contains('fits'), on = cards.map(c => c.classList.contains('on'));
+    cards.forEach(c => { c.style.transition = 'none' });
+    sec.classList.add('fits');
     const cs = getComputedStyle(car), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    const span = cards[cards.length - 1].getBoundingClientRect().right - cards[0].getBoundingClientRect().left;
+    let span = 0;
+    cards.forEach((c, k) => {
+      cards.forEach((d, j) => d.classList.toggle('on', j === k));
+      span = Math.max(span, cards[cards.length - 1].getBoundingClientRect().right - cards[0].getBoundingClientRect().left);
+    });
+    cards.forEach((c, k) => c.classList.toggle('on', on[k]));
     const fits = span + pad <= car.clientWidth + 1;
     sec.classList.toggle('fits', fits);
+    car.offsetWidth;
+    cards.forEach(c => { c.style.transition = '' });
+    if (fits !== was && window.__carLay) window.__carLay();
     if (fits) { car.scrollLeft = 0; sec.style.setProperty('--fit-x', ((car.clientWidth - span) / 2) + 'px'); }
   };
   const update = () => {

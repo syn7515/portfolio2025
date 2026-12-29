@@ -1,4 +1,4 @@
-/* Press articles: the company page's 미디어 cards and admin.html share this file.
+/* Press articles: the company page's 미디어 cards, the home page's latest news and admin.html share this file.
    Articles live in the artifact's db, collection "press", one document each:
      { url: 'https://…', outlet, title, date: 'YYYY-MM-DD', lang: 'ko' | 'en' | 'both', created, updated }
    The placeholder cards written in company.html stay as the fallback: shown to signed-out visitors (no db),
@@ -121,6 +121,31 @@
   }
 
   window.AniaiPress = { LOCAL, HANGUL, DATE, openDb, openUser, rows, forLang, card, dateText, guessOutlet };
+
+  /* ---- home page (2026-12-29): the latest three as rows. Until there is an article in the language on screen, the placeholder rows written in
+     index.html stay up everywhere, like the company page's cards (user's call, 2026-12-29) ---- */
+  function row(it) {
+    const li = el('li'), t = el('p', 'nw-t' + (HANGUL.test(it.title) ? '' : ' latin')), a = el('a', null, it.title);
+    a.href = it.url; a.target = '_blank'; a.rel = 'noopener'; a.insertAdjacentHTML('beforeend', NEWTAB); t.append(a);
+    const m = el('p', 'nw-m'), d = el('time', 'nw-d', dateText(it.date)); d.dateTime = it.date;
+    m.append(el('span', null, it.outlet), d); li.append(t, m);
+    return li;
+  }
+  const news = document.querySelector('.news');
+  if (news) {
+    const ul = news.querySelector('ul'), stand = [...ul.children];
+    let all = [], was = null;
+    const draw = () => {
+      const l = document.documentElement.dataset.lang === 'en' ? 'en' : 'ko', top = forLang(all, l).slice(0, 3), key = l + JSON.stringify(top);
+      if (key === was) return;
+      was = key;
+      ul.replaceChildren(...(top.length ? top.map(row) : stand));
+      dispatchEvent(new Event('scroll')); // its scroll fade is worked out in index.html
+    };
+    draw();
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+    openDb().then(db => { if (db) db.collection('press').onSnapshot(qs => { all = rows(qs); draw() }, () => {}) });
+  }
 
   /* ---- company page: 3 cards, "더 보기" reveals 3 more at a time ---- */
   const list = document.getElementById('pr-list');

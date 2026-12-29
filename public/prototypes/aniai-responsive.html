@@ -195,6 +195,8 @@ const load = f => new Promise(r => {
         + '.cta-bar{bottom:34px}'
       : '');
     f.contentDocument.head.appendChild(st);
+    // each page's own as soon as it's in, not once both are: it can be scrolled from then on
+    tintBehind(f);
     r();
   }, { once: true });
   f.src = PAGE;
@@ -343,6 +345,22 @@ function lightAt(y) {
 function tintStatusBar() {
   sb.style.color = lightAt(1) ? '#000' : '#fff';
   hi.style.backgroundColor = lightAt(833) ? '#000' : '#fff';
+}
+
+/* ---------- past a page's end: pulled beyond its top or foot, a page slides off its frame and the frame's own fill
+   shows, so that fill follows the page's ground (white above, the wine from the films down) (2026-12-29 "아래로 오버
+   스크롤 하면 흰영역 보이는데 와인색 보이도록") ---------- */
+function tintBehind(f) {
+  let until = 0, on = false;
+  const step = () => {
+    f.style.backgroundColor = f.contentWindow.getComputedStyle(f.contentDocument.documentElement).backgroundColor;
+    on = performance.now() < until;
+    if (on) requestAnimationFrame(step);
+  };
+  // the ground eases over 800ms once a scroll sets it off: followed to its end, not read once on the way
+  const follow = () => { until = performance.now() + 1200; if (!on) step(); };
+  follow();
+  f.contentWindow.addEventListener('scroll', follow, { passive: true });
 }
 
 /* ---------- embedding ---------- */

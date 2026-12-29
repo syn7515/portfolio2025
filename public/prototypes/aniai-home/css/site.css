@@ -2159,3 +2159,158 @@ html .spec-wrap:not(.offices){padding-block:clamp(104px,12.5vw,180px) clamp(120p
   .sf-t.mv{--fl1:64px;--fr0:58px;--fr1:112px;transition-duration:.12s}
 }
 @media(max-width:360px){.sf-t{--fl1:26px;--fr0:40px;--fr1:58px}.sf-t.mv{--fl1:56px;--fr0:50px;--fr1:96px}}
+
+/* Films row with a fourth card (2026-12-29, a placeholder for now): 4:5. On wide screens all four share one row, so the base height comes from
+   the row: 3.17 = the widest moment in base heights (card 1 in turn 1.184 + the others at 85%). The track grows by a card, same scroll per turn */
+.points .card:nth-child(4){--ar:.8;--hk:.92}
+.points .card:nth-child(4) .cv{--ar:.8}
+.points.films:not(.fits) .card:nth-child(4){--hk:1.2}
+.points.films{--track:150svh}
+/* (2026-12-29 "간격 조금 더 줄여서 개별 아이템 키웠으면") gaps halved (49 -> 23px at 1440), the room goes to the films; never taller than the screen allows */
+/* (2026-12-29 "Max width 하단 캐러셀이랑 같게") the row's size lives on the root so the intro photo above shares it: --cw = the page's width without the
+   scrollbar (site.js), so at its widest moment (3.164 base heights) the row runs exactly margin to margin, until the 580px / 62svh cap */
+@media(min-width:821px){
+  :root{--cg:clamp(16px,1.6vw,28px);--film:max(280px,min(calc((var(--cw,calc(100vw - 14px)) - 2*var(--pad) - 2*var(--cg))/2.538),62svh,500px));--film-row:calc(2.538*var(--film) + 2*var(--cg))}
+  .points .car{gap:var(--cg);--cvh:var(--film)}
+  .sec .ch.wide{max-width:min(var(--film-row),calc(100% - 2*var(--pad)));margin-inline:auto}
+}
+.card .cv.ph-box .ph-label{transition:opacity .6s var(--ease-out)}
+.points.films .card:not(.on) .cv.ph-box .ph-label{opacity:.3}
+.points .card .cv.ph-box,.points .card .cv.ph-box>*{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+/* feature list (2026-12-29 "큰 화면에서 라인 오른쪽 끝쪽 fade"): from 821px the row lines ease out over their last 40%, both ends of the list included */
+@media(min-width:821px){.frows>li{border-image:linear-gradient(to right,rgb(from var(--line) r g b/1.000) 60%,rgb(from var(--line) r g b/0.962) 65%,rgb(from var(--line) r g b/0.854) 70%,rgb(from var(--line) r g b/0.691) 75%,rgb(from var(--line) r g b/0.500) 80%,rgb(from var(--line) r g b/0.309) 85%,rgb(from var(--line) r g b/0.146) 90%,rgb(from var(--line) r g b/0.038) 95%,rgb(from var(--line) r g b/0.000) 100%) 1}}
+/* specs (2026-12-29 "Max width 좀 더 늘리고 이미지 영역 더 넓게"): 1175 -> 1520px, all of the extra width goes to the picture panel - the text column
+   keeps its width. The panel's least height stops following its width on big windows (44vw, 720px), so the section still fits a screen */
+@media(min-width:821px){
+  html .spec-wrap:not(.offices){width:min(100% - 4vw,1520px);grid-template-columns:minmax(0,1fr) clamp(350px,43vw,568px)}
+  html .spec-wrap:not(.offices) .spec-fig::before{padding-top:min(116.67%,44vw,720px)}
+}
+/* home figures (2026-12-29): beside the manifesto on wide screens - the right half, starting on the bento's third column (same gap), last lines level.
+   Under it below 1000px; phones stack them as number | label rows. No boxes, no rules */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,auto));justify-content:space-between;column-gap:24px;margin:clamp(40px,6vw,56px) 0 0}
+.facts>div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.facts dd{margin:0;font-family:var(--display);font-size:clamp(40px,4.3vw,68px);line-height:1;letter-spacing:-.045em;font-weight:500;color:var(--ink);white-space:nowrap}
+.facts dd i{font-style:normal;font-size:.66em;letter-spacing:0;margin-inline:.05em .02em}
+.facts dt{margin-top:clamp(12px,1.1vw,18px);font-size:15px;line-height:1.45;color:var(--mute)}
+@media(min-width:1000px){
+  .manifesto>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(12px,1.6vw,24px);align-items:end}
+  .facts{margin:0}
+}
+@media(max-width:599.98px){
+  .facts{grid-template-columns:minmax(0,1fr);row-gap:20px}
+  .facts>div{display:grid;grid-template-columns:9.2rem minmax(0,1fr);align-items:baseline}
+  .facts dd{grid-column:1;grid-row:1}
+  .facts dt{grid-column:2;grid-row:1;margin:0}
+}
+/* (2026-12-29 "영상이랑 갭 살짝만 더") a little more air between the figures and the films: 128 -> 160px at 1440, 64 -> 80px on phones */
+.band.manifesto{padding-bottom:clamp(80px,11.25vw,160px)}
+/* figures, type per language (2026-12-29): captions a touch firmer on the dark ground, tracking set for 15px */
+.facts dt [lang=ko]{font-weight:500;letter-spacing:-.018em}
+.facts dt [lang=en]{font-weight:460;letter-spacing:-.008em}
+/* home, latest news (2026-12-29): title on the left, three headlines on the right half (same start line as the figures and the bento's third column) */
+.news .wrap{padding-block:clamp(40px,5vw,72px) clamp(56px,7vw,104px)}
+.news>.wrap.rv{opacity:1!important;transform:none!important;transition:none!important}/* fades with the scroll instead (index.html) */
+html .news h2{margin:0;font-family:var(--display);font-size:clamp(21px,2.4vw,32px);line-height:1.5;letter-spacing:-.035em;font-weight:500}
+html .news h2 [lang]{font-weight:500;letter-spacing:-.035em}
+.nw{margin-top:clamp(20px,3vw,28px)}
+.nw ul{list-style:none;margin:0;padding:0}
+.nw li{position:relative;padding:clamp(18px,1.7vw,24px) 0;border-top:1px solid var(--line)}
+.nw li:last-child{border-bottom:1px solid var(--line)}
+.nw p{margin:0}
+.nw-t{font-size:clamp(17px,1.4vw,20px);line-height:1.45;font-weight:500;letter-spacing:-.014em;color:var(--ink);text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nw-t [lang=ko]{font-weight:560;letter-spacing:-.022em}
+.nw-t a{color:inherit;text-decoration:none}.nw-t a::after{content:"";position:absolute;inset:0}
+.nw p.nw-m{margin-top:6px;font-size:15px;line-height:1.45;color:var(--mute)}
+.nw-d::before{content:"·";margin:0 .45em}
+.nw-d{font-variant-numeric:tabular-nums}
+.nw-all{display:inline-block;margin-top:clamp(18px,1.7vw,24px);font-size:15px;color:var(--ink);text-decoration:underline dotted;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--ink) 24%,transparent);text-underline-offset:4px;transition:text-decoration-color .15s}
+@media(hover:hover) and (pointer:fine){.nw-all:hover{text-decoration-color:currentColor}}
+@media(min-width:821px){.nw li{border-image:linear-gradient(to right,rgb(from var(--line) r g b/1.000) 60%,rgb(from var(--line) r g b/0.962) 65%,rgb(from var(--line) r g b/0.854) 70%,rgb(from var(--line) r g b/0.691) 75%,rgb(from var(--line) r g b/0.500) 80%,rgb(from var(--line) r g b/0.309) 85%,rgb(from var(--line) r g b/0.146) 90%,rgb(from var(--line) r g b/0.038) 95%,rgb(from var(--line) r g b/0.000) 100%) 1}}
+@media(min-width:1000px){
+  .news .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(12px,1.6vw,24px);align-items:start}
+  .nw{margin-top:0}
+  html .news h2{padding-top:clamp(8px,.75vw,11px)}
+}
+/* (2026-12-29 the line under the films is gone) the news follows the films directly, with the same air as above them */
+.news .wrap{padding-top:clamp(80px,11.25vw,160px)}
+.news[hidden]{display:none}
+.manifesto+.investors .wrap{padding-top:clamp(80px,9vw,128px)}/* no articles: the investors follow the films, with room of their own */
+.nw-t.latin a{font-weight:500}
+@media(hover:hover) and (pointer:fine){.nw-t a{text-decoration:underline dotted transparent;text-decoration-thickness:1.5px;text-underline-offset:4px;transition:text-decoration-color .15s}.nw-t a:hover{text-decoration-color:currentColor}}
+.nw-t a:focus-visible{outline:0}.nw-t a:focus-visible::after{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
+/* quotes over the logo wall (2026-12-29, products.html): stacked in one cell so the wall never moves; the speaker's logo is lit, the rest step back */
+
+
+
+
+
+
+
+/* no quotation marks (2026-12-29 "따옴표 마음에 안들어"): the dash before the speaker, and a clearer name, say it is a quote */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* TRIAL (2026-12-29 "중앙 정렬 말고 왼쪽 오른쪽 정렬로 한번"): quote on the left half, logos on the right (4 x 3 = 12), left edges on the page's half line.
+   Under 1000px the quote sits above the wall, set left. Delete this block to go back to the centred version */
+
+
+
+
+
+
+/* (2026-12-29 "로고 줄이고 좀 더 붙여 / 큰 화면에서 인용문이 왼쪽에 너무 붙은 느낌") the block takes the specs section's frame below it: the logos start on the
+   specs' text column, the quote sits a step inside the specs panel's left edge; logos smaller and closer, quote a size down */
+
+
+/* more room above and below (2026-12-29 "이 영역 패딩 넓게 위아래로"): was 60-104 above / 80-136 below */
+
+/* nine logos, 3 x 3, larger (2026-12-29 "9개로 줄이고 사이즈 키우는 게"): the first eleven items hold nine per language (6/7 and 10/11 are KO/EN pairs).
+   Phones keep two columns and eight, so no row is left half empty */
+
+
+/* wide windows: each logo centred in its cell (2026-12-29 "중앙 정렬이 나을 거 같은데"); marks from 39 to 163px wide left a ragged right side when set left */
+
+/* optical pass over the nine (2026-12-29 "시각보정 필요해"): --ch evens out sqrt(ink x box) (Lotteria and CJ came down), and each mark whose
+   ink sits off its box's middle moves back about half the way: --y everywhere, --x only where the logos are centred in their cells */
+
+
+
+
+
+
+
+
+/* Korean quote (2026-12-29 "웨이트랑 행간좀 잡아줘"): SUIT reads thinner than Timeless on the dark ground, so a step heavier, with the lines and letters let out a little */
+
+
+/* the speaker's name takes the page's small-text size, the specs' 16px, at every width (2026-12-29); was 15px under ~1400px */
+
+/* keeps the long English line on one row at 390 */
+/* specs and the speaker's name: the same size as the feature descriptions (.frows p) at every width (2026-12-29 "사양 텍스트도 같은 이유로 키워줘"); replaces the fixed 16px */
+:is(.specs:not(.offices *) :is(dt,dd),.qt figcaption){font-size:clamp(16px,1.3vw,19px)}
+@media(min-width:1280px){html .spec-wrap:not(.offices) .specs{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:clamp(24px,2.2vw,32px)}}/* the first English value stays on one line at the larger size */
+/* Korean: the name alone, no dash (2026-12-29); English keeps it */
+/* stacked layouts (under 1000px): the whole block centred, quote, name, marks and each logo in its cell (2026-12-29 "좁은 뷰에서 중앙 정렬로") */
+
+/* centred layouts: no dash in English either; the wide layout keeps it (2026-12-29) */
+/* stacked layouts: quote a step larger, logos a step smaller (2026-12-29). In Korean the vw cap keeps the longest quote on two lines on phones */
+
+
+/* wide: quote and name a step lower; the marks stay on the last logo row (2026-12-29) */
+/* wide: logo rows a little closer (2026-12-29); was 28-42px */
+@media(min-width:1000px){html .spec-wrap:not(.offices){padding-block:clamp(140px,15.5vw,260px) clamp(160px,17.6vw,296px)}}/* wide: more room around the specs (2026-12-29); was 104-180 / 120-208 */
+/* stacked layouts: logo rows closer too (2026-12-29); was 28px, 24px on phones */
+
+
