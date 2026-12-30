@@ -89,10 +89,13 @@ document.querySelectorAll('.points').forEach(sec => {
   const step = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : car.clientWidth;
   // (2026-12-16) when every card fits in the window there is nothing to scroll: no buttons, the cards centred on the viewport,
   // and the title starts over the first card (--fit-x = the left edge of the centred cards, from the strip's left)
+  let fitW = 0;
   const fit = () => {
     // (2026-12-29) measured in the fitting layout, at the row's widest (each card in turn once), transitions off:
     // the sliding layout has larger cards, so measuring in that one kept the row from ever fitting again
-    document.documentElement.style.setProperty('--cw', car.clientWidth + 'px');
+    const cw = car.clientWidth, moved = cw !== fitW; fitW = cw;
+    document.documentElement.style.setProperty('--cw', cw + 'px');
+    document.documentElement.style.setProperty('--kr', (.64 + .21 * Math.max(0, Math.min(1, (cw - 1150) / 350))).toFixed(3)); // resting cards: smaller while the row is tight
     const was = sec.classList.contains('fits'), on = cards.map(c => c.classList.contains('on'));
     cards.forEach(c => { c.style.transition = 'none' });
     sec.classList.add('fits');
@@ -107,7 +110,7 @@ document.querySelectorAll('.points').forEach(sec => {
     sec.classList.toggle('fits', fits);
     car.offsetWidth;
     cards.forEach(c => { c.style.transition = '' });
-    if (fits !== was && window.__carLay) window.__carLay();
+    if ((fits !== was || moved) && window.__carLay) window.__carLay();
     if (fits) { car.scrollLeft = 0; sec.style.setProperty('--fit-x', ((car.clientWidth - span) / 2) + 'px'); }
   };
   const update = () => {
@@ -451,6 +454,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
   if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   document.querySelectorAll('a[href^="products.html"]').forEach(a => ['pointerenter', 'touchstart', 'focus'].forEach(t => a.addEventListener(t, go, { passive: true, once: true })));
 })();
+// footer copyright: the current year (2026-12-30). The year in the markup is only what shows without this script
+(() => { const c = document.querySelector('footer .copy'), y = new Date().getFullYear(); if (c && y > 2026) c.textContent = c.textContent.replace(/20\d\d/, y); })();
 // footer height for the rails beside it (css: body::after takes --foot-rail over the last --foot-h)
 (() => { const f = document.querySelector('body>footer'); if (!f) return; const s = () => document.documentElement.style.setProperty('--foot-h', f.offsetHeight + 'px'); s(); if ('ResizeObserver' in window) new ResizeObserver(s).observe(f); })();
 
@@ -538,26 +543,51 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
 /* ASCII text decode (2026-12-17, 회사 탭 "아스키 텍스트 애니메이션"): marked text ([data-ascii]) settles out of the glyph ramp, left to right, the
    way the loading cover and the film captions do. Every character is wrapped and keeps its own glyph in place (made transparent) while a ramp
    glyph sits over it, so nothing re-wraps or shifts; when done the original markup is put back (kerning intact). The hero's lines run as the
-   page opens (after the loading cover), the others as they scroll into view. Reduced motion: nothing */
+   page opens (after the loading cover), the others as they scroll into view. Reduced motion: nothing.
+   data-ascii="hold" (2026-12-29, the copy on the products photo): kept out of sight until its turn, so the glyphs are how it arrives -
+   it sits low on a photo that is already showing and would otherwise be read first and scrambled after; the second line follows the first */
 {
   const els = [...document.querySelectorAll('[data-ascii]')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (els.length && !calm) {
+  if (!calm) {
     const RAMP = '.:-=+ox%#@·';
     const run = (el, D) => {
-      if (el._dec) return; el._dec = 1;
+      if (el._dec) return; el._dec = 1; el.classList.remove('dc-hold');
       const saved = el.innerHTML, spans = [];
       const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() && n.parentElement.getClientRects().length ? 1 : 2 });
       const nodes = []; let n; while ((n = w.nextNode())) nodes.push(n);
-      nodes.forEach(t => {
-        const f = document.createDocumentFragment();
-        for (const ch of t.nodeValue) { if (/\s/.test(ch)) { f.append(ch); continue } const s = document.createElement('span'); s.className = 'dc sc'; s.textContent = ch; f.append(s); spans.push(s) }
+      /* (2026-12-29 "두줄 생겼다가 왔다갔다") one span per character loses the kerning, so a line grew and shrank as it settled and could wrap and unwrap.
+         The settled layout is measured first and held: every character keeps its own width, the lines break where they already broke, nothing else may wrap */
+      const block = e => { while (e !== el && getComputedStyle(e).display === 'inline') e = e.parentElement; return e };
+      const brs = [...el.querySelectorAll('br')].filter(b => getComputedStyle(b).display !== 'none');
+      const rg = document.createRange(); let prev = null;
+      const plan = nodes.map(t => {
+        const out = [], bl = block(t.parentElement); let i = 0;
+        for (const ch of t.nodeValue) {
+          rg.setStart(t, i); rg.setEnd(t, i += ch.length);
+          const q = rg.getBoundingClientRect();
+          if (/\s/.test(ch)) { out.push({ ch, sp: q.width }); continue }
+          const soft = prev && prev.bl === bl && q.top - prev.top > q.height / 2 &&
+            !(prev.t !== t && brs.some(b => prev.t.compareDocumentPosition(b) & 4 && t.compareDocumentPosition(b) & 2));
+          out.push({ ch, w: q.width, soft }); prev = { t, bl, top: q.top };
+        }
+        return out;
+      });
+      nodes.forEach((t, k) => {
+        const f = document.createDocumentFragment(), col = getComputedStyle(t.parentElement).color;
+        plan[k].forEach((c, j) => {
+          if (c.w === undefined) { // a space inside a line keeps its (kerned) width too; one at a line's end stays a plain space
+            const nx = plan[k][j + 1]; if (!(c.sp && nx && nx.w !== undefined && !nx.soft)) { f.append(c.ch); return }
+            const g = document.createElement('span'); g.className = 'dc'; g.textContent = ' '; g.style.width = c.sp + 'px'; f.append(g); return }
+          if (c.soft) { const b = document.createElement('br'); b.style.setProperty('display', 'inline', 'important'); f.append(b) }
+          const s = document.createElement('span'); s.className = 'dc sc'; s.textContent = c.ch; s.style.width = c.w + 'px'; s.style.setProperty('--dc', col); f.append(s); spans.push(s);
+        });
         t.replaceWith(f);
       });
-      el.style.setProperty('--dc', getComputedStyle(el).color);
+      el.classList.add('dc-on');
       const t0 = performance.now(), N = spans.length || 1, at = spans.map((s, i) => (i / N) * .78 + Math.random() * .22);
       let last = 0, done = false;
-      const finish = () => { if (done) return; done = true; el.innerHTML = saved; el.style.removeProperty('--dc') };
+      const finish = () => { if (done) return; done = true; el._dec = 0; el.innerHTML = saved; el.classList.remove('dc-on') };
       const tick = now => {
         if (done) return;
         const q = (now - t0) / D;
@@ -568,12 +598,14 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
       };
       spans.forEach(s => s.dataset.g = RAMP[(Math.random() * RAMP.length) | 0]);
       requestAnimationFrame(tick); setTimeout(finish, D + 400);
+      return finish;
     };
+    window.__ascii = run; // the film captions use it too (products.html); returns a function that settles the text at once
     const hero = els.filter(e => e.closest('.page-hero')), rest = els.filter(e => !e.closest('.page-hero'));
     const go = () => hero.forEach((e, i) => setTimeout(() => run(e, e.tagName === 'H1' ? 900 : 760), i * 260));
     (function wait() { document.documentElement.classList.contains('booting') ? requestAnimationFrame(wait) : go() })();
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target, e.target.tagName === 'P' ? 760 : 620) } }), { rootMargin: '0px 0px -18% 0px', threshold: 0 });
-    rest.forEach(e => io.observe(e));
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); const t = e.target, p = t.tagName === 'P'; setTimeout(() => run(t, p ? 760 : 620), p && t.dataset.ascii === 'hold' ? 200 : 0) } }), { rootMargin: '0px 0px -18% 0px', threshold: 0 });
+    rest.forEach(e => { if (e.dataset.ascii === 'hold') e.classList.add('dc-hold'); io.observe(e) });
   }
 }
 /* (2026-12-17 "브라우저에서 여니까 미디어로 안 연결돼") a second door to the press admin that does not depend on the viewer passing the URL hash:

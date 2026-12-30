@@ -269,8 +269,8 @@ async function take() {
   await glide(at('#alpha-grill'), 1500); await wait(1100);
   await glide(at('section[aria-label=Features]'), 1500); await wait(1500);
   await glide(pTop, 1500); await wait(900);
-  await glide(pTop + (pEnd - pTop) * 0.5, 2400); await wait(1500);
-  await glide(pEnd, 2400); await wait(1500);
+  // four films (2026-12-30), a stop on each: the first at pTop, then a third of the way at a time
+  for (const f of [1 / 3, 2 / 3, 1]) { await glide(pTop + (pEnd - pTop) * f, 1700); await wait(1300); }
   await glide(endY(0), 1800); await wait(1800);
   await glide(0, 2200); await wait(400);
 }

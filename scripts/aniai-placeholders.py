@@ -1,7 +1,8 @@
-"""Changes to the site copy that sync-aniai-site.sh makes (2026-12-29): no placeholders, and the logo wall as it was.
+"""Changes to the site copy that sync-aniai-site.sh makes (2026-12-29): nothing unfinished, and the logo wall as it was.
 
-Out: the home page's film grid (Aniai's own films aren't shot yet) and its latest-news rows, and the fourth, empty
-card of the product page's films. Those three keep the row to themselves, sized for three.
+Out: the home page's film grid (its films, media/robots/, show a robot still in development, and this repository is
+public; sync-aniai-site.sh leaves the files behind too) and its latest-news rows (no articles yet), and one mark of the
+home page's customer strip, The SSam's: that lockup was put together for the site and waits for the brand's word.
 Kept: the product page's logo wall as it stood before the site's customer quotes, from scripts/aniai-logo-wall.html,
 so later changes to that section on the site don't reach the copy.
 
@@ -66,34 +67,30 @@ def without_wall(css):
 # styles
 p = D / 'css/site.css'
 s = p.read_text(encoding='utf-8')
-s = sub(s, r'  \.logos \.logo-grid li:nth-child\(n\+10\)\{display:none\}',
+s = sub(s, r'  \.logos \.logo-grid li:nth-child\(n\+11\)\{display:none\}',
         '  html:not([data-lang=en]) .logo-grid li:nth-child(n+11),html[data-lang=en] .logo-grid li:nth-child(n+10){display:none}', 'the wall on phones')
 s = sub(s, r'\.logos>:is\(\.quotes,\.logo-grid\)', '.logos>:is(.logo-cap,.logo-grid)', "the wall's fade")
 a, mark, b = s.partition('/* quotes over the logo wall (2026-12-29')
 if not mark:
     sys.exit('aniai-placeholders: the start of the quote styles was not found; check it before publishing')
 a = sub(a, r'\.logos \.logo-grid li:nth-child\(n\+15\)\{display:none\}', '.logos .logo-grid li:nth-child(n+16){display:none}', 'the wall on tablets')
-# three films: card 1 in turn 1.184 base heights + the other two at 85%
-a = sub(a, r'3\*var\(--cg\)\)/3\.164\),62svh,580px\)\);--film-row:calc\(3\.164\*var\(--film\) \+ 3\*var\(--cg\)\)',
-        '2*var(--cg))/2.538),62svh,500px));--film-row:calc(2.538*var(--film) + 2*var(--cg))', "the films row's size")
-a = sub(a, r'\.points\.films\{--track:200svh\}', '.points.films{--track:150svh}', "the films' scroll")
 a = sub(a, r'\.news\[hidden\]\+\.investors', '.manifesto+.investors', "the investors' spacing")
+# the manifesto's foot is sized for the films under it; here the investors follow, with room of their own on top
+b += '\n.band.manifesto{padding-bottom:clamp(24px,3vw,48px)}\n'
 p.write_text(a + without_wall(mark + b), encoding='utf-8')
 v = hashlib.md5(p.read_bytes()).hexdigest()[:8]
 
-# home: no film grid, no news
+# home: no film grid, no news, no SSam mark
 p = D / 'index.html'
 s = p.read_text(encoding='utf-8')
 s = sub(s, r'<section class="people">.*?</section>\s*', '', 'the film grid')
 s = sub(s, r'<!-- latest news[^\n]*-->\s*<section class="sec news".*?</section>\s*', '', 'the news')
+s = sub(s, r'[ \t]*<li>(?:(?!</li>).)*mono/thessam\.png(?:(?!</li>).)*</li>\n', '', "The SSam's mark")
 p.write_text(s, encoding='utf-8')
 
-# products: three films, the wall from before
+# products: the wall from before
 p = D / 'products.html'
 s = p.read_text(encoding='utf-8')
-s = sub(s, r'[ \t]*<li class="card"(?:(?!</li>).)*aria-label="4 / 4"(?:(?!</li>).)*</li>\n?', '', 'the fourth film card')
-s = sub(s, r'aria-label="(?=[123] / 4")', 'aria-label="', "the cards' count", 3)
-s = re.sub(r'(aria-label="[123] / )4"', r'\g<1>3"', s)
 s = sub(s, r'  <!-- customer quotes.*?</ul>\n', WALL, 'the logo wall')
 s = sub(s, r"<script>\n/\* quotes over the logo wall.*?</script>\n", '', "the quotes' script")
 s = s.replace("'.logos .quotes'", "'.logos .logo-cap'").replace("'.quotes'", "'.logo-cap'")

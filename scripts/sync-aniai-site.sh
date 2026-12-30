@@ -8,10 +8,10 @@
 # copy can't be used to work the password out (the card opens it unlocked), and its UI in English
 # (scripts/aniai-admin-en.py; the tool itself is Korean-only).
 #
-# What stays behind: the CAD and render tools (3d/), the server code, the 404 page, the design notes, and two
+# What stays behind: the CAD and render tools (3d/), the server code, the 404 page, the design notes, and three
 # media folders: media/story/ (the shelved scroll story's frames, 32MB; products.html checks for them and does without)
-# and media/test-bento/ (another company's test clips standing in for Aniai's own films: never published). The home
-# page's film grid is taken out with them.
+# and media/test-bento/ (another company's test clips standing in for Aniai's own films: never published), and
+# media/robots/ (the home page's films, with a robot still in development; the page's film grid is taken out with them).
 #
 # Also left out: logos/investors/original/, the investors' logo files as downloaded (the page uses the one-tone cuts),
 # and the logos only the site's newer wall uses. No placeholders in the copy, and the product page's logo wall stays
@@ -24,10 +24,10 @@ DEST="$(cd "$(dirname "$0")/.." && pwd)/public/prototypes/aniai-home"
 
 mkdir -p "$DEST"
 rsync -a --delete \
-  --exclude='/logos/investors/original/' --exclude='/logos/original-*' --exclude='/logos/*/thessam.png' --exclude='/logos/*/basburger.png' \
+  --exclude='/logos/investors/original/' --exclude='/logos/original-*' --exclude='/logos/*/thessam.png' --exclude='/logos/dusk/basburger.png' --exclude='/logos/dusk/hwapo.png' \
   --include='/index.html' --include='/products.html' --include='/company.html' --include='/admin.html' \
   --include='/css/***' --include='/js/***' --include='/fonts/***' --include='/logos/***' --include='/certs/***' --include='/img/***' \
-  --include='/media/' --exclude='/media/story/' --exclude='/media/test-bento/' --include='/media/***' \
+  --include='/media/' --exclude='/media/story/' --exclude='/media/test-bento/' --exclude='/media/robots/' --include='/media/***' \
   --exclude='.DS_Store' --exclude='*' \
   "$SRC/" "$DEST/"
 
@@ -61,9 +61,9 @@ python3 "$(dirname "$0")/aniai-admin-en.py" "$DEST/admin.html"
 H="$(grep -o "const PW_H = '[0-9a-f]\{64\}'" "$SRC/admin.html" | grep -o '[0-9a-f]\{64\}' || true)"
 if [ -z "$H" ] || grep -q "$H" "$DEST/admin.html"; then echo 'sync-aniai-site: the lock hash is still in admin.html, or the site has none to check for' >&2; exit 1; fi
 
-if grep -rq 'test-bento' "$DEST" --include='*.html' --include='*.js'; then
-  echo 'sync-aniai-site: a reference to media/test-bento/ is left in the copy:' >&2
-  grep -rln 'test-bento' "$DEST" --include='*.html' --include='*.js' >&2
+if grep -rEq 'test-bento|media/robots|thessam' "$DEST" --include='*.html' --include='*.js'; then
+  echo 'sync-aniai-site: a reference to media/test-bento/, media/robots/ or the SSam mark is left in the copy:' >&2
+  grep -rlnE 'test-bento|media/robots|thessam' "$DEST" --include='*.html' --include='*.js' >&2
   exit 1
 fi
 du -sh "$DEST"
