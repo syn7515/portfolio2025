@@ -61,9 +61,9 @@ python3 "$(dirname "$0")/aniai-admin-en.py" "$DEST/admin.html"
 H="$(grep -o "const PW_H = '[0-9a-f]\{64\}'" "$SRC/admin.html" | grep -o '[0-9a-f]\{64\}' || true)"
 if [ -z "$H" ] || grep -q "$H" "$DEST/admin.html"; then echo 'sync-aniai-site: the lock hash is still in admin.html, or the site has none to check for' >&2; exit 1; fi
 
-if grep -rEq 'test-bento|media/robots|thessam' "$DEST" --include='*.html' --include='*.js'; then
-  echo 'sync-aniai-site: a reference to media/test-bento/, media/robots/ or the SSam mark is left in the copy:' >&2
-  grep -rlnE 'test-bento|media/robots|thessam' "$DEST" --include='*.html' --include='*.js' >&2
+if grep -rEq 'test-bento|media/robots|thessam|[Hh]es[t]ia' "$DEST" --include='*.html' --include='*.js' --include='*.css'; then
+  echo 'sync-aniai-site: a reference to media/test-bento/, media/robots/ the SSam mark or an unreleased product is left in the copy:' >&2
+  grep -rlnE 'test-bento|media/robots|thessam|[Hh]es[t]ia' "$DEST" --include='*.html' --include='*.js' >&2
   exit 1
 fi
 du -sh "$DEST"

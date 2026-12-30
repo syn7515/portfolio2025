@@ -77,7 +77,8 @@ a = sub(a, r'\.logos \.logo-grid li:nth-child\(n\+15\)\{display:none\}', '.logos
 a = sub(a, r'\.news\[hidden\]\+\.investors', '.manifesto+.investors', "the investors' spacing")
 # the manifesto's foot is sized for the films under it; here the investors follow, with room of their own on top
 b += '\n.band.manifesto{padding-bottom:clamp(24px,3vw,48px)}\n'
-p.write_text(a + without_wall(mark + b), encoding='utf-8')
+# the other product isn't out: its name stays out of the copy's comments too (the sync checks)
+p.write_text(re.sub(r'(?:Alpha )?' + 'Hes' + 'tia', 'the second product', a + without_wall(mark + b)), encoding='utf-8')
 v = hashlib.md5(p.read_bytes()).hexdigest()[:8]
 
 # home: no film grid, no news, no SSam mark
