@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-ko="Aniai — 로봇에게 요리를 가르칩니다" data-en="Aniai — Teaching robots to cook">Aniai — 로봇에게 요리를 가르칩니다</title>
+<title data-ko="Aniai — 로봇에게 요리를 가르칩니다" data-en="Aniai — Teaching robots to cook">Aniai 홈페이지 시안</title>
 <meta name="claude:search" content="Draft homepage for Aniai, a kitchen robotics company. A quiet white layout with a full-screen 3D kitchen, a short manifesto and a photo placeholder. Switches between Korean and English and between light and dark themes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>/* hidden door to the press admin: the artifact only opens index.html by URL, so <artifact url>#press-admin hops (the viewer may hand the hash over after load, hence hashchange) to admin.html */{const go=()=>{if(location.hash==='#press-admin')location.replace('admin.html')};go();addEventListener('hashchange',go)}</script>
-<link rel="stylesheet" href="css/site.css?v=1d5f087c">
+<link rel="stylesheet" href="css/site.css?v=463d31c2">
 <script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
 <script>/* Dark red trial (2026-12-15): index.html?red / company.html?red (deep) or ?red=wine. Sets the dark scheme plus data-tone; palette at the end of site.css, home-only rules in index.html <style id="tone-red">, kitchen tints in home-kitchen.js (TONE); site.js carries the query across home and company links. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('red')){const r=document.documentElement;r.dataset.scheme='dark';r.dataset.tone=q.get('red')==='wine'?'wine':'red'}if(q.has('wide'))document.documentElement.dataset.wide=''/* &wide: no grid lines, slim side padding (end of site.css) */}</script>
 <script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
@@ -200,6 +200,61 @@ html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}h
 /* (2026-12-30 "줄이 줄어들면서 오른쪽 끝에 붙이니까 균형 안 맞아 보여") the lede no longer hangs on the right edge at its own width: it starts on the page's
    second half, the line the figures and the bento's third column start on (same columns, same gap - .manifesto>.wrap) */
 @media(min-width:1000px){html[data-wide] .kitchen .copy{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(12px,1.6vw,24px)}html[data-wide] .kitchen .copy .lede{max-width:none}}
+/* (2026-12-30 "숫자 3개랑 메니페스토 순서 바꾸는게") the figures come first now, the manifesto line after them: wide screens figures left, line right; stacked, the gap moves under the figures */
+/* (14:55, layout option 1) the line leads, large, on the left; the figures follow as proof - a row of three equal columns across the full width, each under a thin rule; then the logos */
+html .manifesto>.wrap{display:block;padding-bottom:0}
+html .manifesto .big{font-size:clamp(24px,2.8vw,40px);max-width:22em;top:0}
+html[data-lang=en] .manifesto .big{line-height:1.32}/* (2026-12-31 "영문 행간 조정") 1.5 is set for Hangul; Latin at this size fell apart into single lines */
+html .manifesto .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);margin:clamp(62px,6.8vw,108px) 0 0}/* (2026-12-31) was 72-128px */
+html .manifesto .facts>div{border-top:1px solid var(--line);padding-top:clamp(20px,2vw,32px)}
+html .manifesto .facts dt{height:auto}
+/* (14:58 "한글에서 플러스 두께 너무 두껍고 중심선 안 맞아") Korean figures only: the + after the Hangul unit is smaller and lighter (numeral size, weight 500 -> .6em, 300) and lifted so its centre sits on the Hangul's centre line (measured on 1440: within 1px) */
+/* (2026-12-31 "벤토도 스테틱한데 모션") the bento moves: its cells rise in one after another the first time it scrolls into view, and each film drifts
+   inside its cell against the scroll (parallax, --py set by the script after the section; the film is drawn a little larger so no edge shows). Reduced motion: none of it */
+@media(prefers-reduced-motion:no-preference){
+  .people .bento.mo>li{opacity:0;translate:0 56px;transition:opacity .9s var(--ease-out) calc(var(--k,0)*.1s),translate 1.2s var(--ease-out) calc(var(--k,0)*.1s)}
+  .people .bento.mo.seen>li{opacity:1;translate:0 0}
+  .people .bento.mo>li video{translate:0 var(--py,0%);scale:1.12}
+  .people .bento.mo>li.on video{scale:1.17}
+}
+/* (same day "칸 사이징") the cell whose film is playing grows: its columns and rows widen (fr weights from the script below), the others give way, and the
+   grid eases between the two. Wide screens only (two rows; the bento keeps its height, so nothing below it moves) */
+@media(prefers-reduced-motion:no-preference) and (min-width:901px){
+  .people .bento.sz{grid-template-columns:var(--cols);grid-template-rows:var(--rows);grid-auto-rows:auto;height:calc(2*clamp(150px,16vw,250px) + clamp(6px,.8vw,12px));
+    transition:grid-template-columns 1s var(--ease-out),grid-template-rows 1s var(--ease-out)}
+  .people .bento.ag.sz{height:calc(2*clamp(190px,20vw,320px) + clamp(6px,.8vw,12px))}
+}
+/* (same day "가로형 두개 비율 길쭉해") Alpha Grill's two wide films were about 2.9:1. Taller rows and narrower left columns bring them to about 2:1;
+   on tablets and phones each takes two rows instead of one (about 1.3:1 rather than 2.7:1) */
+@media(min-width:901px){.people .bento.ag{grid-auto-rows:clamp(190px,20vw,320px)}.people .bento.ag:not(.sz){grid-template-columns:.75fr .75fr 1.25fr 1.25fr}}
+@media(max-width:900px){.people .bento.ag{grid-template-areas:"f f" "f f" "h g" "h g" "e e" "e e"}}
+/* (same day, Alpha Hestia's wide film was 2.9:1 too) the block is as tall as Alpha Grill's, its lower row taller than the upper and the right pair narrower: about 1.7:1.
+   Tablets and phones: two rows instead of one */
+@media(min-width:901px){.people .bento.ah,.people .bento.ah.sz{grid-auto-rows:auto;height:calc(2*clamp(190px,20vw,320px) + clamp(6px,.8vw,12px))}.people .bento.ah:not(.sz){grid-template-columns:1.15fr 1.15fr .85fr .85fr;grid-template-rows:.8fr 1.2fr}}
+/* (same day) "Learn more": a step larger (was 15-16px) and a little in from the films' right edge */
+.bz-go{font-size:clamp(16px,1.3vw,19px);margin-right:clamp(6px,1.1vw,18px)}
+@media(max-width:900px){.people .bento.ah{grid-template-areas:"a a" "a a" "b c" "d d" "d d"}}
+.facts dd .pl{display:inline-block;font-size:.6em;font-weight:300;translate:0 -.12em;margin-left:.04em}
+@media(max-width:599.98px){html .manifesto .facts{grid-template-columns:minmax(0,1fr);row-gap:0}html .manifesto .facts>div{padding-block:18px}}
+/* (2026-12-30 "나란히 두고 간격 살짝 벌려") wide screens: side by side on one baseline as before, figures left, line right, with more air between them (the line is inset from its column start) */
+/* (14:52 "숫자 디스크립션 살짝 키워 + 시각 보정 들여쓰기") captions 15 -> 16px; under the numbers they start a few px in, past the numerals' side bearing, so they line up with the ink (phones: caption beside the number, no indent) */
+.manifesto .facts dt{font-size:16px}
+html[data-lang=en] .manifesto .facts dt{font-size:clamp(18px,1.45vw,21px);line-height:1.4}/* (2026-12-31 "영문 사이즈 너무 작아") the Latin face runs smaller than the Korean at one size */
+@media(max-width:999.98px){html[data-lang=en] .manifesto .facts dt{font-size:17px}}
+html[data-lang=en] .manifesto>.wrap{padding-bottom:0}/* (2026-12-31 "이 띠랑 윗 영역 줄여줘") drops 22px left over from the old side-by-side layout */
+html[data-lang=en] .manifesto .facts{margin-top:clamp(56px,6vw,96px)}/* (same day) follows the line's tighter leading; Korean 62-108px */
+html[data-lang=en] .clients{margin-top:clamp(36px,4.3vw,74px)}/* a little less than in Korean; every caption is one line since the award years left the third ("2× winner") */
+@media(max-width:599.98px){html[data-lang=en] .manifesto .facts>div{grid-template-columns:8rem minmax(0,1fr)}}/* room for "Kitchen Innovations Awards" on one line */
+@media(max-width:599.98px){html[data-lang=en] .facts dd i{font-size:.5em}}/* "× winner" clear of the caption beside it */
+@media(min-width:600px){.manifesto .facts dt{padding-left:clamp(2px,.21vw,3px)}}
+/* (14:51 "간격 더 띄우고") 20-40px -> 40-80px *//* (same day "간격 살짝만 줄이자") 32-64px -> 20-40px */
+/* (same day "아래쪽 메니페스토랑 시작선 맞춰") the hero lede takes the same inset, so both start on one line */
+
+/* (2026-12-30 "뱃지 끝에 말고 텍스트 옆에") Alpha Hestia's status pill sits right after the words, not on the row's far end: after "system" on one line, after the name on phones (the description keeps its own line) */
+html .bz-ah .bz-h h2{align-items:baseline}
+.bz-ah .bz-st{margin:0 0 0 .7em;width:auto;text-align:left}
+.bz-ah .bz-st span{font-size:clamp(14px,1.15vw,16px)}/* (2026-12-30 "텍스트 사이즈 살짝 키워야") 13-14px -> 14-16px */
+@media(max-width:600px){html .bz-ah .bz-h h2{display:flex;flex-wrap:wrap}.bz-ah .bz-st{order:1;margin-left:.6em}.bz-ah .bz-d{order:2;flex-basis:100%}}
 </style>
 <script defer src="js/home-kitchen.js?v=6cee23fa"></script>
 </head>
@@ -243,11 +298,12 @@ html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}h
 <section class="band manifesto">
   <div class="wrap">
     <p class="big"><span lang="ko"><span class="s">분주한 주방, 부족한 일손.</span><span class="s">에니아이의 로보틱스 기술은 이미 외식&nbsp;현장에서 그 가치를 증명하고 있습니다.</span></span><span lang="en"><span class="s">Busy kitchens, too few hands.</span><span class="s">Our robotics already prove their worth, shift after shift.</span></span></p>
+    <!-- (2026-12-30 "숫자 쪽에 아스키 트랜지션") each figure decodes out of the glyph ramp as it scrolls into view: data-ascii, the same decode as the company page's titles (site.js) -->
     <!-- figures confirmed 2026-12-29: 1.9M+ cooks, 80+ kitchens, Kitchen Innovations Awards 2023 and 2024 -->
     <dl class="facts">
-      <div><dt><span lang="ko">누적 조리 횟수</span><span lang="en">Cook cycles to date</span></dt><dd><span lang="ko">190<i>만&nbsp;회</i>+</span><span lang="en">1.9M+</span></dd></div>
-      <div><dt><span lang="ko">국내외 도입 매장</span><span lang="en">Kitchens worldwide</span></dt><dd><span lang="ko">80<i>곳</i>+</span><span lang="en">80+</span></dd></div>
-      <div><dt><span lang="ko">미국 주방 혁신상 수상</span><span lang="en">Kitchen Innovations Awards<br>2023 and 2024</span></dt><dd><span lang="ko">2<i>년 연속</i></span><span lang="en">2</span></dd></div>
+      <div><dt><span lang="ko">누적 조리 횟수</span><span lang="en">Cook cycles to date</span></dt><dd data-ascii><span lang="ko">190<i>만&nbsp;회</i><span class="pl">+</span></span><span lang="en">1.9M+</span></dd></div>
+      <div><dt><span lang="ko">국내외 도입 매장</span><span lang="en">Kitchens worldwide</span></dt><dd data-ascii><span lang="ko">80<i>곳</i><span class="pl">+</span></span><span lang="en">80+</span></dd></div>
+      <div><dt><span lang="ko">미국 주방 혁신상 수상</span><span lang="en">Kitchen Innovations Awards</span></dt><dd data-ascii><span lang="ko">2<i>년 연속</i></span><span lang="en">2<i>×&nbsp;winner</i></span></dd></div>
     </dl>
   </div>
   <!-- customer logos drifting under the figures (2026-12-30, artifact comment): horizontal lockups only, one tone, equal ink; Korean lettering stays off the English page, TFS off the Korean one -->
@@ -268,6 +324,100 @@ html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}h
       <li><span class="im" style="--h:22.6px;--y:-0.2px;--r:6.475;-webkit-mask-image:url(logos/mono/burgerstation.png?v=89cd6c19);mask-image:url(logos/mono/burgerstation.png?v=89cd6c19)"></span><span class="sr"><span lang="ko">버거스테이션</span><span lang="en">Burger Station</span></span></li>
       <li><span class="im" style="--h:25.6px;--y:-0.4px;--r:3.766;-webkit-mask-image:url(logos/mono/burgiz.png?v=6c701995);mask-image:url(logos/mono/burgiz.png?v=6c701995)"></span><span class="sr"><span lang="ko">버기즈</span><span lang="en">Burgiz</span></span></li>
     </ul></div></div>
+  </div>
+</section>
+
+<section class="people">
+  <!-- (2026-12-30) two products, a bento each: Alpha Grill first (films and button open the product page), Alpha Hestia under it (no page yet, so no links) -->
+  <div class="bz bz-ag">
+    <div class="bz-h"><h2><span class="bz-n"><span lang="ko">알파 그릴 싱글</span><span lang="en">Alpha Grill Single</span></span><span class="bz-d" lang="en-US">Robotic grilling system</span></h2>
+      <a class="bz-go" href="products.html"><span class="sr"><span lang="ko">알파 그릴 싱글 </span><span lang="en">Alpha Grill Single: </span></span><span class="bz-t"><span lang="ko">자세히 보기</span><span lang="en">Learn more</span></span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l4 4-4 4"/></svg></a></div>
+    <ul class="bento ag" role="list">
+      <li class="ph-box b-f"><a class="b-go" href="products.html" tabindex="-1" aria-hidden="true"></a></li>
+      <li class="ph-box b-h"><a class="b-go" href="products.html" tabindex="-1" aria-hidden="true"></a></li>
+      <li class="ph-box b-g"><a class="b-go" href="products.html" tabindex="-1" aria-hidden="true"></a></li>
+      <li class="ph-box b-e"><a class="b-go" href="products.html" tabindex="-1" aria-hidden="true"></a></li>
+    </ul>
+  </div>
+  <div class="bz bz-ah">
+    <div class="bz-h"><h2><span class="bz-n"><span lang="ko">알파 헤스티아</span><span lang="en">Alpha Hestia</span></span><span class="bz-d" lang="en-US">Robotic food assembly system</span><span class="bz-st" lang="en-US"><span>In development</span></span></h2></div>
+    <ul class="bento ah" role="list">
+      <li class="ph-box b-a"></li>
+      <li class="ph-box b-b"></li>
+      <li class="ph-box b-c"></li>
+      <li class="ph-box b-d"></li>
+    </ul>
+  </div>
+  <script>/* (2026-12-29) the bento's films: Aniai's own (media/robots/).
+     [film, poster, which part of the height a wide cell keeps]; lift and lid run at double speed. a-d Alpha Hestia: shoot of 2026-12-27/28;
+     e-h Alpha Grill: the Alpha Grill Single films (cheese, double, timer) and the Burgiz film (eject) */
+  (function(){
+  var C={a:['media/robots/lift.mp4?v=0770fca5','media/robots/lift.jpg?v=790ee242','50%'],b:['media/robots/drop.mp4?v=b2ca3a0f','media/robots/drop.jpg?v=54de7ea3','50%'],
+    c:['media/robots/patty.mp4?v=a0d6c22a','media/robots/patty.jpg?v=6ec4267d','60%'],d:['media/robots/lid.mp4?v=219eb019','media/robots/lid.jpg?v=ed3f5b34','22%'],
+    e:['media/robots/cheese.mp4?v=632000c5','media/robots/cheese.jpg?v=00427043','100%'],f:['media/robots/double.mp4?v=0aae7268','media/robots/double.jpg?v=40610473','33%'],
+    g:['media/robots/eject.mp4?v=bfd09af5','media/robots/eject.jpg?v=1769ed63','50%'],h:['media/robots/timer.mp4?v=971b13d6','media/robots/timer.jpg?v=396e09fe','40%']};
+  /* the technology behind each scene, a caption in the corner of the film that is playing; the rest have none */
+  var T={e:['클라우드 기반 로봇 관리','Cloud-based robot management'],g:['비전 센서 기반 자동 배출','Vision-guided unloading'],
+    h:['레시피 기반 조리 제어','Recipe-based cooking'],f:['양면 열 제어','Two-sided heat control']};
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,G=[];
+  document.querySelectorAll('.people .bento').forEach(function(ul){ul.classList.add('films');var lis=[].slice.call(ul.children);
+    lis.forEach(function(li){var k=(li.className.match(/b-([a-h])\b/)||[])[1];if(!C[k])return;
+      var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-hidden','true');
+      v.poster=C[k][1];v.src=C[k][0];v.style.objectPosition='50% '+C[k][2];li.prepend(v);
+      if(T[k]){var t=document.createElement('span');t.className='cap';t.innerHTML='<span lang="ko">'+T[k][0]+'</span><span lang="en">'+T[k][1]+'</span>';li.appendChild(t)}});
+    G.push({ul:ul,lis:lis,cur:0,hov:-1,was:-1,last:performance.now()})});
+  function play(v){if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
+  function shown(g){var r=g.ul.getBoundingClientRect();return Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,60))}
+  if(calm){var still=function(){G.forEach(function(g){g.lis.forEach(function(li){li.querySelector('video').pause()})})};still();return} /* reduced motion: the posters */
+  /* (2026-12-17) one film at a time, in order, each for its whole length (a short one twice); the cell under the mouse takes the turn and the round
+     carries on from it. (2026-12-30) only one film on the page: the bento that shows more of itself has the turn, the other one rests */
+  var at=-1;
+  /* (2026-12-30) a thin bar on the bottom edge of the playing film: how far its turn is. The bar and the handover read the same clock, the film itself
+     (a film under 3.5s counts twice), so the bar is full exactly when the next film takes over. While the mouse holds a cell its bar just goes round */
+  function turn(g,li){var v=li.querySelector('video'),d=v.duration;if(!d)return 0;var n=d<3.5?2:1,t=v.currentTime;
+    if(t<g.t-.2)g.n++;g.t=t;var k=g.hov>=0?g.n%n:g.n;return Math.min(1,(k*d+t)/(n*d-.2))} /* .2s early: before the loop restarts */
+  function apply(){var best=-1,m=0;G.forEach(function(g,i){var h=g.hov>=0?1e6:shown(g)*(i===at?1.15:1);if(h>m){m=h;best=i}}); /* 1.15: no flicker between the two at the halfway point */
+    if(best!==at){at=best;if(G[at])G[at].was=-1}
+    G.forEach(function(g,i){var act=i===at?(g.hov>=0?g.hov:g.cur):-1;
+      if(act>=0&&act!==g.was){g.was=act;var w=g.lis[act].querySelector('video');if(w.currentTime)w.currentTime=0;g.t=0;g.n=0;g.last=performance.now();g.lis[act].style.setProperty('--p',0)}
+      g.lis.forEach(function(li,k){var v=li.querySelector('video'),on=k===act;li.classList.toggle('on',on);if(on)play(v);else if(!v.paused)v.pause()})})}
+  function next(g){g.cur=(g.cur+1)%g.lis.length;apply()}
+  function tick(){var g=G[at];if(!g||g.was<0)return;var li=g.lis[g.was],p=turn(g,li);li.style.setProperty('--p',p.toFixed(4));
+    if(g.hov<0&&!document.hidden&&(p>=1||performance.now()-g.last>20000))next(g)} /* 20s: a film that never loads does not hold the round */
+  G.forEach(function(g){g.ul.classList.add('ctl','turns');g.t=0;g.n=0;g.lis.forEach(function(li,k){li.querySelector('video').preload='auto';
+    var b=document.createElement('span');b.className='pb';b.setAttribute('aria-hidden','true');li.appendChild(b);
+    li.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){g.hov=k;apply()}});
+    li.addEventListener('pointerleave',function(){if(g.hov===k){g.hov=-1;g.cur=k;g.n=0;g.last=performance.now();apply()}})})});
+  setInterval(function(){apply();tick()},250);apply();
+  (function loop(){tick();requestAnimationFrame(loop)})();
+})();</script>
+</section>
+
+<script>/* (2026-12-31) bento motion: staggered entrance once, then parallax on every film while its cell is on screen */(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var B=[].slice.call(document.querySelectorAll('.people .bento'));B.forEach(function(ul){ul.classList.add('mo');[].forEach.call(ul.children,function(li,k){li.style.setProperty('--k',k)})});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});B.forEach(function(u){io.observe(u)});
+var raf=0;function par(){raf=0;var vh=innerHeight;B.forEach(function(ul){[].forEach.call(ul.children,function(li){var r=li.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;var t=(r.top+r.height/2-vh/2)/(vh/2+r.height/2);li.style.setProperty('--py',(t*-4.5).toFixed(2)+'%')})})}
+addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(par)},{passive:true});addEventListener('resize',par);par();
+/* cell sizing: read the grid's area map, widen the columns and rows the playing cell covers (1.5 / 1.25 times their base weight) */
+var wide=matchMedia('(min-width:901px)');B.forEach(function(ul){ul.classList.add('sz');ul._k=null});
+function size(){B.forEach(function(ul){var on=ul.querySelector(':scope>li.on'),k=on&&wide.matches?(on.className.match(/b-([a-h])\b/)||[])[1]:'';if(k===ul._k)return;ul._k=k;
+  var rows=(getComputedStyle(ul).gridTemplateAreas.match(/"[^"]*"/g)||[]).map(function(r){return r.slice(1,-1).trim().split(/\s+/)});if(!rows.length)return;
+  /* base weights (Alpha Grill's left pair narrower); a cell two columns wide only grows a little sideways, so a wide film doesn't get longer still */
+  var ag=ul.classList.contains('ag'),base=ag?[.75,.75,1.25,1.25]:[1.15,1.15,.85,.85],baseR=ag?[1,1]:[.8,1.2],span=rows[0].filter(function(_,c){return rows.some(function(r){return r[c]===k})}).length,gx=span>1?1.2:1.5;
+  var C=rows[0].map(function(_,c){return (base[c]||1)*(rows.some(function(r){return r[c]===k})?gx:1)+'fr'}),R=rows.map(function(r,i){return (baseR[i]||1)*(r.indexOf(k)>=0&&rows.some(function(x){return x.indexOf(k)<0})?1.25:1)+'fr'});
+  ul.style.setProperty('--cols',C.join(' '));ul.style.setProperty('--rows',R.join(' '))})}
+setInterval(size,150);wide.addEventListener('change',function(){B.forEach(function(u){u._k=null});size()});size()})();</script>
+
+<!-- latest news (2026-12-29): the press script fills this with the newest three articles from the press admin; these placeholder rows show until there are any -->
+<section class="sec news" aria-labelledby="news-t">
+  <div class="wrap">
+    <h2 id="news-t"><span lang="ko">최신 뉴스</span><span lang="en">Latest news</span></h2>
+    <div class="nw"><ul>
+      <li><p class="nw-t latin"><a href="https://restauranttechnologynews.com/2024/08/lotteria-achieves-automation-success-by-deploying-hamburger-grill-robots-from-aniai-across-south-korean-restaurants/" target="_blank" rel="noopener">Lotteria Achieves Automation Success by Deploying Hamburger Grill Robots from Aniai Across South Korean Restaurants<span class="sr" lang="ko"> (새 탭에서 열림)</span><span class="sr" lang="en"> (opens in a new tab)</span></a></p><p class="nw-m"><span>Restaurant Technology News</span><time class="nw-d" datetime="2024-08-13">2024.08.13</time></p></li>
+      <li><p class="nw-t latin"><a href="https://www.fastcasual.com/news/aniai-launches-accuracy-tool-for-burger-making-robot/" target="_blank" rel="noopener">Aniai launches accuracy tool for burger-making robot<span class="sr" lang="ko"> (새 탭에서 열림)</span><span class="sr" lang="en"> (opens in a new tab)</span></a></p><p class="nw-m"><span>Fast Casual</span><time class="nw-d" datetime="2024-06-25">2024.06.25</time></p></li>
+      <li><p class="nw-t latin"><a href="https://techcrunch.com/2024/01/23/aniai-bringing-burger-cooking-robot-to-restaurants-with-12m/" target="_blank" rel="noopener">Aniai is bringing a burger-cooking robot to restaurants with $12M<span class="sr" lang="ko"> (새 탭에서 열림)</span><span class="sr" lang="en"> (opens in a new tab)</span></a></p><p class="nw-m"><span>TechCrunch</span><time class="nw-d" datetime="2024-01-23">2024.01.23</time></p></li>
+    </ul>
+    <a class="nw-all" href="company.html#press"><span lang="ko">뉴스 더 보기</span><span lang="en">More news</span></a></div>
   </div>
 </section>
 
@@ -302,17 +452,17 @@ html[data-wide] .kitchen .copy{--title-size:clamp(36px,min(4.2vw,7.4svh),66px)}h
         </div>
       </div>
       <div class="f-cols">
-        <nav aria-label="Site"><p class="f-h"><span lang="ko">메뉴</span><span lang="en">Menu</span></p><a href="products.html#alpha-grill">Alpha Grill</a><a href="company.html"><span lang="ko">회사</span><span lang="en">Company</span></a><a class="ext" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용</span><span lang="en">Careers</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a></nav>
+        <nav aria-label="Site"><p class="f-h"><span lang="ko">메뉴</span><span lang="en">Menu</span></p><a href="products.html#alpha-grill">Alpha Grill</a><a href="company.html"><span lang="ko">회사</span><span lang="en">Company</span></a><a class="ext ko-only" href="https://careers.aniai.ai/recruit?lang=en" target="_blank" rel="noopener"><span lang="ko">채용</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.linkedin.com/company/aniai/jobs/" target="_blank" rel="noopener"><span lang="en">Careers</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a href="https://www.aniai.ai/">US site</a></nav>
         <nav aria-label="Social"><p class="f-h"><span lang="ko">소셜</span><span lang="en">Social</span></p><a class="ext" href="https://www.youtube.com/@aniai" target="_blank" rel="noopener">YouTube<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext ko-only" href="https://www.instagram.com/aniai_seoul/" target="_blank" rel="noopener">Instagram<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.instagram.com/aniaikitchen/" target="_blank" rel="noopener">Instagram<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext" href="https://www.linkedin.com/company/aniai" target="_blank" rel="noopener">LinkedIn<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext ko-only" href="https://blog.naver.com/aniaikr" target="_blank" rel="noopener"><span lang="ko">블로그</span><svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a><a class="ext en-only" href="https://www.aniai.ai/blog" target="_blank" rel="noopener">Blog<svg class="ext-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg><span class="sr" lang="ko">(외부 사이트)</span><span class="sr" lang="en">(external site)</span></a></nav>
       </div>
     </div>
   </div>
 </footer>
 
-<script>/* header is clear while the kitchen is behind it, solid once the kitchen's lower edge passes */{const n=document.querySelector('.nav'),h=document.querySelector('.hero.kitchen'),t=h.querySelector('h1'),m=document.querySelector('.manifesto .big'),f=()=>{const past=h.getBoundingClientRect().bottom<=n.offsetHeight;n.classList.toggle('solid',past);n.classList.toggle('frost',t.getBoundingClientRect().top<=n.offsetHeight+8);const k=Math.min(1,Math.max(0,(-h.getBoundingClientRect().top/h.offsetHeight-.35)/.55));h.style.setProperty('--hero-out',1-.82*k*k*(3-2*k));const j=Math.min(1,Math.max(0,-h.getBoundingClientRect().top/(h.offsetHeight*.22)));h.style.setProperty('--hero-in',j*j*(3-2*j));/* copy runs ahead of the scroll (2026-12-16): past 8% of the hero's height it climbs 35% faster than the page, easing into that speed over the first ~120px so there is no kink; not with reduced motion */{const d=-h.getBoundingClientRect().top-h.offsetHeight*.08,L=d>0&&!matchMedia('(prefers-reduced-motion:reduce)').matches?.35*(d-120*(1-Math.exp(-d/120))):0;h.style.setProperty('--lift',L.toFixed(2)+'px');h.classList.toggle('lift',L>0)}/* manifesto: fades to 18% as it climbs from 30% of the viewport height to under the header, like the hero above it (2026-12-16) */if(m){const r=m.getBoundingClientRect(),a=innerHeight*.3,b=n.offsetHeight-r.height*.4,q=Math.min(1,Math.max(0,(a-r.top)/(a-b))),/* and fades in with the scroll first (2026-12-16): 0 while its top is below 94% of the viewport, 1 by 55%, no movement */i=Math.min(1,Math.max(0,(innerHeight*.94-r.top)/(innerHeight*.39)));m.style.opacity=(i*i*(3-2*i))*(1-.82*q*q*(3-2*q))}/* the line under the bento, same fade-in and fade-out (2026-12-17) */{for(const g of document.querySelectorAll('.manifesto .facts,.clients,.bz-h,.news h2,.news .nw')){const r=g.getBoundingClientRect(),/* a product's name stays while its films are read: it only fades by the header */a=g.classList.contains('bz-h')?n.offsetHeight+72:innerHeight*.3,b=n.offsetHeight-r.height*.4,q=Math.min(1,Math.max(0,(a-r.top)/(a-b))),i=Math.min(1,Math.max(0,(innerHeight*.94-r.top)/(innerHeight*.39)));g.style.opacity=(i*i*(3-2*i))*(1-.82*q*q*(3-2*q))}}document.documentElement.classList.toggle('kitchen-on',!past)};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);/* if the film never starts, fall back to the still with the copy */setTimeout(()=>{if(!h.classList.contains('live'))h.classList.add('still')},3000)}</script>
+<script>/* header is clear while the kitchen is behind it, solid once the kitchen's lower edge passes */{const n=document.querySelector('.nav'),h=document.querySelector('.hero.kitchen'),t=h.querySelector('h1'),m=document.querySelector('.manifesto .big'),f=()=>{const past=h.getBoundingClientRect().bottom<=(n.offsetTop+n.offsetHeight);n.classList.toggle('solid',past);n.classList.toggle('frost',t.getBoundingClientRect().top<=(n.offsetTop+n.offsetHeight)+8);const k=Math.min(1,Math.max(0,(-h.getBoundingClientRect().top/h.offsetHeight-.35)/.55));h.style.setProperty('--hero-out',1-.82*k*k*(3-2*k));const j=Math.min(1,Math.max(0,-h.getBoundingClientRect().top/(h.offsetHeight*.22)));h.style.setProperty('--hero-in',j*j*(3-2*j));/* copy runs ahead of the scroll (2026-12-16): past 8% of the hero's height it climbs 35% faster than the page, easing into that speed over the first ~120px so there is no kink; not with reduced motion */{const d=-h.getBoundingClientRect().top-h.offsetHeight*.08,L=d>0&&!matchMedia('(prefers-reduced-motion:reduce)').matches?.35*(d-120*(1-Math.exp(-d/120))):0;h.style.setProperty('--lift',L.toFixed(2)+'px');h.classList.toggle('lift',L>0)}/* manifesto: fades to 18% as it climbs from 30% of the viewport height to under the header, like the hero above it (2026-12-16) */if(m){const r=m.getBoundingClientRect(),a=innerHeight*.3,b=(n.offsetTop+n.offsetHeight)-r.height*.4,q=Math.min(1,Math.max(0,(a-r.top)/(a-b))),/* and fades in with the scroll first (2026-12-16): 0 while its top is below 94% of the viewport, 1 by 55%, no movement */i=Math.min(1,Math.max(0,(innerHeight*.94-r.top)/(innerHeight*.39)));m.style.opacity=(i*i*(3-2*i))*(1-.82*q*q*(3-2*q))}/* the line under the bento, same fade-in and fade-out (2026-12-17) */{for(const g of document.querySelectorAll('.manifesto .facts,.clients,.bz-h,.news h2,.news .nw')){const r=g.getBoundingClientRect(),/* a product's name stays while its films are read: it only fades by the header */a=g.classList.contains('bz-h')?(n.offsetTop+n.offsetHeight)+72:innerHeight*.3,b=(n.offsetTop+n.offsetHeight)-r.height*.4,q=Math.min(1,Math.max(0,(a-r.top)/(a-b))),i=Math.min(1,Math.max(0,(innerHeight*.94-r.top)/(innerHeight*.39)));g.style.opacity=(i*i*(3-2*i))*(1-.82*q*q*(3-2*q))}}document.documentElement.classList.toggle('kitchen-on',!past)};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f);/* if the film never starts, fall back to the still with the copy */setTimeout(()=>{if(!h.classList.contains('live'))h.classList.add('still')},3000)}</script>
 <!-- Product hero intro: fetched here in idle time so the product page starts from cache (site.js warm) -->
 <script>window.__warm={light:{webm:'media/grill-intro-light.webm?v=acf28f56',hevc:'media/grill-intro-light.mp4?v=4e6b3717',webm1:'media/grill-intro-light-1x.webm?v=e958f8d9',hevc1:'media/grill-intro-light-1x.mp4?v=ad02c08b'},dark:{webm:'media/grill-intro-dark.webm?v=ddbb145f',hevc:'media/grill-intro-dark.mp4?v=0e34fb30',webm1:'media/grill-intro-dark-1x.webm?v=bb95fee0',hevc1:'media/grill-intro-dark-1x.mp4?v=f0d6fd0b'},still:'media/grill-final.webp?v=6bd38f18',img:'img/grill-press-1200.jpg?v=21855dd3 1200w, img/grill-press-2400.jpg?v=6bb90ab5 2400w',sizes:'(max-width:820px) 100vw, min(1200px, 92vw)'}</script>
-<script src="js/site.js?v=b839f8f5"></script>
+<script src="js/site.js?v=5897b59f"></script>
 <script src="js/press.js?v=8e4ccb12"></script>
 <i id="ready" hidden></i>
 </body>

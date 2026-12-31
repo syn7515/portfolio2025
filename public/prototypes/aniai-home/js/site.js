@@ -34,7 +34,7 @@
   const pHero = document.querySelector('.p-hero');
   const onScroll = () => {
     nav.classList.toggle('stuck', scrollY > 24);
-    if (pHero) nav.classList.toggle('over', pHero.getBoundingClientRect().bottom > nav.offsetHeight);
+    if (pHero) nav.classList.toggle('over', pHero.getBoundingClientRect().bottom > (nav.offsetTop + nav.offsetHeight));
     root.classList.toggle('end', scrollY > (document.documentElement.scrollHeight - innerHeight) / 2);
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
@@ -382,7 +382,7 @@ function printTicket(pre, fs, dlg) {
   if (nav && cta && heroBtn) {
     // (2026-12-19) 820px and under: the header button is hidden (CSS) and a floating bar at the bottom carries the CTA; it steps aside for the footer
     const bar = document.getElementById('cta-bar'), foot = document.querySelector('footer');
-    const upd = () => { const on = heroBtn.getBoundingClientRect().bottom < nav.offsetHeight; if (on !== isOn()) on ? show() : hide();
+    const upd = () => { const on = heroBtn.getBoundingClientRect().bottom < (nav.offsetTop + nav.offsetHeight); if (on !== isOn()) on ? show() : hide();
       if (bar) { const b = on && !(foot && foot.getBoundingClientRect().top < innerHeight - 24); bar.classList.toggle('on', b); bar.inert = !b } };
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
     addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, isOn() ? '1' : '') } catch (e) {} });
@@ -638,4 +638,50 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
   new MutationObserver(()=>{requestAnimationFrame(set);for(const t of [450,950,1500,2400])setTimeout(set,t)}).observe(d,{attributes:true,attributeFilter:['class']});
   d.addEventListener('transitionend',e=>{if(e.target===d)set()});
   set();
+})();
+
+/* (2026-12-31) US strip: this site is the one for Korea (kr.aniai.ai). A visitor whose IP is in the United States gets one line at the very top about
+   buying Alpha Grill there, with a link to aniai.ai, in whichever language they are reading here. Nobody else sees it. The country comes from the
+   site's own server, which gets it from the host's IP lookup (server/geo.js; <meta name="geo" content="/api/geo">); if that is missing or fails,
+   no strip. Closing it keeps it closed. <meta name="geo-preview" content="US"> pretends a country so the draft can be reviewed from Korea -
+   REMOVE BEFORE LAUNCH. The strip stays at the top while the page scrolls (Sue, 2026-12-31) and lies over
+   the hero, so nothing shifts; the header is fixed right under it (--geo-y). */
+(() => {
+  const HOME = 'https://www.aniai.ai/', root = document.documentElement, nav = document.querySelector('header.nav');
+  if (!nav) return;
+  const meta = n => document.querySelector(`meta[name="${n}"]`)?.content, fake = meta('geo-preview');
+  const get = (s, k) => { try { return s.getItem(k) } catch (e) { return null } }, put = (s, k, v) => { try { s.setItem(k, v) } catch (e) {} };
+  const shut = fake ? sessionStorage : localStorage;
+  if (get(shut, 'aniai-geo') === 'off') return;
+  const country = async () => {
+    if (fake) return fake;
+    const url = meta('geo'), kept = get(sessionStorage, 'aniai-country');
+    if (kept) return kept;
+    if (url) try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(2500) }), c = r.ok && (await r.json()).country;
+      if (/^[A-Z]{2}$/.test(c || '')) { put(sessionStorage, 'aniai-country', c); return c }
+    } catch (e) {}
+    return '';
+  };
+  const show = () => {
+    const bar = document.createElement('aside');
+    bar.className = 'geo'; bar.lang = 'en-US'; bar.setAttribute('aria-label', 'For visitors in the US');
+    bar.innerHTML = '<p><span class="geo-l">Interested in purchasing Alpha Grill in the US?</span><span class="geo-s">Buying Alpha Grill in the US?</span> <a class="geo-go" href="' + HOME + '"><span>See our US site</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l4 4-4 4"/></svg></a></p>' +
+      '<button type="button" class="geo-x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+    nav.before(bar);
+    let h = bar.offsetHeight, gone = false;
+    /* --geo-y on <html> is the one number the rest reads: header, anchor offset, pinned films. They measure themselves again when it changes */
+    const place = () => { root.style.setProperty('--geo-y', (gone ? 0 : h) + 'px'); window.__carLay && window.__carLay(); dispatchEvent(new Event('scroll')) };
+    const size = () => { const was = h; h = bar.offsetHeight; if (h !== was) place() };
+    const ease = () => { root.classList.add('geo-ease'); setTimeout(() => { root.classList.remove('geo-ease'); dispatchEvent(new Event('scroll')) }, 420) };
+    const close = () => {
+      if (gone) return; gone = true; put(shut, 'aniai-geo', 'off'); ease(); bar.classList.remove('in'); place();
+      removeEventListener('resize', size); setTimeout(() => bar.remove(), 300);
+    };
+    bar.querySelector('.geo-x').addEventListener('click', close);
+    addEventListener('resize', size);
+    bar.offsetWidth; ease(); bar.classList.add('in'); place();
+  };
+  const ready = new Promise(ok => { const t = setInterval(() => { if (!root.classList.contains('booting')) { clearInterval(t); setTimeout(ok, 500) } }, 100) }); /* after the loading cover */
+  Promise.all([country(), ready]).then(([c]) => { if (c === 'US') show() });
 })();

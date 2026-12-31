@@ -39,14 +39,15 @@ html[data-gray=aniai]{--s950:#1A1614;--s900:#292623;--s800:#413C38;--s700:#5A555
 html[data-gray=neutral]{--s50:#fafafa;--s100:#f5f5f5;--s200:#e5e5e5;--s300:#d4d4d4;--s400:#a3a3a3;--s500:#737373;--s600:#525252;--s700:#404040;--s800:#262626;--s900:#171717;--s950:#0a0a0a}
 html[data-gray=stone]{--s50:#fafaf9;--s100:#f5f5f4;--s200:#e7e5e4;--s300:#d6d3d1;--s400:#a8a29e;--s500:#78716c;--s600:#57534e;--s700:#44403c;--s800:#292524;--s900:#1c1917;--s950:#0c0a09}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:60px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+html{scroll-padding-top:calc(60px + var(--geo-y,0px));scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{max-width:100%}
 body{position:relative}
 body,section{--rail:max(calc((100% - 1240px) / 2),8px)}
 body::after{content:"";position:absolute;top:0;bottom:0;left:var(--rail);right:var(--rail);border-inline:1px solid var(--line);pointer-events:none;z-index:3;-webkit-mask-image:linear-gradient(180deg,rgb(0 0 0/1) calc(100% - clamp(160px,22vh,260px)),rgb(0 0 0/0.962) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.125),rgb(0 0 0/0.854) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.25),rgb(0 0 0/0.691) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.375),rgb(0 0 0/0.5) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.5),rgb(0 0 0/0.309) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.625),rgb(0 0 0/0.146) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.75),rgb(0 0 0/0.038) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.875),rgb(0 0 0/0) 100%);mask-image:linear-gradient(180deg,rgb(0 0 0/1) calc(100% - clamp(160px,22vh,260px)),rgb(0 0 0/0.962) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.125),rgb(0 0 0/0.854) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.25),rgb(0 0 0/0.691) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.375),rgb(0 0 0/0.5) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.5),rgb(0 0 0/0.309) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.625),rgb(0 0 0/0.146) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.75),rgb(0 0 0/0.038) calc(calc(100% - clamp(160px,22vh,260px)) + (100% - calc(100% - clamp(160px,22vh,260px)))*0.875),rgb(0 0 0/0) 100%)}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+/* focus ring (2026-12-31): one colour everywhere, the text colour a step into the page (dusty rose on the dark pages, wine on the light one); it was coral here and ink elsewhere */
+:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:3px}
 html[data-lang=ko] [lang=en],html[data-lang=en] [lang=ko]{display:none!important}
 html[data-lang=en] .ko-only{display:none!important}
 html:not([data-lang=en]) .en-only{display:none!important}
@@ -76,7 +77,7 @@ p{margin:0}
 .links a:hover{text-decoration:underline;text-underline-offset:4px}
 .lang{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 8px;border-radius:8px;font-size:14px;font-weight:500;color:var(--lang-ink)}
 .lang:hover{color:var(--ink);background:var(--hover)}
-.lang:focus-visible{outline:2px solid var(--coral)}
+.lang:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg))}
 .ext{display:inline-flex;align-items:center;gap:3px}
 .ext-i{color:var(--faint);flex:none}
 .ext:hover .ext-i{color:var(--ink)}
@@ -84,7 +85,7 @@ p{margin:0}
 .menu{display:flex;gap:clamp(14px,2.4vw,32px);align-items:center}
 .burger{all:unset;box-sizing:border-box;cursor:pointer;display:none;place-items:center;width:44px;height:44px;border-radius:8px;color:var(--ink)}
 .burger:hover{background:var(--hover)}
-.burger:focus-visible{outline:2px solid var(--coral)}
+.burger:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg))}
 .burger svg{display:block}
 .burger path{transform-box:view-box;transform-origin:12px 12px;transition:translate .16s ease .16s,rotate .16s ease,opacity .1s ease .16s,scale .16s ease .16s}
 .nav.open .burger path{transition:translate .16s ease,rotate .2s cubic-bezier(.3,1.4,.5,1) .16s,opacity .1s ease,scale .16s ease}
@@ -185,7 +186,7 @@ footer .copy{font-size:15px}
 .theme button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:30px;height:30px;border-radius:999px;color:var(--mute);transition:color .15s,background-color .15s}
 .theme button:hover{color:var(--ink)}
 .theme button[aria-checked=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb,var(--sh) 10%,transparent)}
-.theme button:focus-visible{outline:2px solid var(--coral);outline-offset:1px}
+.theme button:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:1px}
 .theme svg{display:block}
 @media(max-width:960px){footer .f-top{flex-direction:column;gap:40px}footer .f-cols{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(24px,4vw,64px)}footer .f-l{display:contents}footer .f-cols{order:1}footer .f-meta{order:2;margin-top:4px}footer .f-bot{margin:0}footer .biz{gap:2px 12px}}@media(max-width:600px){footer .f-top{gap:36px}footer .f-cols{gap:24px}footer nav{gap:0}footer .f-h{margin-bottom:6px}footer nav a{padding:7px 0;min-height:36px;display:flex;align-items:center}}
 
@@ -258,7 +259,7 @@ html[data-lang=ko] .page-hero h1{line-height:1.28}
 .devbar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;white-space:nowrap;opacity:.7}
 .devbar button:hover{opacity:1}
 .devbar button[aria-pressed=true]{opacity:1;background:var(--bg);color:var(--ink)}
-.devbar button:focus-visible{outline:2px solid var(--coral);outline-offset:1px}
+.devbar button:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:1px}
 .devbar .sw{display:inline-flex;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 25%,transparent)}
 .devbar .sw i{width:6px;height:12px}
 .devbar .x{flex:none;opacity:.55;padding:0 8px}
@@ -271,10 +272,10 @@ html[data-lang=ko] .page-hero h1{line-height:1.28}
 .car-btn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);color:var(--ink);transition:background-color .15s,opacity .15s}
 .car-btn:hover{background:var(--hover)}
 .car-btn:disabled{opacity:.3;cursor:default;background:none}
-.car-btn:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.car-btn:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:2px}
 .car{display:flex;gap:clamp(16px,2vw,24px);list-style:none;padding:0 calc(max(5vw,16px) - 1px) clamp(56px,7vw,96px);scroll-padding-inline:calc(max(5vw,16px) - 1px);margin:0 calc(var(--rail) + 1px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
 .car::-webkit-scrollbar{display:none}
-.car:focus-visible{outline:2px solid var(--coral);outline-offset:-2px}
+.car:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:-2px}
 .car.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;user-select:none}
 .card{flex:0 0 clamp(280px,40%,480px);scroll-snap-align:start;display:flex;flex-direction:column}
 .card .ph-box{aspect-ratio:16/10}
@@ -347,7 +348,7 @@ html[data-lang=ko] .card h3{line-height:1.36}
 .btn{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 15px/1 var(--body);letter-spacing:-.01em;transition:opacity .15s ease,transform .16s var(--ease-out)}
 .p-copy .btn{height:44px;padding:0 22px;font-size:15px}@media(hover:hover) and (pointer:fine){.btn:hover{opacity:.86}}
 .btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.btn:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:3px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{opacity:1;background:var(--hover)}
 .dlg{box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 64px -16px rgba(9,9,11,.28);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
@@ -360,7 +361,7 @@ html[data-lang=ko] .card h3{line-height:1.36}
 .dlg-in{position:relative;padding:clamp(28px,4vw,40px)}
 .dlg-x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:14px;right:14px;width:40px;height:40px;display:grid;place-items:center;border-radius:999px;color:var(--mute);transition:background-color .15s,color .15s}
 .dlg-x:hover{background:var(--hover);color:var(--ink)}
-.dlg-x:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dlg-x:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:2px}
 .dlg h2{font-size:clamp(22px,2vw,26px);padding-right:40px}
 .dlg-sub{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--mute);text-wrap:pretty}
 .inq .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:28px}
@@ -492,7 +493,7 @@ html[data-lang=ko] .pr-t{font-weight:700}
 .pr{position:relative}
 .pr-a{color:inherit;text-decoration:none;outline:none}
 .pr-a::after{content:"";position:absolute;inset:0}
-.pr:has(.pr-a:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.pr:has(.pr-a:focus-visible){outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:2px}
 .pr.real{transition:background-color .2s ease,scale .16s var(--ease-out)}
 .pr.real:active{scale:.985}
 @media(hover:hover) and (pointer:fine){.pr.real:hover .ext-i{color:var(--ink)}}
@@ -533,7 +534,7 @@ html[data-lang=en] .page-hero h1{line-height:1.2}
 .inq .chip span{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--ink);transition:background-color .15s,border-color .15s,color .15s,transform .16s var(--ease-out)}
 .inq .chip:active span{transform:scale(.97)}
 .inq .chip input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.inq .chip input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.inq .chip input:focus-visible+span{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:2px}
 @media(hover:hover) and (pointer:fine){.inq .chip:hover input:not(:checked)+span{background:var(--hover)}}
 .inq input::placeholder,.inq textarea::placeholder{color:var(--faint);opacity:1}
 .inq.tried .agree input:invalid+span{color:#FF5349}
@@ -702,7 +703,7 @@ html[data-scheme=dark] .logo-grid li.lift:hover :is(img,.c),html[data-theme=dark
 .p-hero.seq.copy-in .p-copy>.btn{transition-delay:.12s}
 /* 개인정보 보기: a button that opens the privacy view inside the dialog (no longer an external link) */
 .inq .agree-v{appearance:none;background:none;border:0;padding:0;margin:0;font-family:inherit;cursor:pointer;border-radius:3px}
-.inq .agree-v:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.inq .agree-v:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:2px}
 .dlg .pv{outline:none}
 .pv-h{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .pv-h .pv-back{margin-left:-17px}
@@ -710,7 +711,7 @@ html[data-scheme=dark] .logo-grid li.lift:hover :is(img,.c),html[data-theme=dark
 .pv-back{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:40px;height:40px;margin-block:calc((22px * 1.3 - 40px) / 2);display:grid;place-items:center;border-radius:999px;color:var(--mute);transition:color .15s ease,background-color .15s ease,transform .16s var(--ease-out)}
 @media(hover:hover) and (pointer:fine){.pv-back:hover{background:var(--hover);color:var(--ink)}}
 .pv-back:active{transform:scale(.94)}
-.pv-back:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pv-back:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:2px}
 .pv-l{margin:28px 0 0;display:grid;gap:20px}
 .pv-l dt{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 4px}
 .pv-l dd{margin:0;font-size:15px;line-height:1.6;color:var(--ink);text-wrap:pretty}
@@ -762,7 +763,7 @@ html[data-scheme=dark] .logo-grid li.lift:hover :is(img,.c),html[data-theme=dark
   .menu-lang button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:40px;padding:0 12px;border-radius:8px;font-size:15px;font-weight:600;color:var(--mute);transition:color .15s ease,background-color .15s ease,transform .16s var(--ease-out)}
   .menu-lang button[aria-pressed=true]{color:var(--ink);background:var(--hover)}
   .menu-lang button:active{transform:scale(.96)}
-  .menu-lang button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .menu-lang button:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:2px}
 }
 @media(prefers-reduced-motion:reduce){.menu-lang button:active{transform:none}}
 
@@ -891,7 +892,7 @@ html[data-scheme=dark] .p-hero,html[data-theme=dark]:not([data-scheme=light]) .p
 @media(max-width:820px){.story{grid-template-columns:1fr;gap:20px}.story-fig{order:-1;aspect-ratio:1/1;max-height:none}.story-item{align-self:start}}
 /* scroll-driven: the section is a tall track; its content pins under the 60px header while the page scroll plays the timeline */
 .points.has-story{height:calc(100svh + 400vh);padding-block:0}
-.story-pin{position:sticky;top:60px;height:calc(100svh - 60px);display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,28px)}
+.story-pin{position:sticky;top:calc(60px + var(--geo-y,0px));height:calc(100svh - 60px - var(--geo-y,0px));display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,28px)}
 .story-pin>.wrap{width:100%}
 .story-pin .sec-head{padding-block:0}
 @media(max-width:820px){.story-fig{max-height:min(100svh - 330px,100vw)}}
@@ -2006,7 +2007,7 @@ html[data-tone] .page-hero:not(.p-hero)::after{-webkit-mask-image:linear-gradien
 .cta-bar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;position:fixed;z-index:6;left:50%;translate:-50% 0;bottom:max(14px,env(safe-area-inset-bottom));width:clamp(288px,86vw,420px);max-width:calc(100% - 2*var(--pad,16px));height:52px;padding:0 20px 0 24px;border-radius:999px;background:var(--ink);color:var(--bg);font-family:var(--body);--cs:14px;box-shadow:0 12px 28px -12px rgb(9 9 11/.4),0 2px 6px -2px rgb(9 9 11/.18);-webkit-tap-highlight-color:transparent;opacity:0;transform:translateY(calc(100% + 24px));transition:transform .22s cubic-bezier(.4,0,1,1),opacity .18s ease}
 .cta-bar.on{opacity:1;transform:none;transition:transform .42s var(--ease-drawer),opacity .25s ease}
 .cta-bar.on:active{transform:scale(.98);transition:transform .16s var(--ease-out)}
-.cta-bar:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.cta-bar:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:3px}
 .cta-l{min-width:0;font-size:var(--cs);line-height:1.3;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--bg) 82%,var(--ink))}/* 66% read too faint (2026-12-19) */
 .cta-l [lang=ko]{font-weight:540}.cta-l [lang=en]{font-weight:440}
 .cta-a{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:var(--cs);line-height:1;letter-spacing:-.01em}
@@ -2020,8 +2021,8 @@ body.locked .cta-bar{opacity:0;pointer-events:none}
 
 /* (2026-12-19 "하단 배너랑 안 겹치도록 사이즈/위치") phones: the pinned films leave the bottom to the floating CTA bar. On short screens the films
    shrink so the tallest card (2nd, x1.4) and its copy fit between the header and the bar; products.html lay() centres the block in that space. */
-@media(max-width:600px){.points.films:not(.fits) .car{--cvh:max(150px,min(clamp(240px,70vw,330px),calc((100svh - 312px) / 1.4)))}}
-@media(min-width:601px) and (max-width:820px){.points.films:not(.fits) .car{--cvh:max(150px,min(clamp(280px,33.5vw,500px),calc((100svh - 312px) / 1.4)))}}
+@media(max-width:600px){.points.films:not(.fits) .car{--cvh:max(150px,min(clamp(240px,70vw,330px),calc((100svh - 312px - var(--geo-y,0px)) / 1.4)))}}
+@media(min-width:601px) and (max-width:820px){.points.films:not(.fits) .car{--cvh:max(150px,min(clamp(280px,33.5vw,500px),calc((100svh - 312px - var(--geo-y,0px)) / 1.4)))}}
 
 /* specs with a line illustration of the grill (2026-12-28, reference: sunday.ai/technology hardware specs): picture panel on the left,
    title, specs and marks on the right; the marks end on the panel's bottom edge. Up to 820px: title, picture, specs, marks in one column */
@@ -2154,7 +2155,7 @@ html .spec-wrap:not(.offices){padding-block:clamp(104px,12.5vw,180px) clamp(120p
 /* (2026-12-29 "Max width 하단 캐러셀이랑 같게") the row's size lives on the root so the intro photo above shares it: --cw = the page's width without the
    scrollbar (site.js), so at its widest moment (3.164 base heights) the row runs exactly margin to margin, until the 580px / 62svh cap */
 @media(min-width:821px){
-  :root{--cg:clamp(16px,1.6vw,28px);--film:max(calc(280px*3.164/var(--fd)),min(calc((var(--cw,calc(100vw - 14px)) - 2*var(--pad) - 3*var(--cg))/var(--fd)),62svh,580px));--film-row:calc(var(--fd)*var(--film) + 3*var(--cg))}
+  :root{--cg:clamp(16px,1.6vw,28px);--film:max(calc(280px*3.164/var(--fd)),min(calc((var(--cw,calc(100vw - 14px)) - 2*var(--pad) - 3*var(--cg))/var(--fd)),calc((1520px - 3*var(--cg))/var(--fd)),62svh,580px));--film-row:calc(var(--fd)*var(--film) + 3*var(--cg))}
   /* (2026-12-29 "아직 좁을 때 활성 카드는 더 키우고 비활성은 조금 작게") --kr = how small a resting card is, set by site.js from the page's width:
      .64 while the row only just fits, easing to .85 by 1500px. --fd = the row's widest moment in base heights (card 1 in turn 1.184, all four 3.514):
      what the resting cards give up goes to the one in turn. The first value of --film keeps the row starting to fit at the same width as before */
@@ -2172,7 +2173,7 @@ html .spec-wrap:not(.offices){padding-block:clamp(104px,12.5vw,180px) clamp(120p
 /* specs (2026-12-29 "Max width 좀 더 늘리고 이미지 영역 더 넓게"): 1175 -> 1520px, all of the extra width goes to the picture panel - the text column
    keeps its width. The panel's least height stops following its width on big windows (44vw, 720px), so the section still fits a screen */
 @media(min-width:821px){
-  html .spec-wrap:not(.offices){width:min(100% - 4vw,1520px);grid-template-columns:minmax(0,1fr) clamp(350px,43vw,568px)}
+  html .spec-wrap:not(.offices){width:min(100% - 4vw,1520px + 2*var(--pad));grid-template-columns:minmax(0,1fr) clamp(350px,43vw,568px)}
   html .spec-wrap:not(.offices) .spec-fig::before{padding-top:min(116.67%,44vw,720px)}
 }
 /* home figures (2026-12-29): beside the manifesto on wide screens - the right half, starting on the bento's third column (same gap), last lines level.
@@ -2231,10 +2232,10 @@ html .news h2 [lang]{font-weight:500;letter-spacing:-.035em}
 /* (2026-12-29 the line under the films is gone) the news follows the films directly, with the same air as above them */
 .news .wrap{padding-top:clamp(80px,11.25vw,160px)}
 .news[hidden]{display:none}
-.manifesto+.investors .wrap{padding-top:clamp(80px,9vw,128px)}/* no articles: the investors follow the films, with room of their own */
+.news[hidden]+.investors .wrap{padding-top:clamp(80px,9vw,128px)}/* no articles: the investors follow the films, with room of their own */
 .nw-t.latin a{font-weight:500}
 @media(hover:hover) and (pointer:fine){.nw-t a{text-decoration:underline dotted transparent;text-decoration-thickness:1.5px;text-underline-offset:4px;transition:text-decoration-color .15s}.nw-t a:hover{text-decoration-color:currentColor}}
-.nw-t a:focus-visible{outline:0}.nw-t a:focus-visible::after{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
+.nw-t a:focus-visible{outline:0}.nw-t a:focus-visible::after{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:4px;border-radius:2px}
 /* quotes over the logo wall (2026-12-29, products.html): stacked in one cell so the wall never moves; the speaker's logo is lit, the rest step back */
 
 
@@ -2270,6 +2271,9 @@ html .news h2 [lang]{font-weight:500;letter-spacing:-.035em}
 /* (2026-12-29 "로고 줄이고 좀 더 붙여 / 큰 화면에서 인용문이 왼쪽에 너무 붙은 느낌") the block takes the specs section's frame below it: the logos start on the
    specs' text column, the quote sits a step inside the specs panel's left edge; logos smaller and closer, quote a size down */
 
+
+/* (2026-12-31 "로고랑 쿼트 좌우 위치 바꾸는게") sides swapped: the logo wall on the left (same width as before), the quote on the right, a step in from the wall.
+   Under 1000px nothing changes (quote above the wall) */
 
 /* more room above and below (2026-12-29 "이 영역 패딩 넓게 위아래로"): was 60-104 above / 80-136 below */
 
@@ -2358,7 +2362,7 @@ html .spec-wrap:not(.offices) .specs{row-gap:32px}
 .people .bento.turns>li:not(.on)>.cap{opacity:0}
 
 /* home, two products (2026-12-30): each has its name and a line in the manifesto's type (two tones), then its own bento. Space separates them, no lines.
-   Alpha Grill: two wide films stacked + two tall ones; the second product: one big film + small ones */
+   Alpha Grill: two wide films stacked + two tall ones; Alpha Hestia: one big film + small ones */
 .bz+.bz{margin-top:clamp(88px,10vw,152px)}
 .bz-h{display:flex;align-items:last baseline;justify-content:space-between;gap:20px 32px;margin:0 var(--pad,calc(var(--rail) + 1px)) clamp(24px,2.6vw,40px)}
 html .bz-h h2,html .bz-h h2 [lang]{font-family:var(--display);font-weight:500;letter-spacing:-.035em}
@@ -2374,7 +2378,7 @@ html .bz-h h2{margin:0;font-size:clamp(21px,2.4vw,32px);line-height:1.5;display:
 .bz-go svg{flex:none;align-self:center;margin-right:-4px;transition:translate .2s var(--ease-out)}/* its point sits on the content edge */
 .bz-go::after{content:"";position:absolute;inset:-12px}
 @media(hover:hover) and (pointer:fine){.bz-go:hover .bz-t{text-decoration-color:currentColor}.bz-go:hover svg{translate:2px 0}}
-.bz-go:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
+.bz-go:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:4px;border-radius:2px}
 .people .bento.ah{grid-template-areas:"a a b c" "a a d d"}
 .people .bento.ag{grid-template-areas:"f f h g" "e e h g"}
 .people .bento .b-g{grid-area:g}.people .bento .b-h{grid-area:h}
@@ -2402,12 +2406,43 @@ html .bz-h h2{margin:0;font-size:clamp(21px,2.4vw,32px);line-height:1.5;display:
 @media(min-width:1700px){.clients .inv{--ls:.97;--row:54px}}
 .clients .inv-view.go .inv-run{animation-duration:78s}/* twelve logos in each language, one set about 2200px at 1440: ~28px/s, close to the investors' 23 */
 
-/* the second product's status (2026-12-30, artifact comment): where Alpha Grill has its link, same size, but quiet and without the underline - it is not a link */
+/* Alpha Hestia's status (2026-12-30, artifact comment): where Alpha Grill has its link, same size, but quiet and without the underline - it is not a link */
 .bz-st{flex:none;margin:0;font-size:clamp(15px,1.15vw,16px);line-height:1.4;white-space:nowrap;color:var(--mute)}
 @media(max-width:600px){.bz-ah .bz-h{align-items:first baseline}html .bz-ah .bz-h h2{flex:1 0 auto;width:100%}.bz-st{margin-left:-160px;width:128px;text-align:right}}/* phones: on the name's line and out of the row's width, so the description keeps to one line */
 /* (same day "뱃지 형식으로, 아웃라인 말고 필 형태로") a filled pill, no outline; its right edge sits on the content edge */
 .bz-st span{display:inline-block;translate:0 -.22em;padding:.34em .82em .36em;border-radius:999px;font-size:clamp(13px,1vw,14px);font-weight:480;line-height:1.3;letter-spacing:-.005em;color:color-mix(in srgb,var(--ink) 82%,var(--bg));background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+/* one max width for every page (2026-12-31): the content, the header and the footer stop at 1520px and centre; full-bleed pictures and bands (home kitchen, hero
+   backgrounds, the logo band's tint) stay full width. --pad grows into the leftover margin, so everything set to it follows. The film row, the logo wall and
+   the specs work out their own frames, each capped at the same 1520px, and keep the plain gutter */
+html[data-wide] :is(header.nav,body>section:not(.points,.logos,:has(>.spec-wrap:not(.offices))),body>footer){--pad:max(clamp(16px,2.2vw,40px),calc((100% - 1520px) / 2))}
+.clients{max-width:1520px;margin-inline:auto}
+@media(min-width:1600px){html .inv-view{margin-right:0}}
 /* phones: the photo's second line in Korean is longer now (2026-12-30, artifact comment) and wraps in two even lines where it doesn't fit; the title stays on one */
 @media(max-width:600px){html[data-lang=ko] .ch.wide .lede,html[data-lang=ko] .ch.wide .lede :is([lang=ko],.s){white-space:normal;text-wrap:balance;word-break:keep-all}}
+/* logo wall + quote, wide windows (2026-12-31, artifact comment: "오밀조밀하게 / 왼쪽으로 쏠린 느낌"): columns as wide as their marks with one even gap, rows closer, and the
+   wall and the quote centre on the page as one group. The quote's column is its longest measure (17em of its own size), so the group keeps still as quotes change */
 
-.band.manifesto{padding-bottom:clamp(24px,3vw,48px)}
+
+/* feature list (2026-12-31, artifact comment "숫자랑 라벨 중심선 맞게"): the numerals are a size smaller on the label's baseline, so their centre sat 1.5px (Korean, at 19px) under the
+   label's; raised by the measured difference. English: about .6px, between its capitals' and its lowercase's centres */
+.frows h3::before{translate:0 -.096em}
+html[data-lang=en] .frows h3::before{translate:0 -.04em}
+/* region strip at the very top (2026-12-31, site.js end): sends visitors in the US to aniai.ai. Stays on top while scrolling; the header is fixed under it */
+.geo{position:fixed;top:0;left:0;right:0;z-index:8;box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 52px;background:color-mix(in srgb,var(--ink) 9%,var(--bg));color:color-mix(in srgb,var(--ink) 72%,var(--bg));font-size:14px;line-height:1.4;letter-spacing:-.005em;translate:0 -100%;transition:translate .22s var(--ease-out)}
+.geo.in{translate:0 0;transition-duration:.36s}
+.geo p{margin:0;display:flex;align-items:center;gap:2px 12px}
+.geo :is(button,a){all:unset;box-sizing:border-box;cursor:pointer;position:relative}
+.geo .geo-go{display:inline-flex;align-items:center;gap:3px;font-weight:500;color:var(--ink);white-space:nowrap}
+.geo-go::after{content:"";position:absolute;inset:-12px -8px}
+.geo-go span{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--ink) 32%,transparent);text-underline-offset:4px;transition:text-decoration-color .15s}
+.geo .geo-x{position:absolute;right:calc(var(--pad,16px) - 14px);top:50%;translate:0 -50%;display:grid;place-items:center;width:44px;height:44px;border-radius:8px;color:color-mix(in srgb,var(--ink) 62%,var(--bg))}
+.geo :is(button,a):focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 68%,var(--bg));outline-offset:3px;border-radius:4px}
+.geo .geo-x:focus-visible{outline-offset:-6px;border-radius:10px}
+@media(hover:hover) and (pointer:fine){.geo-go:hover span{text-decoration-color:currentColor}.geo .geo-x:hover{color:var(--ink)}}
+.nav{top:var(--geo-y,0px)}
+html.geo-ease .points.films>.car{transition:top .36s var(--ease-out)}
+html.geo-ease .nav{transition:top .36s var(--ease-out),background-color .3s ease,border-color .6s ease,box-shadow .6s ease}
+.geo-s{display:none}
+@media(max-width:600px){.geo-l{display:none}.geo-s{display:inline}}
+@media(max-width:400px){.geo{font-size:13px;justify-content:flex-start;padding-left:var(--pad,16px)}.geo p{gap:8px}}
+@media(prefers-reduced-motion:reduce){.geo,html.geo-ease .nav,html.geo-ease .points.films>.car{transition:none}}
