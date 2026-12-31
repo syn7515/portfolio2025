@@ -573,6 +573,22 @@ let veils = [];
 // the home page's own colour (its wine): its frame's, under the page, and a veil's if the page hasn't painted one yet
 const HERO_BG = 'rgb(34, 9, 8)';
 if (SCENE === 'hero') frame.style.background = HERO_BG;
+// Pulled past its end, a page shows the iframe's own ground, white under a wine page (2026-12-31 "오버스크롤할때 와인색 아니던데"):
+// the ground takes the page's root colour, and follows it as a scroll changes it (as aniai-responsive.html does).
+function tintBehind(f) {
+  const w = f.contentWindow; let until = 0, on = false;
+  const step = () => {
+    if (f.contentWindow !== w || !w.document.documentElement) { on = false; return; }
+    const c = w.getComputedStyle(w.document.documentElement).backgroundColor;
+    if (c && !/^transparent$|^rgba\(.*,\s*0\)$/.test(c)) f.style.backgroundColor = c;
+    on = performance.now() < until;
+    if (on) requestAnimationFrame(step);
+  };
+  const follow = () => { until = performance.now() + 1200; if (!on) step(); };
+  follow();
+  w.addEventListener('scroll', follow, { passive: true });
+}
+for (const f of [frame, ...(SIDE ? [side] : [])]) f.addEventListener('load', () => { try { tintBehind(f); } catch {} });
 const HOLD_AFTER = 600;
 let holdTimer = 0;
 const bgOf = f => {
