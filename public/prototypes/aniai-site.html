@@ -359,9 +359,11 @@ async function reveal(el, box, pad = 28) {
   await wait(Math.min(700, 260 + Math.abs(dy) * 1.2));
 }
 async function press(el) {
-  cursor.classList.add('down'); el.setAttribute('data-e-active', '');
+  // the site's own press (scale and colour, js/site.js) listens for the pointer, so it is told of this one
+  const tell = n => { if (doc.documentElement.classList.contains('ps')) el.dispatchEvent(new win.PointerEvent(n, { bubbles: true, button: 0, pointerType: 'mouse' })); };
+  cursor.classList.add('down'); el.setAttribute('data-e-active', ''); tell('pointerdown');
   await wait(110);
-  cursor.classList.remove('down'); el.removeAttribute('data-e-active');
+  cursor.classList.remove('down'); el.removeAttribute('data-e-active'); tell('pointerup');
   el.click();
 }
 async function type(input, text, cps = 18) {

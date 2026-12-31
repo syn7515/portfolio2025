@@ -40,16 +40,6 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   burger.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-  // press feedback that survives a quick click: :active only lasts as long as the button is held (often ~50ms),
-  // so hold .press for at least 140ms, and keep it on a link that navigates in the same tab until the page goes
-  document.querySelectorAll('#menu a').forEach(a => {
-    let t0 = 0, tm = 0, going = false;
-    const up = () => { if (going) return; clearTimeout(tm); tm = setTimeout(() => a.classList.remove('press'), Math.max(0, 140 - (performance.now() - t0))) };
-    a.addEventListener('pointerdown', e => { if (e.button) return; going = false; clearTimeout(tm); t0 = performance.now(); a.classList.add('press') });
-    a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up); a.addEventListener('pointerleave', up);
-    a.addEventListener('click', e => { if (!e.defaultPrevented && a.target !== '_blank' && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) going = true });
-  });
-  addEventListener('pageshow', () => document.querySelectorAll('#menu a.press').forEach(a => a.classList.remove('press')));
   addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false) });
   document.getElementById('lang').addEventListener('click', () => setLang(root.dataset.lang === 'ko' ? 'en' : 'ko'));
   // narrow screens: the language choice lives inside the menu (KO / EN buttons); the menu stays open so the change is seen
@@ -684,4 +674,70 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObse
   };
   const ready = new Promise(ok => { const t = setInterval(() => { if (!root.classList.contains('booting')) { clearInterval(t); setTimeout(ok, 500) } }, 100) }); /* after the loading cover */
   Promise.all([country(), ready]).then(([c]) => { if (c === 'US') show() });
+})();
+
+/* press scale, one rule for everything that can be pressed (2026-12-31 "큰 아이템은 스케일양 적고 작은 아이템은 비교적 크게"):
+   the pressed thing loses about PX pixels across its longer side, whatever its size, so a 40px icon goes to .94 and a 700px card to .994.
+   The `scale` property is animated on its own, so it stacks on any transform the element already has.
+   Down is quick, back is slower; a short click still gets HOLD ms, and a link that leaves the page stays pressed until it goes. Reduced motion: colour only.
+   Colour (2026-12-31 "컬러도 살짝 미세하게"): one small step along with it, never a new hue. A filled thing takes a little of its own text colour, bare text or an icon sinks
+   a little into the page, a picture dims a little, a mark (logo) thins a little */
+(() => {
+  const PX = 4, MOST = .06, LEAST = .005, DOWN = 90, UP = 280, HOLD = 120, EASE = 'cubic-bezier(.23,1,.32,1)';
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  if (!Element.prototype.animate) return;
+  document.documentElement.classList.add('ps');
+  // what moves is not always what is pressed: a link laid over a card or a row moves the card or the row
+  const body = el => el.matches('.b-go,.q-b') ? el.closest('li') : el.matches('.pr-a') ? el.closest('.pr') : el.matches('.news li a') ? el.closest('li') : el;
+  const find = t => {
+    if (!t.closest) return null;
+    const el = t.closest('a[href],button');
+    if (el) return el.disabled || el.classList.contains('busy') ? null : body(el);
+    const box = t.closest('label.agree'); // the tick box, not the whole line of text
+    return box && box.querySelector('input[type=checkbox]');
+  };
+  const clear = c => /^transparent$|^rgba\(.*,\s*0\)$|\/\s*0\)$/.test(c);
+  // [element, end look] of the colour step
+  const tint = (el, hit) => {
+    if (el.matches('input')) return null;
+    if (el.matches('.bento li')) return [el, { filter: 'brightness(.94)' }];
+    if (el.matches('.logo,.logo-grid li')) return [el, { filter: 'opacity(.86)' }];
+    const cs = getComputedStyle(el);
+    if (!clear(cs.backgroundColor)) return [el, { backgroundColor: `color-mix(in srgb,${cs.color} ${el.matches('.pr') ? 3 : 8}%,${cs.backgroundColor})` }];
+    const t = el.matches('li') ? hit : el; // a news row: its headline
+    return [t, { color: `color-mix(in srgb,${getComputedStyle(t).color} 84%,var(--bg))` }];
+  };
+  let now = null;
+  const letGo = p => {
+    if (!p || p.up) return; p.up = true;
+    clearTimeout(p.wait); if (!p.anim) return;
+    setTimeout(() => p.anim.forEach(([el, a, k]) => { // from wherever it is now, back to its own look (a single keyframe: the end is whatever the page says)
+      let from = getComputedStyle(el)[k]; if (from === 'none') from = k === 'scale' ? '1' : from;
+      a.cancel(); el.animate([{ [k]: from, offset: 0 }], { duration: UP, easing: EASE });
+    }), Math.max(0, HOLD - (performance.now() - p.t0)));
+  };
+  const push = p => {
+    const w = Math.max(p.el.offsetWidth || 0, p.el.offsetHeight || 0); if (!w) return;
+    p.t0 = performance.now(); p.anim = [];
+    const go = (el, look) => { const k = Object.keys(look)[0]; p.anim.push([el, el.animate([{ [k]: look[k], offset: 1 }], { duration: DOWN, easing: EASE, fill: 'forwards' }), k]) };
+    const c = tint(p.el, p.hit); if (c) go(...c);
+    if (!calm.matches) go(p.el, { scale: String(1 - Math.min(MOST, Math.max(LEAST, PX / w))) });
+  };
+  document.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const el = find(e.target); if (!el) return;
+    letGo(now);
+    const p = now = { el, hit: e.target.closest('a[href],button') || el, up: false, anim: null, t0: 0, wait: 0 };
+    // a finger may be starting to scroll: wait a moment, and the browser cancels the press if it is
+    if (e.pointerType === 'touch') p.wait = setTimeout(() => push(p), 60); else push(p);
+  }, true);
+  document.addEventListener('pointerup', () => { const p = now; if (p && !p.anim && !p.up) { clearTimeout(p.wait); push(p) } if (p) p.soft = setTimeout(() => { letGo(p); if (now === p) now = null }, 0) }, true);
+  document.addEventListener('pointercancel', () => { letGo(now); now = null }, true);
+  document.addEventListener('dragstart', () => { letGo(now); now = null }, true);
+  document.addEventListener('click', e => { // runs before the timer above: a same-tab link to another page keeps its pressed look
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a || !now || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+    const u = new URL(a.href, location.href);
+    if (/^https?:$/.test(u.protocol) && u.origin + u.pathname + u.search !== location.origin + location.pathname + location.search) { clearTimeout(now.soft); const p = now; setTimeout(() => letGo(p), 3000) }
+  });
+  addEventListener('pageshow', () => { letGo(now); now = null });
 })();

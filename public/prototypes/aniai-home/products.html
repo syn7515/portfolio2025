@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- spare Latin face only: must not hold up the first paint (a blocking stylesheet on another host) -->
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=463d31c2">
+<link rel="stylesheet" href="css/site.css?v=98269553">
 <script>try{const d=JSON.parse(localStorage.getItem('aniai-dev')||'{}'),r=document.documentElement;const t=localStorage.getItem('aniai-theme');r.dataset.scheme='light';/* light only (2026-12-14): the stored theme is ignored */if(location.hash==='#dev'&&d.gray&&d.gray!=='zinc')r.dataset.gray=d.gray;let l=localStorage.getItem('aniai-lang');if(l!=='ko'&&l!=='en'){l='en';for(const x of navigator.languages||[navigator.language||'']){const p=String(x).toLowerCase().slice(0,2);if(p==='ko'||p==='en'){l=p;break}}}r.dataset.lang=l;r.lang=l}catch(e){}</script>
 <script>/* Wide trial (2026-12-15): products.html?wide = no grid lines, slim side padding (end of site.css). The dark red trial (?red) has no product version; site.js still carries it in the links so it comes back on the home and company pages. */{const q=new URLSearchParams(location.search);/* red + wide always on (2026-12-16: ?plain removed) */if(!q.has('red'))q.set('red','');if(!q.has('wide'))q.set('wide','');/* 2026-12-16: the red + wide trial is the default now (the artifact viewer passes no query string); ?plain shows the old light page */if(q.has('wide'))document.documentElement.dataset.wide='';if(q.has('red'))document.documentElement.dataset.ink='wine'/* red trial on this (light) page: type in wine instead of black */}</script>
 <script>/* the Korean face (620 KB) is preloaded only when Korean is on screen: on the English page it only competed with the hero */if(document.documentElement.dataset.lang!=='en')document.head.insertAdjacentHTML('beforeend','<link rel="preload" href="fonts/SUIT-Variable.woff2" as="font" type="font/woff2" crossorigin>')</script>
@@ -142,7 +142,7 @@ var cards=[].slice.call(car.querySelectorAll('.card')),vids=cards.map(function(c
 var calm=matchMedia('(prefers-reduced-motion: reduce)').matches,cur=-1,on=false;
 function seen(i){var r=cards[i].getBoundingClientRect(),c=car.getBoundingClientRect(),w=Math.min(r.right,c.right,innerWidth)-Math.max(r.left,c.left,0);return w>=Math.min(r.width,c.width)*.6}
 /* (2026-12-16) the copy of the card in turn decodes out of ASCII, like the loading cover: letters settle left to right over ~0.7s, the rest flickers through the glyph ramp. Spaces stay put so lines do not re-wrap */
-/* captions settle out of the glyph ramp with the shared decoder (js/site.js?v=5897b59f): lines and widths are held, so nothing wraps and unwraps on the way
+/* captions settle out of the glyph ramp with the shared decoder (js/site.js?v=0de57680): lines and widths are held, so nothing wraps and unwraps on the way
    (2026-12-29); before, the text itself was swapped for glyphs of other widths */
 var fin=null;function settleAll(){if(fin){var f=fin;fin=null;f()}}
 function decode(c){settleAll();if(calm||!window.__ascii)return;var b=[].filter.call(c.querySelectorAll('.body'),function(e){return e.getClientRects().length})[0];if(b)fin=window.__ascii(b,420)||null}
@@ -377,7 +377,7 @@ if(window.ResizeObserver)new ResizeObserver(function(){t.scrollTo({left:cur*t.cl
   </div>
 </footer>
 
-<script src="js/site.js?v=5897b59f"></script>
+<script src="js/site.js?v=0de57680"></script>
 <i id="ready" hidden></i>
 <!-- Product hero 3D (draft, local only: 3d/build is not published). Settings come from 3d/preview.html (localStorage grill3d-v5). -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
